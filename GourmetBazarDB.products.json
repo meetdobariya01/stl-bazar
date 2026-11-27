@@ -2629,50 +2629,6 @@
 },
 {
   "_id": {
-    "$oid": "6a9c207dc260d6507f6b3283"
-  },
-  "name": "Tri stone ring ",
-  "price": 750,
-  "description": "Three stones in this colourful ring a pink druzy slice, blue and yellow onyx set in brass.\r\nAdjustable band",
-  "category": "Jewellery & Accessories",
-  "image": [
-    "/uploads/1788616829856-94559457.jpg"
-  ],
-  "company": "Nayna Studios ",
-  "vendorId": {
-    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
-  },
-  "commission_rate": 0,
-  "stock": 1,
-  "isActive": true,
-  "size": "",
-  "weight": 20,
-  "weightUnit": "g",
-  "dimensions": {
-    "length": 0,
-    "width": 0,
-    "height": 0,
-    "unit": "cm"
-  },
-  "variant": "",
-  "sku": "",
-  "createdAt": {
-    "$date": "2026-09-05T14:00:29.867Z"
-  },
-  "updatedAt": {
-    "$date": "2026-09-09T07:09:37.318Z"
-  },
-  "__v": 0,
-  "subCategories": [],
-  "subCategory": "",
-  "categorySubcategoryMap": {
-    "Jewellery & Accessories": []
-  },
-  "subcategories": [],
-  "subcategory": ""
-},
-{
-  "_id": {
     "$oid": "6a9c3963c260d6507f6b32f0"
   },
   "name": "Curtain tie ",
@@ -3475,77 +3431,6 @@
   },
   "updatedAt": {
     "$date": "2026-09-15T07:05:41.061Z"
-  },
-  "__v": 0,
-  "subCategories": [],
-  "subCategory": "",
-  "categorySubcategoryMap": {
-    "Handmade Home Decor": []
-  },
-  "subcategories": [],
-  "subcategory": ""
-},
-{
-  "_id": {
-    "$oid": "6aa03322cd42429e6fff3813"
-  },
-  "name": "Van gogh flower plate ",
-  "price": 2500,
-  "description": "Add a touch of soft, floral charm to your space with our handcrafted crochet van gogh plate. Featuring a beautifully layered peony bloom with delicate petals and , each piece is lovingly handmade to bring warmth and character to your décor.\r\n\r\nPerfect for wall décor, shelves, bedside styling, or gifting, this unique fibre-art piece can also be customised in colours to complement your space.\r\n\r\nHandmade • Unique • Customisable • Made with love",
-  "category": "Handmade Home Decor",
-  "image": null,
-  "company": "Creativebugsbysapnaa",
-  "vendorId": {
-    "$oid": "6a86f63608c2a3245a42bc01"
-  },
-  "commission_rate": 0,
-  "stock": 0,
-  "isActive": true,
-  "size": "12”",
-  "weight": 0,
-  "weightUnit": "",
-  "dimensions": {
-    "length": 0,
-    "width": 0,
-    "height": 0,
-    "unit": "cm"
-  },
-  "variant": "Blue",
-  "sku": "Hd 005",
-  "shippingTime": "3-5 days",
-  "customShippingTime": "",
-  "estimatedDeliveryDays": {
-    "min": 3,
-    "max": 5
-  },
-  "shippingCharge": 0,
-  "isFreeShipping": true,
-  "ingredients": "",
-  "ingredientsList": [],
-  "nutritionalInfo": {
-    "servingSize": "",
-    "calories": 0,
-    "protein": 0,
-    "carbohydrates": 0,
-    "fat": 0,
-    "sugar": 0,
-    "fiber": 0,
-    "sodium": 0
-  },
-  "allergens": [],
-  "dietaryInfo": {
-    "isVegetarian": false,
-    "isVegan": false,
-    "isGlutenFree": false,
-    "isDairyFree": false,
-    "isNutFree": false,
-    "isOrganic": false
-  },
-  "createdAt": {
-    "$date": "2026-09-08T16:09:06.899Z"
-  },
-  "updatedAt": {
-    "$date": "2026-09-23T06:52:12.655Z"
   },
   "__v": 0,
   "subCategories": [],
@@ -7879,10 +7764,27 @@
     "$date": "2026-09-18T14:11:20.821Z"
   },
   "updatedAt": {
-    "$date": "2026-09-30T14:50:15.452Z"
+    "$date": "2026-11-13T04:58:43.375Z"
   },
-  "__v": 0,
-  "handmadePolicy": true
+  "__v": 1,
+  "handmadePolicy": true,
+  "averageRating": 5,
+  "categoryIcon": "FaBoxOpen",
+  "ratings": [
+    {
+      "userName": "Saurabh Jani",
+      "rating": 5,
+      "review": "Amazing product. ",
+      "_id": {
+        "$oid": "6af6990324c0ea3410ba1ada"
+      },
+      "createdAt": {
+        "$date": "2026-11-13T04:58:43.371Z"
+      }
+    }
+  ],
+  "subCategories": [],
+  "subCategory": ""
 },
 {
   "_id": {
@@ -8158,7 +8060,7 @@
   "_id": {
     "$oid": "6aad499166312186b0e6f202"
   },
-  "name": "Bloom Of Life Thread Art Wall Clock",
+  "name": "Bloom Of Life Thread Art Wall decor",
   "price": 11000,
   "description": "<p><strong>Bloom&nbsp;of&nbsp;Life</strong>&nbsp;is&nbsp;a&nbsp;distinctive&nbsp;string&nbsp;art&nbsp;wall&nbsp;decor&nbsp;piece&nbsp;inspired&nbsp;by&nbsp;the&nbsp;natural&nbsp;rhythm&nbsp;of&nbsp;petals&nbsp;unfolding&nbsp;into&nbsp;a&nbsp;harmonious&nbsp;whole.&nbsp;Intricately&nbsp;arranged&nbsp;threads&nbsp;radiate&nbsp;from&nbsp;the&nbsp;centre,&nbsp;forming&nbsp;repeated&nbsp;petal-like&nbsp;forms&nbsp;that&nbsp;create&nbsp;a&nbsp;captivating&nbsp;floral&nbsp;geometry&nbsp;and&nbsp;a&nbsp;strong&nbsp;sense&nbsp;of&nbsp;symmetry.</p><p>The&nbsp;carefully&nbsp;woven&nbsp;threadwork&nbsp;creates&nbsp;overlapping&nbsp;patterns&nbsp;and&nbsp;visual&nbsp;depth,&nbsp;while&nbsp;the&nbsp;circular&nbsp;composition&nbsp;gives&nbsp;the&nbsp;artwork&nbsp;a&nbsp;balanced&nbsp;and&nbsp;continuous&nbsp;flow.&nbsp;The&nbsp;interplay&nbsp;of&nbsp;geometric&nbsp;precision&nbsp;and&nbsp;organic&nbsp;floral&nbsp;form&nbsp;makes&nbsp;<strong>Bloom&nbsp;of&nbsp;Life</strong>&nbsp;a&nbsp;striking&nbsp;statement&nbsp;piece&nbsp;for&nbsp;contemporary&nbsp;and&nbsp;thoughtfully&nbsp;curated&nbsp;interiors.</p><p>Designed&nbsp;to&nbsp;complement&nbsp;living&nbsp;spaces,&nbsp;bedrooms,&nbsp;offices&nbsp;and&nbsp;other&nbsp;elegant&nbsp;environments,&nbsp;<strong>Bloom&nbsp;of&nbsp;Life</strong>&nbsp;brings&nbsp;an&nbsp;artistic&nbsp;and&nbsp;handcrafted&nbsp;character&nbsp;to&nbsp;the&nbsp;wall.</p><p>&nbsp;</p><p><strong>Bloom&nbsp;of&nbsp;Life</strong>&nbsp;makes&nbsp;an&nbsp;elegant&nbsp;and&nbsp;memorable&nbsp;gift&nbsp;for&nbsp;Diwali&nbsp;and&nbsp;other&nbsp;special&nbsp;occasions,&nbsp;including&nbsp;housewarmings,&nbsp;weddings,&nbsp;anniversaries,&nbsp;birthdays&nbsp;and&nbsp;festive&nbsp;celebrations.</p><p><strong>Specifications</strong></p><p>•&nbsp;<strong>Materials:</strong>&nbsp;High-quality&nbsp;wood,&nbsp;stainless&nbsp;steel&nbsp;nails,&nbsp;and&nbsp;premium&nbsp;durable&nbsp;thread</p><p>•&nbsp;<strong>Design:</strong>&nbsp;Circular&nbsp;floral-inspired&nbsp;geometric&nbsp;composition&nbsp;with&nbsp;radiating&nbsp;petal-like&nbsp;forms&nbsp;created&nbsp;through&nbsp;intricate&nbsp;string&nbsp;art</p><p>•&nbsp;<strong>Care&nbsp;Instructions:</strong>&nbsp;Wipe&nbsp;gently&nbsp;with&nbsp;a&nbsp;soft,&nbsp;dry&nbsp;cloth&nbsp;or&nbsp;feather&nbsp;duster;&nbsp;secure&nbsp;construction&nbsp;ensures&nbsp;hassle-free&nbsp;cleaning.</p><p><strong>Installation:</strong>&nbsp;Wall&nbsp;mounted&nbsp;(Ready&nbsp;to&nbsp;hang).</p>",
   "category": "Handmade Home Decor",
@@ -8210,7 +8112,23 @@
   "commission_rate": 0,
   "stock": 1,
   "isActive": true,
-  "variants": [],
+  "variants": [
+    {
+      "color": "Bloom Of Life Thread Art Wall decor",
+      "size": "2 ft",
+      "image": "/uploads/1789741457497-127817449.png",
+      "images": [
+        "/uploads/1789741457497-127817449.png",
+        "/uploads/1790775485555-826809549.png"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 11000,
+      "_id": {
+        "$oid": "6aeb069a47826b0401f74c8c"
+      }
+    }
+  ],
   "size": "2 ft",
   "weight": 5,
   "weightUnit": "kg",
@@ -8259,7 +8177,7 @@
     "$date": "2026-09-18T14:24:17.508Z"
   },
   "updatedAt": {
-    "$date": "2026-09-30T13:38:05.566Z"
+    "$date": "2026-11-04T10:19:06.077Z"
   },
   "__v": 0,
   "handmadePolicy": true
@@ -9564,7 +9482,7 @@
   },
   "name": "Handcrafted Oval Ceramic Tray",
   "price": 499,
-  "description": "Bring a touch of understated elegance to your everyday spaces with Azanora Living's Handcrafted Oval Ceramic Tray.\r\n\r\nDesigned with a clean oval silhouette and a smooth ceramic finish, this versatile tray is made for the little things that deserve a beautiful place of their own.\r\n\r\nUse it on your bedside table for jewelry and watches, on your vanity for perfumes and skincare, in the bathroom for everyday essentials, or on your coffee table as a refined decorative accent.\r\n\r\nIts minimalist form works beautifully with contemporary, Japandi, Scandinavian and modern interiors.\r\n\r\nWhy You'll Love It:\r\n• Elegant oval silhouette with a timeless aesthetic\r\n• Handcrafted ceramic finish\r\n• Versatile for jewelry, perfumes, candles, keys and everyday essentials\r\n• Easy to style across bedrooms, bathrooms, entryways and living spaces\r\n• A thoughtful addition to your home or a beautiful gifting choice\r\n\r\nDetails:\r\nMaterial: Ceramic\r\nDimensions: Approx. 19.5 × 11 cm\r\nWeight: Approx. 200 g\r\n\r\nAvailable Colours:\r\n\r\n• Matte White\r\n• Ocean Blue\r\n• Blush Pink\r\n\r\nPerfect For:\r\nJewelry & rings • Perfumes & skincare • Candles & home fragrance • Bathroom organization • Bedside essentials • Entryway styling • Coffee table décor\r\n\r\nCare:\r\nWipe gently with a soft, damp cloth. Avoid abrasive cleaners and harsh chemicals. As with all ceramic pieces, handle with care.\r\n\r\nA Note on Handmade Craftsmanship:\r\n\r\nEach piece is individually crafted and finished. Subtle variations in colour, texture or finish may occur, making every piece naturally unique.\r\n\r\nDecorative accessories shown in lifestyle photographs are not included unless specifically mentioned.\r\n\r\nFor custom requests, gifting requirements or bulk orders, contact us at info@azanoraliving.com.",
+  "description": "<p>Bring&nbsp;a&nbsp;touch&nbsp;of&nbsp;understated&nbsp;elegance&nbsp;to&nbsp;your&nbsp;everyday&nbsp;spaces&nbsp;with&nbsp;Azanora&nbsp;Living&#39;s&nbsp;Handcrafted&nbsp;Oval&nbsp;Ceramic&nbsp;Tray.&nbsp;Designed&nbsp;with&nbsp;a&nbsp;clean&nbsp;oval&nbsp;silhouette&nbsp;and&nbsp;a&nbsp;smooth&nbsp;ceramic&nbsp;finish,&nbsp;this&nbsp;versatile&nbsp;tray&nbsp;is&nbsp;made&nbsp;for&nbsp;the&nbsp;little&nbsp;things&nbsp;that&nbsp;deserve&nbsp;a&nbsp;beautiful&nbsp;place&nbsp;of&nbsp;their&nbsp;own.&nbsp;Use&nbsp;it&nbsp;on&nbsp;your&nbsp;bedside&nbsp;table&nbsp;for&nbsp;jewelry&nbsp;and&nbsp;watches,&nbsp;on&nbsp;your&nbsp;vanity&nbsp;for&nbsp;perfumes&nbsp;and&nbsp;skincare,&nbsp;in&nbsp;the&nbsp;bathroom&nbsp;for&nbsp;everyday&nbsp;essentials,&nbsp;or&nbsp;on&nbsp;your&nbsp;coffee&nbsp;table&nbsp;as&nbsp;a&nbsp;refined&nbsp;decorative&nbsp;accent.&nbsp;Its&nbsp;minimalist&nbsp;form&nbsp;works&nbsp;beautifully&nbsp;with&nbsp;contemporary,&nbsp;Japandi,&nbsp;Scandinavian&nbsp;and&nbsp;modern&nbsp;interiors.&nbsp;Why&nbsp;You&#39;ll&nbsp;Love&nbsp;It:&nbsp;•&nbsp;Elegant&nbsp;oval&nbsp;silhouette&nbsp;with&nbsp;a&nbsp;timeless&nbsp;aesthetic&nbsp;•&nbsp;Handcrafted&nbsp;ceramic&nbsp;finish&nbsp;•&nbsp;Versatile&nbsp;for&nbsp;jewelry,&nbsp;perfumes,&nbsp;candles,&nbsp;keys&nbsp;and&nbsp;everyday&nbsp;essentials&nbsp;•&nbsp;Easy&nbsp;to&nbsp;style&nbsp;across&nbsp;bedrooms,&nbsp;bathrooms,&nbsp;entryways&nbsp;and&nbsp;living&nbsp;spaces&nbsp;•&nbsp;A&nbsp;thoughtful&nbsp;addition&nbsp;to&nbsp;your&nbsp;home&nbsp;or&nbsp;a&nbsp;beautiful&nbsp;gifting&nbsp;choice&nbsp;Details:&nbsp;Material:&nbsp;Ceramic&nbsp;Dimensions:&nbsp;Approx.&nbsp;19.5&nbsp;×&nbsp;11&nbsp;cm&nbsp;Weight:&nbsp;Approx.&nbsp;200&nbsp;g&nbsp;Available&nbsp;Colours:&nbsp;•&nbsp;Matte&nbsp;White&nbsp;•&nbsp;Ocean&nbsp;Blue&nbsp;•&nbsp;Blush&nbsp;Pink&nbsp;Perfect&nbsp;For:&nbsp;Jewelry&nbsp;&amp;&nbsp;rings&nbsp;•&nbsp;Perfumes&nbsp;&amp;&nbsp;skincare&nbsp;•&nbsp;Candles&nbsp;&amp;&nbsp;home&nbsp;fragrance&nbsp;•&nbsp;Bathroom&nbsp;organization&nbsp;•&nbsp;Bedside&nbsp;essentials&nbsp;•&nbsp;Entryway&nbsp;styling&nbsp;•&nbsp;Coffee&nbsp;table&nbsp;décor&nbsp;Care:&nbsp;Wipe&nbsp;gently&nbsp;with&nbsp;a&nbsp;soft,&nbsp;damp&nbsp;cloth.&nbsp;Avoid&nbsp;abrasive&nbsp;cleaners&nbsp;and&nbsp;harsh&nbsp;chemicals.&nbsp;As&nbsp;with&nbsp;all&nbsp;ceramic&nbsp;pieces,&nbsp;handle&nbsp;with&nbsp;care.&nbsp;A&nbsp;Note&nbsp;on&nbsp;Handmade&nbsp;Craftsmanship:&nbsp;Each&nbsp;piece&nbsp;is&nbsp;individually&nbsp;crafted&nbsp;and&nbsp;finished.&nbsp;Subtle&nbsp;variations&nbsp;in&nbsp;colour,&nbsp;texture&nbsp;or&nbsp;finish&nbsp;may&nbsp;occur,&nbsp;making&nbsp;every&nbsp;piece&nbsp;naturally&nbsp;unique.&nbsp;Decorative&nbsp;accessories&nbsp;shown&nbsp;in&nbsp;lifestyle&nbsp;photographs&nbsp;are&nbsp;not&nbsp;included&nbsp;unless&nbsp;specifically&nbsp;mentioned.&nbsp;For&nbsp;custom&nbsp;requests,&nbsp;gifting&nbsp;requirements&nbsp;or&nbsp;bulk&nbsp;orders,&nbsp;contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -9599,6 +9517,9 @@
       "color": "Matte White",
       "size": "",
       "image": "/uploads/1789981522575-476804072.png",
+      "images": [
+        "/uploads/1789981522575-476804072.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 499,
@@ -9610,6 +9531,9 @@
       "color": "Ocean Blue",
       "size": "",
       "image": "/uploads/1789981522599-443485070.png",
+      "images": [
+        "/uploads/1789981522599-443485070.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 599,
@@ -9621,6 +9545,9 @@
       "color": "Blush Pink",
       "size": "",
       "image": "/uploads/1789981522606-227357768.png",
+      "images": [
+        "/uploads/1789981522606-227357768.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 570,
@@ -9632,6 +9559,9 @@
       "color": "Duo Set",
       "size": "",
       "image": "/uploads/1789981522612-392755054.png",
+      "images": [
+        "/uploads/1789981522612-392755054.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 899,
@@ -9643,6 +9573,9 @@
       "color": "Trio Set",
       "size": "",
       "image": "/uploads/1789981522632-271772874.png",
+      "images": [
+        "/uploads/1789981522632-271772874.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 1249,
@@ -9699,9 +9632,10 @@
     "$date": "2026-09-21T09:05:22.650Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T09:07:38.851Z"
+    "$date": "2026-10-15T14:50:45.981Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -9937,7 +9871,7 @@
   },
   "name": "Personalized Ceramic Keepsake Tray",
   "price": 699,
-  "description": "Personalized Ceramic Keepsake Tray\r\n\r\nCelebrate a special person, a beautiful memory, or a meaningful milestone with a handcrafted ceramic keepsake tray, personalized just for you.\r\n\r\nDesigned with a simple, elegant silhouette and delicate gold detailing, this little tray is perfect for holding rings, earrings, jewelry, keys, or other everyday treasures. Add initials, a name, or a special date to turn it into a thoughtful keepsake that feels truly personal.\r\n\r\nWhether you're looking for a meaningful wedding gift, anniversary keepsake, engagement gift, bridesmaid gift, or a small surprise for someone special, this tray is designed to make everyday moments feel a little more memorable.\r\n\r\nPersonalization Options: \r\n• Initials\r\n• Name\r\n• Initials + special date\r\n• Short personalized text\r\n\r\nProduct Details:\r\n• Material: Ceramic\r\n• Handcrafted and made to order\r\n• Elegant gold detailing\r\n• Compact and versatile design\r\n• Personalized according to the details provided at checkout\r\n\r\nPerfect For:\r\nWeddings • Engagements • Anniversaries • Bridesmaid gifts • Bridal gifts • Valentine's Day • Birthday gifts • Housewarming • Personalized keepsakes\r\n\r\nPlease Note:\r\nEach piece is individually handcrafted and personalized. Slight variations in colour, texture, gold detailing, or placement may occur, making every piece naturally unique.\r\n\r\nPlease carefully check your personalization details, spelling, and dates before placing your order. The item will be created exactly according to the information provided.\r\n\r\nFor custom designs, bulk orders, gifting requirements, or special requests, please contact us at info@azanoraliving.com before ordering.",
+  "description": "<p>Personalized&nbsp;Ceramic&nbsp;Keepsake&nbsp;Tray&nbsp;Celebrate&nbsp;a&nbsp;special&nbsp;person,&nbsp;a&nbsp;beautiful&nbsp;memory,&nbsp;or&nbsp;a&nbsp;meaningful&nbsp;milestone&nbsp;with&nbsp;a&nbsp;handcrafted&nbsp;ceramic&nbsp;keepsake&nbsp;tray,&nbsp;personalized&nbsp;just&nbsp;for&nbsp;you.&nbsp;Designed&nbsp;with&nbsp;a&nbsp;simple,&nbsp;elegant&nbsp;silhouette&nbsp;and&nbsp;delicate&nbsp;gold&nbsp;detailing,&nbsp;this&nbsp;little&nbsp;tray&nbsp;is&nbsp;perfect&nbsp;for&nbsp;holding&nbsp;rings,&nbsp;earrings,&nbsp;jewelry,&nbsp;keys,&nbsp;or&nbsp;other&nbsp;everyday&nbsp;treasures.&nbsp;Add&nbsp;initials,&nbsp;a&nbsp;name,&nbsp;or&nbsp;a&nbsp;special&nbsp;date&nbsp;to&nbsp;turn&nbsp;it&nbsp;into&nbsp;a&nbsp;thoughtful&nbsp;keepsake&nbsp;that&nbsp;feels&nbsp;truly&nbsp;personal.&nbsp;Whether&nbsp;you&#39;re&nbsp;looking&nbsp;for&nbsp;a&nbsp;meaningful&nbsp;wedding&nbsp;gift,&nbsp;anniversary&nbsp;keepsake,&nbsp;engagement&nbsp;gift,&nbsp;bridesmaid&nbsp;gift,&nbsp;or&nbsp;a&nbsp;small&nbsp;surprise&nbsp;for&nbsp;someone&nbsp;special,&nbsp;this&nbsp;tray&nbsp;is&nbsp;designed&nbsp;to&nbsp;make&nbsp;everyday&nbsp;moments&nbsp;feel&nbsp;a&nbsp;little&nbsp;more&nbsp;memorable.&nbsp;Personalization&nbsp;Options:&nbsp;•&nbsp;Initials&nbsp;•&nbsp;Name&nbsp;•&nbsp;Initials&nbsp;+&nbsp;special&nbsp;date&nbsp;•&nbsp;Short&nbsp;personalized&nbsp;text&nbsp;Product&nbsp;Details:&nbsp;•&nbsp;Material:&nbsp;Ceramic&nbsp;•&nbsp;Handcrafted&nbsp;and&nbsp;made&nbsp;to&nbsp;order&nbsp;•&nbsp;Elegant&nbsp;gold&nbsp;detailing&nbsp;•&nbsp;Compact&nbsp;and&nbsp;versatile&nbsp;design&nbsp;•&nbsp;Personalized&nbsp;according&nbsp;to&nbsp;the&nbsp;details&nbsp;provided&nbsp;at&nbsp;checkout&nbsp;Perfect&nbsp;For:&nbsp;Weddings&nbsp;•&nbsp;Engagements&nbsp;•&nbsp;Anniversaries&nbsp;•&nbsp;Bridesmaid&nbsp;gifts&nbsp;•&nbsp;Bridal&nbsp;gifts&nbsp;•&nbsp;Valentine&#39;s&nbsp;Day&nbsp;•&nbsp;Birthday&nbsp;gifts&nbsp;•&nbsp;Housewarming&nbsp;•&nbsp;Personalized&nbsp;keepsakes&nbsp;Please&nbsp;Note:&nbsp;Each&nbsp;piece&nbsp;is&nbsp;individually&nbsp;handcrafted&nbsp;and&nbsp;personalized.&nbsp;Slight&nbsp;variations&nbsp;in&nbsp;colour,&nbsp;texture,&nbsp;gold&nbsp;detailing,&nbsp;or&nbsp;placement&nbsp;may&nbsp;occur,&nbsp;making&nbsp;every&nbsp;piece&nbsp;naturally&nbsp;unique.&nbsp;Please&nbsp;carefully&nbsp;check&nbsp;your&nbsp;personalization&nbsp;details,&nbsp;spelling,&nbsp;and&nbsp;dates&nbsp;before&nbsp;placing&nbsp;your&nbsp;order.&nbsp;The&nbsp;item&nbsp;will&nbsp;be&nbsp;created&nbsp;exactly&nbsp;according&nbsp;to&nbsp;the&nbsp;information&nbsp;provided.&nbsp;For&nbsp;custom&nbsp;designs,&nbsp;bulk&nbsp;orders,&nbsp;gifting&nbsp;requirements,&nbsp;or&nbsp;special&nbsp;requests,&nbsp;please&nbsp;contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com&nbsp;before&nbsp;ordering.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -9970,6 +9904,9 @@
       "color": "Sea shell",
       "size": "",
       "image": "/uploads/1789983965982-745315243.jpeg",
+      "images": [
+        "/uploads/1789983965982-745315243.jpeg"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 699,
@@ -9981,6 +9918,9 @@
       "color": "Cloud",
       "size": "",
       "image": "/uploads/1789983965983-297261126.jpeg",
+      "images": [
+        "/uploads/1789983965983-297261126.jpeg"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 699,
@@ -10037,9 +9977,10 @@
     "$date": "2026-09-21T09:46:05.991Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T09:46:05.991Z"
+    "$date": "2026-10-15T14:50:34.903Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -10143,10 +10084,10 @@
     "$date": "2026-09-21T09:53:46.639Z"
   },
   "updatedAt": {
-    "$date": "2026-10-02T08:31:01.480Z"
+    "$date": "2026-10-15T14:50:24.953Z"
   },
   "__v": 0,
-  "handmadePolicy": false
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -10154,7 +10095,7 @@
   },
   "name": "Iced Café Latte Soy Wax Candle",
   "price": 899,
-  "description": "Iced Café Latte Soy Wax Candle\r\n\r\nBring the cozy charm of your favourite café into your home with our handcrafted Iced Café Latte Candle.\r\n\r\nInspired by the look of a creamy iced latte, this decorative candle combines café-inspired aesthetics with a beautiful fragrance experience. Its realistic coffee-inspired design makes it a statement piece for coffee tables, bedside tables, kitchen shelves and cozy corners.\r\n\r\nChoose the fragrance that best suits your mood — from the comforting aroma of freshly brewed coffee to creamy vanilla or the clean elegance of white musk.\r\n\r\nChoose Your Fragrance\r\n\r\nFresh Coffee\r\nA warm, inviting coffee-inspired fragrance for those who love the comforting atmosphere of a freshly brewed cup.\r\n\r\nVanilla\r\nCreamy, smooth and softly sweet — perfect for creating a warm and cozy atmosphere.\r\n\r\nWhite Musk\r\nClean, subtle and elegant with a soft musky character for a more refined fragrance experience.\r\n\r\nProduct Details\r\n\r\nHandcrafted soy wax candle\r\nApprox. 8–10 oz\r\nIced café latte-inspired design\r\nAvailable in 3 fragrance options\r\nDesigned to complement modern and cozy interiors\r\n\r\nPerfect For\r\n\r\nCoffee lovers • Home décor • Housewarming gifts • Birthday gifts • Self-care gifting • Café-inspired interiors • Unique gifts\r\n\r\nPlease Note\r\n\r\nEach candle is individually handcrafted, so slight variations in colour, texture, shape and decorative details may occur. These natural variations are part of the charm of handmade products.\r\n\r\nThe candle is handcrafted to resemble an iced café latte and is intended as a decorative home-fragrance piece.\r\n\r\nCandle Care\r\n\r\nPlace on a stable, heat-resistant surface and keep away from children, pets and flammable objects. Never leave a burning candle unattended. Trim the wick before use and follow standard candle-safety practices.\r\n\r\nFor bulk orders, gifting requirements or custom requests, contact us at info@azanoraliving.com before ordering.",
+  "description": "<p>Iced&nbsp;Café&nbsp;Latte&nbsp;Soy&nbsp;Wax&nbsp;Candle&nbsp;Bring&nbsp;the&nbsp;cozy&nbsp;charm&nbsp;of&nbsp;your&nbsp;favourite&nbsp;café&nbsp;into&nbsp;your&nbsp;home&nbsp;with&nbsp;our&nbsp;handcrafted&nbsp;Iced&nbsp;Café&nbsp;Latte&nbsp;Candle.&nbsp;Inspired&nbsp;by&nbsp;the&nbsp;look&nbsp;of&nbsp;a&nbsp;creamy&nbsp;iced&nbsp;latte,&nbsp;this&nbsp;decorative&nbsp;candle&nbsp;combines&nbsp;café-inspired&nbsp;aesthetics&nbsp;with&nbsp;a&nbsp;beautiful&nbsp;fragrance&nbsp;experience.&nbsp;Its&nbsp;realistic&nbsp;coffee-inspired&nbsp;design&nbsp;makes&nbsp;it&nbsp;a&nbsp;statement&nbsp;piece&nbsp;for&nbsp;coffee&nbsp;tables,&nbsp;bedside&nbsp;tables,&nbsp;kitchen&nbsp;shelves&nbsp;and&nbsp;cozy&nbsp;corners.&nbsp;Choose&nbsp;the&nbsp;fragrance&nbsp;that&nbsp;best&nbsp;suits&nbsp;your&nbsp;mood&nbsp;—&nbsp;from&nbsp;the&nbsp;comforting&nbsp;aroma&nbsp;of&nbsp;freshly&nbsp;brewed&nbsp;coffee&nbsp;to&nbsp;creamy&nbsp;vanilla&nbsp;or&nbsp;the&nbsp;clean&nbsp;elegance&nbsp;of&nbsp;white&nbsp;musk.&nbsp;Choose&nbsp;Your&nbsp;Fragrance&nbsp;Fresh&nbsp;Coffee&nbsp;A&nbsp;warm,&nbsp;inviting&nbsp;coffee-inspired&nbsp;fragrance&nbsp;for&nbsp;those&nbsp;who&nbsp;love&nbsp;the&nbsp;comforting&nbsp;atmosphere&nbsp;of&nbsp;a&nbsp;freshly&nbsp;brewed&nbsp;cup.&nbsp;Vanilla&nbsp;Creamy,&nbsp;smooth&nbsp;and&nbsp;softly&nbsp;sweet&nbsp;—&nbsp;perfect&nbsp;for&nbsp;creating&nbsp;a&nbsp;warm&nbsp;and&nbsp;cozy&nbsp;atmosphere.&nbsp;White&nbsp;Musk&nbsp;Clean,&nbsp;subtle&nbsp;and&nbsp;elegant&nbsp;with&nbsp;a&nbsp;soft&nbsp;musky&nbsp;character&nbsp;for&nbsp;a&nbsp;more&nbsp;refined&nbsp;fragrance&nbsp;experience.&nbsp;Product&nbsp;Details&nbsp;Handcrafted&nbsp;soy&nbsp;wax&nbsp;candle&nbsp;Approx.&nbsp;8–10&nbsp;oz&nbsp;Iced&nbsp;café&nbsp;latte-inspired&nbsp;design&nbsp;Available&nbsp;in&nbsp;3&nbsp;fragrance&nbsp;options&nbsp;Designed&nbsp;to&nbsp;complement&nbsp;modern&nbsp;and&nbsp;cozy&nbsp;interiors&nbsp;Perfect&nbsp;For&nbsp;Coffee&nbsp;lovers&nbsp;•&nbsp;Home&nbsp;décor&nbsp;•&nbsp;Housewarming&nbsp;gifts&nbsp;•&nbsp;Birthday&nbsp;gifts&nbsp;•&nbsp;Self-care&nbsp;gifting&nbsp;•&nbsp;Café-inspired&nbsp;interiors&nbsp;•&nbsp;Unique&nbsp;gifts&nbsp;Please&nbsp;Note&nbsp;Each&nbsp;candle&nbsp;is&nbsp;individually&nbsp;handcrafted,&nbsp;so&nbsp;slight&nbsp;variations&nbsp;in&nbsp;colour,&nbsp;texture,&nbsp;shape&nbsp;and&nbsp;decorative&nbsp;details&nbsp;may&nbsp;occur.&nbsp;These&nbsp;natural&nbsp;variations&nbsp;are&nbsp;part&nbsp;of&nbsp;the&nbsp;charm&nbsp;of&nbsp;handmade&nbsp;products.&nbsp;The&nbsp;candle&nbsp;is&nbsp;handcrafted&nbsp;to&nbsp;resemble&nbsp;an&nbsp;iced&nbsp;café&nbsp;latte&nbsp;and&nbsp;is&nbsp;intended&nbsp;as&nbsp;a&nbsp;decorative&nbsp;home-fragrance&nbsp;piece.&nbsp;Candle&nbsp;Care&nbsp;Place&nbsp;on&nbsp;a&nbsp;stable,&nbsp;heat-resistant&nbsp;surface&nbsp;and&nbsp;keep&nbsp;away&nbsp;from&nbsp;children,&nbsp;pets&nbsp;and&nbsp;flammable&nbsp;objects.&nbsp;Never&nbsp;leave&nbsp;a&nbsp;burning&nbsp;candle&nbsp;unattended.&nbsp;Trim&nbsp;the&nbsp;wick&nbsp;before&nbsp;use&nbsp;and&nbsp;follow&nbsp;standard&nbsp;candle-safety&nbsp;practices.&nbsp;For&nbsp;bulk&nbsp;orders,&nbsp;gifting&nbsp;requirements&nbsp;or&nbsp;custom&nbsp;requests,&nbsp;contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com&nbsp;before&nbsp;ordering.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -10183,7 +10124,27 @@
   "commission_rate": 0,
   "stock": 10,
   "isActive": true,
-  "variants": [],
+  "variants": [
+    {
+      "color": "Iced Café Latte Soy Wax Candle",
+      "size": "",
+      "image": "/uploads/1789984996141-640089798.png",
+      "images": [
+        "/uploads/1789984996141-640089798.png",
+        "/uploads/1789984996149-629084044.png",
+        "/uploads/1789984996155-267945442.png",
+        "/uploads/1789984996162-50223698.png",
+        "/uploads/1789984996168-483602071.png",
+        "/uploads/1789984996181-815725166.png"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 899,
+      "_id": {
+        "$oid": "6ad0e826d70591e6ba76c7c1"
+      }
+    }
+  ],
   "size": "",
   "weight": 250,
   "weightUnit": "g",
@@ -10232,9 +10193,10 @@
     "$date": "2026-09-21T10:03:16.204Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T10:03:16.204Z"
+    "$date": "2026-10-15T14:50:14.823Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -10242,7 +10204,7 @@
   },
   "name": "Iced Matcha Latte Soy Wax Candle",
   "price": 899,
-  "description": "Iced Matcha Latte Soy Wax Candle\r\n\r\nBring the calm, aesthetic charm of a modern café into your home with our handcrafted Iced Matcha Latte Candle.\r\n\r\nInspired by the soft, creamy appearance of an iced matcha latte, this decorative soy wax candle is designed to be both a beautiful home accent and a fragrant addition to your space.\r\n\r\nIts distinctive drink-inspired design makes it perfect for styling on a coffee table, bedside table, vanity, kitchen shelf or reading corner. Whether you're a matcha lover, a fan of minimalist décor, or simply looking for a unique gift, this candle adds a playful yet refined touch to everyday spaces.\r\n\r\nChoose Your Fragrance\r\n\r\n🍵 Matcha Green Tea — fresh, earthy and calming.\r\n\r\n🍦 Vanilla — creamy, warm and comforting.\r\n\r\n🤍 White Tea — clean, delicate and sophisticated.\r\n\r\nProduct Details\r\n\r\nHandcrafted soy wax candle\r\nApprox. 8–10 oz\r\nIced matcha latte-inspired design\r\nAvailable in 3 fragrance options\r\nDecorative and functional home-fragrance piece\r\n\r\nPerfect For\r\n\r\nMatcha lovers • Home décor • Housewarming gifts • Birthday gifts • Self-care gifting • Café-inspired interiors • Unique gifts\r\n\r\nPlease Note\r\n\r\nEach candle is individually handcrafted, so slight variations in colour, texture, shape and decorative details may occur. These natural variations are part of the charm of handmade products.\r\n\r\nCandle Care\r\n\r\nPlace the candle on a stable, heat-resistant surface. Keep away from children, pets and flammable materials. Never leave a burning candle unattended. Trim the wick before each use and follow standard candle-safety practices.\r\n\r\nFor bulk orders, gifting requirements or custom requests, contact us at info@azanoraliving.com before ordering.",
+  "description": "<p>Iced&nbsp;Matcha&nbsp;Latte&nbsp;Soy&nbsp;Wax&nbsp;Candle&nbsp;Bring&nbsp;the&nbsp;calm,&nbsp;aesthetic&nbsp;charm&nbsp;of&nbsp;a&nbsp;modern&nbsp;café&nbsp;into&nbsp;your&nbsp;home&nbsp;with&nbsp;our&nbsp;handcrafted&nbsp;Iced&nbsp;Matcha&nbsp;Latte&nbsp;Candle.&nbsp;Inspired&nbsp;by&nbsp;the&nbsp;soft,&nbsp;creamy&nbsp;appearance&nbsp;of&nbsp;an&nbsp;iced&nbsp;matcha&nbsp;latte,&nbsp;this&nbsp;decorative&nbsp;soy&nbsp;wax&nbsp;candle&nbsp;is&nbsp;designed&nbsp;to&nbsp;be&nbsp;both&nbsp;a&nbsp;beautiful&nbsp;home&nbsp;accent&nbsp;and&nbsp;a&nbsp;fragrant&nbsp;addition&nbsp;to&nbsp;your&nbsp;space.&nbsp;Its&nbsp;distinctive&nbsp;drink-inspired&nbsp;design&nbsp;makes&nbsp;it&nbsp;perfect&nbsp;for&nbsp;styling&nbsp;on&nbsp;a&nbsp;coffee&nbsp;table,&nbsp;bedside&nbsp;table,&nbsp;vanity,&nbsp;kitchen&nbsp;shelf&nbsp;or&nbsp;reading&nbsp;corner.&nbsp;Whether&nbsp;you&#39;re&nbsp;a&nbsp;matcha&nbsp;lover,&nbsp;a&nbsp;fan&nbsp;of&nbsp;minimalist&nbsp;décor,&nbsp;or&nbsp;simply&nbsp;looking&nbsp;for&nbsp;a&nbsp;unique&nbsp;gift,&nbsp;this&nbsp;candle&nbsp;adds&nbsp;a&nbsp;playful&nbsp;yet&nbsp;refined&nbsp;touch&nbsp;to&nbsp;everyday&nbsp;spaces.&nbsp;Choose&nbsp;Your&nbsp;Fragrance&nbsp;🍵&nbsp;Matcha&nbsp;Green&nbsp;Tea&nbsp;—&nbsp;fresh,&nbsp;earthy&nbsp;and&nbsp;calming.&nbsp;🍦&nbsp;Vanilla&nbsp;—&nbsp;creamy,&nbsp;warm&nbsp;and&nbsp;comforting.&nbsp;🤍&nbsp;White&nbsp;Tea&nbsp;—&nbsp;clean,&nbsp;delicate&nbsp;and&nbsp;sophisticated.&nbsp;Product&nbsp;Details&nbsp;Handcrafted&nbsp;soy&nbsp;wax&nbsp;candle&nbsp;Approx.&nbsp;8–10&nbsp;oz&nbsp;Iced&nbsp;matcha&nbsp;latte-inspired&nbsp;design&nbsp;Available&nbsp;in&nbsp;3&nbsp;fragrance&nbsp;options&nbsp;Decorative&nbsp;and&nbsp;functional&nbsp;home-fragrance&nbsp;piece&nbsp;Perfect&nbsp;For&nbsp;Matcha&nbsp;lovers&nbsp;•&nbsp;Home&nbsp;décor&nbsp;•&nbsp;Housewarming&nbsp;gifts&nbsp;•&nbsp;Birthday&nbsp;gifts&nbsp;•&nbsp;Self-care&nbsp;gifting&nbsp;•&nbsp;Café-inspired&nbsp;interiors&nbsp;•&nbsp;Unique&nbsp;gifts&nbsp;Please&nbsp;Note&nbsp;Each&nbsp;candle&nbsp;is&nbsp;individually&nbsp;handcrafted,&nbsp;so&nbsp;slight&nbsp;variations&nbsp;in&nbsp;colour,&nbsp;texture,&nbsp;shape&nbsp;and&nbsp;decorative&nbsp;details&nbsp;may&nbsp;occur.&nbsp;These&nbsp;natural&nbsp;variations&nbsp;are&nbsp;part&nbsp;of&nbsp;the&nbsp;charm&nbsp;of&nbsp;handmade&nbsp;products.&nbsp;Candle&nbsp;Care&nbsp;Place&nbsp;the&nbsp;candle&nbsp;on&nbsp;a&nbsp;stable,&nbsp;heat-resistant&nbsp;surface.&nbsp;Keep&nbsp;away&nbsp;from&nbsp;children,&nbsp;pets&nbsp;and&nbsp;flammable&nbsp;materials.&nbsp;Never&nbsp;leave&nbsp;a&nbsp;burning&nbsp;candle&nbsp;unattended.&nbsp;Trim&nbsp;the&nbsp;wick&nbsp;before&nbsp;each&nbsp;use&nbsp;and&nbsp;follow&nbsp;standard&nbsp;candle-safety&nbsp;practices.&nbsp;For&nbsp;bulk&nbsp;orders,&nbsp;gifting&nbsp;requirements&nbsp;or&nbsp;custom&nbsp;requests,&nbsp;contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com&nbsp;before&nbsp;ordering.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -10270,7 +10232,26 @@
   "commission_rate": 0,
   "stock": 10,
   "isActive": true,
-  "variants": [],
+  "variants": [
+    {
+      "color": "Iced Matcha Latte Soy Wax Candle",
+      "size": "",
+      "image": "/uploads/1789985207164-277918270.jpeg",
+      "images": [
+        "/uploads/1789985207164-277918270.jpeg",
+        "/uploads/1789985207165-523726296.jpeg",
+        "/uploads/1789985207165-302796310.jpeg",
+        "/uploads/1789985207166-386465032.jpeg",
+        "/uploads/1789985207167-550573902.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 899,
+      "_id": {
+        "$oid": "6ad0e81fd70591e6ba76c79f"
+      }
+    }
+  ],
   "size": "",
   "weight": 250,
   "weightUnit": "g",
@@ -10319,9 +10300,10 @@
     "$date": "2026-09-21T10:06:47.174Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T10:06:47.174Z"
+    "$date": "2026-10-15T14:50:07.368Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -10329,7 +10311,7 @@
   },
   "name": "Handcrafted Ceramic Ring Holder",
   "price": 899,
-  "description": "Handcrafted Ceramic Ring Holder\r\n\r\nGive your favourite rings and little treasures a beautiful place to rest.\r\n\r\nHandcrafted from ceramic and designed with a compact, sculptural form, this ring holder brings together everyday functionality and decorative charm. Its recessed sections help keep rings and small pieces of jewelry visible and easy to reach, while its distinctive design makes it a lovely addition to a vanity, bedside table, dresser or bathroom counter.\r\n\r\nChoose between a clean solid ceramic finish or a tropical botanical design featuring leaves and floral details.\r\n\r\nProduct Details:\r\n\r\nHandmade ceramic ring holder\r\nApprox. 5 × 6 inches\r\nDesigned for rings and small jewelry\r\nSuitable for vanity, bedside table, dresser or bathroom counter\r\nAvailable in multiple colour/design options\r\n\r\nPerfect For:\r\nJewelry lovers • Birthday gifting • Housewarming • Vanity styling • Small thoughtful gifts • Tropical-inspired décor • Everyday organization\r\n\r\nHandmade With Character\r\n\r\nEach piece is individually crafted and finished. Slight variations in colour, texture, pattern placement or finish may occur, particularly with the botanical designs. These subtle differences are part of the character of handmade ceramics and mean that each piece is naturally unique.\r\n\r\nCustom Requests\r\n\r\nLooking for a different colour, design or custom variation? Contact us at info@azanoraliving.com before ordering and we'll be happy to discuss your request.",
+  "description": "<p>Handcrafted&nbsp;Ceramic&nbsp;Ring&nbsp;Holder&nbsp;Give&nbsp;your&nbsp;favourite&nbsp;rings&nbsp;and&nbsp;little&nbsp;treasures&nbsp;a&nbsp;beautiful&nbsp;place&nbsp;to&nbsp;rest.&nbsp;Handcrafted&nbsp;from&nbsp;ceramic&nbsp;and&nbsp;designed&nbsp;with&nbsp;a&nbsp;compact,&nbsp;sculptural&nbsp;form,&nbsp;this&nbsp;ring&nbsp;holder&nbsp;brings&nbsp;together&nbsp;everyday&nbsp;functionality&nbsp;and&nbsp;decorative&nbsp;charm.&nbsp;Its&nbsp;recessed&nbsp;sections&nbsp;help&nbsp;keep&nbsp;rings&nbsp;and&nbsp;small&nbsp;pieces&nbsp;of&nbsp;jewelry&nbsp;visible&nbsp;and&nbsp;easy&nbsp;to&nbsp;reach,&nbsp;while&nbsp;its&nbsp;distinctive&nbsp;design&nbsp;makes&nbsp;it&nbsp;a&nbsp;lovely&nbsp;addition&nbsp;to&nbsp;a&nbsp;vanity,&nbsp;bedside&nbsp;table,&nbsp;dresser&nbsp;or&nbsp;bathroom&nbsp;counter.&nbsp;Choose&nbsp;between&nbsp;a&nbsp;clean&nbsp;solid&nbsp;ceramic&nbsp;finish&nbsp;or&nbsp;a&nbsp;tropical&nbsp;botanical&nbsp;design&nbsp;featuring&nbsp;leaves&nbsp;and&nbsp;floral&nbsp;details.&nbsp;Product&nbsp;Details:&nbsp;Handmade&nbsp;ceramic&nbsp;ring&nbsp;holder&nbsp;Approx.&nbsp;5&nbsp;×&nbsp;6&nbsp;inches&nbsp;Designed&nbsp;for&nbsp;rings&nbsp;and&nbsp;small&nbsp;jewelry&nbsp;Suitable&nbsp;for&nbsp;vanity,&nbsp;bedside&nbsp;table,&nbsp;dresser&nbsp;or&nbsp;bathroom&nbsp;counter&nbsp;Available&nbsp;in&nbsp;multiple&nbsp;colour/design&nbsp;options&nbsp;Perfect&nbsp;For:&nbsp;Jewelry&nbsp;lovers&nbsp;•&nbsp;Birthday&nbsp;gifting&nbsp;•&nbsp;Housewarming&nbsp;•&nbsp;Vanity&nbsp;styling&nbsp;•&nbsp;Small&nbsp;thoughtful&nbsp;gifts&nbsp;•&nbsp;Tropical-inspired&nbsp;décor&nbsp;•&nbsp;Everyday&nbsp;organization&nbsp;Handmade&nbsp;With&nbsp;Character&nbsp;Each&nbsp;piece&nbsp;is&nbsp;individually&nbsp;crafted&nbsp;and&nbsp;finished.&nbsp;Slight&nbsp;variations&nbsp;in&nbsp;colour,&nbsp;texture,&nbsp;pattern&nbsp;placement&nbsp;or&nbsp;finish&nbsp;may&nbsp;occur,&nbsp;particularly&nbsp;with&nbsp;the&nbsp;botanical&nbsp;designs.&nbsp;These&nbsp;subtle&nbsp;differences&nbsp;are&nbsp;part&nbsp;of&nbsp;the&nbsp;character&nbsp;of&nbsp;handmade&nbsp;ceramics&nbsp;and&nbsp;mean&nbsp;that&nbsp;each&nbsp;piece&nbsp;is&nbsp;naturally&nbsp;unique.&nbsp;Custom&nbsp;Requests&nbsp;Looking&nbsp;for&nbsp;a&nbsp;different&nbsp;colour,&nbsp;design&nbsp;or&nbsp;custom&nbsp;variation?&nbsp;Contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com&nbsp;before&nbsp;ordering&nbsp;and&nbsp;we&#39;ll&nbsp;be&nbsp;happy&nbsp;to&nbsp;discuss&nbsp;your&nbsp;request.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -10362,6 +10344,9 @@
       "color": "Tropical",
       "size": "",
       "image": "/uploads/1789985483197-926216499.jpeg",
+      "images": [
+        "/uploads/1789985483197-926216499.jpeg"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 999,
@@ -10373,6 +10358,9 @@
       "color": "Otheroptions",
       "size": "",
       "image": "/uploads/1789985483198-243108051.png",
+      "images": [
+        "/uploads/1789985483198-243108051.png"
+      ],
       "stock": 10,
       "isAvailable": true,
       "price": 999,
@@ -10429,9 +10417,10 @@
     "$date": "2026-09-21T10:11:23.207Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T10:11:44.566Z"
+    "$date": "2026-10-15T14:49:58.094Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -11118,7 +11107,7 @@
   },
   "name": "Handcrafted Swirl Sculptural Candle",
   "price": 899,
-  "description": "Handcrafted Swirl Sculptural Candle\r\n\r\nTurn an everyday candle into a beautiful decorative accent with our Handcrafted Swirl Sculptural Candle.\r\n\r\nFeaturing an elegant flowing swirl design, this candle is created to add texture and visual interest to your interiors. Its sculptural silhouette makes it beautiful enough to display on a coffee table, bedside table, shelf, vanity or console, while still serving as a functional candle.\r\n\r\nThe soft, organic curves create a contemporary aesthetic that works beautifully with minimalist, modern, Japandi, Scandinavian and neutral interiors.\r\n\r\nWhether you're styling your own home or looking for a thoughtful décor gift, this candle adds a refined handcrafted touch to any space.\r\n\r\nProduct Details\r\nHandcrafted sculptural candle\r\nDistinctive flowing swirl design\r\nDecorative and functional\r\nIdeal for modern and minimalist interiors\r\nEach piece may have subtle handmade variations\r\nPerfect For\r\n\r\nHome décor • Coffee table styling • Bedroom décor • Vanity styling • Housewarming gifts • Birthday gifts • Self-care gifting • Festive gifting • Minimalist interiors\r\n\r\nA Note on Handmade Craftsmanship\r\n\r\nEach candle is individually handcrafted, so slight variations in shape, texture, colour and finish may occur. These subtle differences are part of the character of a handmade product and make every candle unique.\r\n\r\nCandle Care\r\n\r\nPlace the candle on a stable, heat-resistant surface before lighting. Keep away from children, pets and flammable objects. Never leave a burning candle unattended. Trim the wick before each use and follow safe candle-burning practices.\r\n\r\nFor bulk orders, gifting requirements or custom requests, contact us at info@azanoraliving.com before ordering.",
+  "description": "<p>Handcrafted&nbsp;Swirl&nbsp;Sculptural&nbsp;Candle&nbsp;Turn&nbsp;an&nbsp;everyday&nbsp;candle&nbsp;into&nbsp;a&nbsp;beautiful&nbsp;decorative&nbsp;accent&nbsp;with&nbsp;our&nbsp;Handcrafted&nbsp;Swirl&nbsp;Sculptural&nbsp;Candle.&nbsp;Featuring&nbsp;an&nbsp;elegant&nbsp;flowing&nbsp;swirl&nbsp;design,&nbsp;this&nbsp;candle&nbsp;is&nbsp;created&nbsp;to&nbsp;add&nbsp;texture&nbsp;and&nbsp;visual&nbsp;interest&nbsp;to&nbsp;your&nbsp;interiors.&nbsp;Its&nbsp;sculptural&nbsp;silhouette&nbsp;makes&nbsp;it&nbsp;beautiful&nbsp;enough&nbsp;to&nbsp;display&nbsp;on&nbsp;a&nbsp;coffee&nbsp;table,&nbsp;bedside&nbsp;table,&nbsp;shelf,&nbsp;vanity&nbsp;or&nbsp;console,&nbsp;while&nbsp;still&nbsp;serving&nbsp;as&nbsp;a&nbsp;functional&nbsp;candle.&nbsp;The&nbsp;soft,&nbsp;organic&nbsp;curves&nbsp;create&nbsp;a&nbsp;contemporary&nbsp;aesthetic&nbsp;that&nbsp;works&nbsp;beautifully&nbsp;with&nbsp;minimalist,&nbsp;modern,&nbsp;Japandi,&nbsp;Scandinavian&nbsp;and&nbsp;neutral&nbsp;interiors.&nbsp;Whether&nbsp;you&#39;re&nbsp;styling&nbsp;your&nbsp;own&nbsp;home&nbsp;or&nbsp;looking&nbsp;for&nbsp;a&nbsp;thoughtful&nbsp;décor&nbsp;gift,&nbsp;this&nbsp;candle&nbsp;adds&nbsp;a&nbsp;refined&nbsp;handcrafted&nbsp;touch&nbsp;to&nbsp;any&nbsp;space.&nbsp;Product&nbsp;Details&nbsp;Handcrafted&nbsp;sculptural&nbsp;candle&nbsp;Distinctive&nbsp;flowing&nbsp;swirl&nbsp;design&nbsp;Decorative&nbsp;and&nbsp;functional&nbsp;Ideal&nbsp;for&nbsp;modern&nbsp;and&nbsp;minimalist&nbsp;interiors&nbsp;Each&nbsp;piece&nbsp;may&nbsp;have&nbsp;subtle&nbsp;handmade&nbsp;variations&nbsp;Perfect&nbsp;For&nbsp;Home&nbsp;décor&nbsp;•&nbsp;Coffee&nbsp;table&nbsp;styling&nbsp;•&nbsp;Bedroom&nbsp;décor&nbsp;•&nbsp;Vanity&nbsp;styling&nbsp;•&nbsp;Housewarming&nbsp;gifts&nbsp;•&nbsp;Birthday&nbsp;gifts&nbsp;•&nbsp;Self-care&nbsp;gifting&nbsp;•&nbsp;Festive&nbsp;gifting&nbsp;•&nbsp;Minimalist&nbsp;interiors&nbsp;A&nbsp;Note&nbsp;on&nbsp;Handmade&nbsp;Craftsmanship&nbsp;Each&nbsp;candle&nbsp;is&nbsp;individually&nbsp;handcrafted,&nbsp;so&nbsp;slight&nbsp;variations&nbsp;in&nbsp;shape,&nbsp;texture,&nbsp;colour&nbsp;and&nbsp;finish&nbsp;may&nbsp;occur.&nbsp;These&nbsp;subtle&nbsp;differences&nbsp;are&nbsp;part&nbsp;of&nbsp;the&nbsp;character&nbsp;of&nbsp;a&nbsp;handmade&nbsp;product&nbsp;and&nbsp;make&nbsp;every&nbsp;candle&nbsp;unique.&nbsp;Candle&nbsp;Care&nbsp;Place&nbsp;the&nbsp;candle&nbsp;on&nbsp;a&nbsp;stable,&nbsp;heat-resistant&nbsp;surface&nbsp;before&nbsp;lighting.&nbsp;Keep&nbsp;away&nbsp;from&nbsp;children,&nbsp;pets&nbsp;and&nbsp;flammable&nbsp;objects.&nbsp;Never&nbsp;leave&nbsp;a&nbsp;burning&nbsp;candle&nbsp;unattended.&nbsp;Trim&nbsp;the&nbsp;wick&nbsp;before&nbsp;each&nbsp;use&nbsp;and&nbsp;follow&nbsp;safe&nbsp;candle-burning&nbsp;practices.&nbsp;For&nbsp;bulk&nbsp;orders,&nbsp;gifting&nbsp;requirements&nbsp;or&nbsp;custom&nbsp;requests,&nbsp;contact&nbsp;us&nbsp;at&nbsp;info@azanoraliving.com&nbsp;before&nbsp;ordering.</p>",
   "category": "Handmade Home Decor",
   "categories": [
     "Handmade Home Decor"
@@ -11145,7 +11134,23 @@
   "commission_rate": 0,
   "stock": 10,
   "isActive": true,
-  "variants": [],
+  "variants": [
+    {
+      "color": "Handcrafted Swirl Sculptural Candle",
+      "size": "",
+      "image": "/uploads/1789998126869-837564026.jpeg",
+      "images": [
+        "/uploads/1789998126869-837564026.jpeg",
+        "/uploads/1789998126869-770378531.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 899,
+      "_id": {
+        "$oid": "6ad0e80bd70591e6ba76c75b"
+      }
+    }
+  ],
   "size": "",
   "weight": 400,
   "weightUnit": "g",
@@ -11194,9 +11199,10 @@
     "$date": "2026-09-21T13:42:06.874Z"
   },
   "updatedAt": {
-    "$date": "2026-09-21T13:45:58.201Z"
+    "$date": "2026-10-15T14:49:47.933Z"
   },
-  "__v": 0
+  "__v": 0,
+  "handmadePolicy": true
 },
 {
   "_id": {
@@ -19154,6 +19160,1031 @@
   },
   "updatedAt": {
     "$date": "2026-10-09T04:19:59.640Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ad2091cd70591e6ba76c93a"
+  },
+  "name": "Raspberry & Chocolate Cocktail Glass Candle – Handmade Soy Wax Candle Duo",
+  "price": 1099,
+  "description": "<p>Bring&nbsp;a&nbsp;little&nbsp;cocktail-inspired&nbsp;charm&nbsp;to&nbsp;your&nbsp;home&nbsp;with&nbsp;these&nbsp;handcrafted&nbsp;coupe-glass&nbsp;candles.&nbsp;Choose&nbsp;the&nbsp;Raspberry&nbsp;design,&nbsp;the&nbsp;Chocolate&nbsp;design,&nbsp;or&nbsp;the&nbsp;Duo&nbsp;set&nbsp;featuring&nbsp;one&nbsp;of&nbsp;each.</p><p></p><p>Each&nbsp;candle&nbsp;is&nbsp;individually&nbsp;made,&nbsp;so&nbsp;slight&nbsp;variations&nbsp;in&nbsp;colour&nbsp;and&nbsp;decorative&nbsp;details&nbsp;are&nbsp;part&nbsp;of&nbsp;its&nbsp;handmade&nbsp;character.&nbsp;A&nbsp;playful&nbsp;accent&nbsp;for&nbsp;your&nbsp;space&nbsp;and&nbsp;a&nbsp;thoughtful&nbsp;gift&nbsp;for&nbsp;candle&nbsp;and&nbsp;dessert&nbsp;lovers.</p><p></p><p><strong>Candle&nbsp;care:</strong>&nbsp;Trim&nbsp;the&nbsp;wick&nbsp;to&nbsp;¼&nbsp;inch&nbsp;(6&nbsp;mm)&nbsp;before&nbsp;lighting.&nbsp;Place&nbsp;upright&nbsp;on&nbsp;a&nbsp;level,&nbsp;heat-resistant&nbsp;surface,&nbsp;away&nbsp;from&nbsp;drafts&nbsp;and&nbsp;flammable&nbsp;items.&nbsp;Keep&nbsp;the&nbsp;candle&nbsp;in&nbsp;sight&nbsp;and&nbsp;away&nbsp;from&nbsp;children&nbsp;and&nbsp;pets.&nbsp;Do&nbsp;not&nbsp;move&nbsp;or&nbsp;touch&nbsp;it&nbsp;while&nbsp;lit&nbsp;or&nbsp;while&nbsp;the&nbsp;wax&nbsp;is&nbsp;hot.&nbsp;Stop&nbsp;burning&nbsp;when&nbsp;about&nbsp;½&nbsp;inch&nbsp;of&nbsp;wax&nbsp;remains.&nbsp;Never&nbsp;use&nbsp;water&nbsp;to&nbsp;extinguish&nbsp;a&nbsp;candle.</p><p>Decorative&nbsp;candle&nbsp;—&nbsp;not&nbsp;food.&nbsp;Do&nbsp;not&nbsp;consume.</p>",
+  "category": "Handmade Home Decor",
+  "categories": [
+    "Handmade Home Decor"
+  ],
+  "categorySubcategoryMap": {
+    "Handmade Home Decor": [
+      "Candles & Candle Holders"
+    ]
+  },
+  "subcategory": "Candles & Candle Holders",
+  "subcategories": [
+    "Candles & Candle Holders"
+  ],
+  "image": [
+    "/uploads/1792149788147-745701028.jpeg",
+    "/uploads/1792149788148-487220046.jpeg",
+    "/uploads/1792149788149-538669979.jpeg",
+    "/uploads/1792149788150-55999754.jpeg",
+    "/uploads/1792149788151-977913677.jpeg",
+    "/uploads/1792149788152-206692905.jpeg",
+    "/uploads/1792149788154-422697381.jpeg",
+    "/uploads/1792149788155-512669427.jpeg",
+    "/uploads/1792149788157-330055801.jpeg",
+    "/uploads/1792149788157-895994329.jpeg"
+  ],
+  "company": "Azanora Living",
+  "vendorId": {
+    "$oid": "6aad22381ea5ece90cec7275"
+  },
+  "commission_rate": 0,
+  "stock": 10,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Raspberry",
+      "size": "",
+      "image": "/uploads/1792149788158-691440225.jpeg",
+      "images": [
+        "/uploads/1792149788158-691440225.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 1099,
+      "_id": {
+        "$oid": "6ad2091cd70591e6ba76c93b"
+      }
+    },
+    {
+      "color": "Chocolate",
+      "size": "",
+      "image": "/uploads/1792149788159-291471972.jpeg",
+      "images": [
+        "/uploads/1792149788159-291471972.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 1099,
+      "_id": {
+        "$oid": "6ad2091cd70591e6ba76c93c"
+      }
+    },
+    {
+      "color": "Duo",
+      "size": "",
+      "image": "/uploads/1792149788159-432738851.jpeg",
+      "images": [
+        "/uploads/1792149788159-432738851.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 1999,
+      "_id": {
+        "$oid": "6ad2091cd70591e6ba76c93d"
+      }
+    }
+  ],
+  "size": "",
+  "weight": 400,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-10-16T11:23:08.165Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-16T11:23:08.165Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ad2380ad70591e6ba76c961"
+  },
+  "name": "Handmade Ceramic Floral Tray Set | Rose Candle Jar with Dried Flowers & Lid | Diwali, Housewarming & Return Gift",
+  "price": 2199,
+  "description": "<p><strong>Ceramic&nbsp;Floral&nbsp;Tray&nbsp;Set</strong></p><p>Bring&nbsp;warmth&nbsp;and&nbsp;elegance&nbsp;to&nbsp;your&nbsp;space&nbsp;with&nbsp;our&nbsp;handcrafted&nbsp;Ceramic&nbsp;Floral&nbsp;Tray&nbsp;Set.&nbsp;This&nbsp;beautifully&nbsp;curated&nbsp;gift&nbsp;set&nbsp;includes&nbsp;a&nbsp;handmade&nbsp;ceramic&nbsp;tray&nbsp;and&nbsp;a&nbsp;ribbed&nbsp;jar&nbsp;filled&nbsp;with&nbsp;rose-shaped&nbsp;candles&nbsp;and&nbsp;dried&nbsp;flowers.&nbsp;A&nbsp;matching&nbsp;ribbed&nbsp;lid&nbsp;with&nbsp;a&nbsp;satin&nbsp;ribbon&nbsp;covers&nbsp;the&nbsp;jar&nbsp;when&nbsp;you&nbsp;want&nbsp;to&nbsp;keep&nbsp;the&nbsp;flowers&nbsp;dust-free.</p><p>Whether&nbsp;you’re&nbsp;treating&nbsp;yourself&nbsp;or&nbsp;gifting&nbsp;someone&nbsp;special,&nbsp;it’s&nbsp;ideal&nbsp;for&nbsp;Diwali,&nbsp;birthdays,&nbsp;housewarmings,&nbsp;weddings,&nbsp;bridesmaid&nbsp;and&nbsp;return&nbsp;gifts,&nbsp;Mother’s&nbsp;Day,&nbsp;or&nbsp;everyday&nbsp;home&nbsp;décor.</p><p></p><p><strong>What’s&nbsp;Included</strong></p><p>🤍&nbsp;1&nbsp;Handmade&nbsp;Ceramic&nbsp;Tray</p><p>&nbsp;🌹&nbsp;1&nbsp;Ribbed&nbsp;Jar&nbsp;with&nbsp;rose&nbsp;candles&nbsp;and&nbsp;dried&nbsp;flowers</p><p>&nbsp;🎀&nbsp;1&nbsp;Matching&nbsp;Ribbed&nbsp;Lid&nbsp;with&nbsp;satin&nbsp;ribbon</p><p></p><p><strong>&nbsp;Size:</strong>&nbsp;approx.&nbsp;10&nbsp;x&nbsp;6&nbsp;inches&nbsp;(25&nbsp;x&nbsp;15&nbsp;cm)&nbsp;tray</p><p>&nbsp;<strong>Approximate&nbsp;Weight:</strong>&nbsp;700-900&nbsp;g</p><p></p><p>Each&nbsp;set&nbsp;is&nbsp;handcrafted,&nbsp;making&nbsp;every&nbsp;piece&nbsp;beautifully&nbsp;unique.&nbsp;Flower&nbsp;shades&nbsp;and&nbsp;dried&nbsp;flower&nbsp;placement&nbsp;may&nbsp;vary&nbsp;slightly.&nbsp;The&nbsp;ceramic&nbsp;tray&nbsp;can&nbsp;be&nbsp;reused&nbsp;as&nbsp;a&nbsp;stylish&nbsp;organizer&nbsp;or&nbsp;trinket&nbsp;tray&nbsp;after&nbsp;the&nbsp;candles&nbsp;have&nbsp;been&nbsp;enjoyed.</p><p></p><p><strong>🕯️&nbsp;Candle&nbsp;Care</strong></p><ul><li>Remove&nbsp;the&nbsp;lid&nbsp;before&nbsp;lighting.</li><li>Trim&nbsp;the&nbsp;wick&nbsp;to&nbsp;5&nbsp;mm&nbsp;before&nbsp;each&nbsp;burn.</li><li>Never&nbsp;leave&nbsp;a&nbsp;burning&nbsp;candle&nbsp;unattended.&nbsp;Keep&nbsp;it&nbsp;away&nbsp;from&nbsp;children,&nbsp;pets&nbsp;and&nbsp;flammable&nbsp;items.</li><li>Dried&nbsp;flowers&nbsp;are&nbsp;flammable,&nbsp;so&nbsp;remove&nbsp;them&nbsp;before&nbsp;lighting&nbsp;or&nbsp;keep&nbsp;them&nbsp;well&nbsp;away&nbsp;from&nbsp;the&nbsp;flame.</li><li>Place&nbsp;on&nbsp;a&nbsp;heat-safe&nbsp;surface&nbsp;and&nbsp;stop&nbsp;burning&nbsp;when&nbsp;about&nbsp;1&nbsp;cm&nbsp;of&nbsp;wax&nbsp;remains.</li><li>The&nbsp;rose&nbsp;candles&nbsp;are&nbsp;decorative&nbsp;and&nbsp;not&nbsp;edible.</li><li></li></ul><p><strong>✨&nbsp;Customization&nbsp;Available</strong></p><p>&nbsp;Add&nbsp;a&nbsp;personalized&nbsp;gift&nbsp;message.</p><p>&nbsp;Looking&nbsp;for&nbsp;a&nbsp;custom&nbsp;color,&nbsp;fragrance,&nbsp;or&nbsp;ribbon?&nbsp;Send&nbsp;us&nbsp;a&nbsp;message&nbsp;before&nbsp;placing&nbsp;your&nbsp;order,&nbsp;and&nbsp;we’ll&nbsp;do&nbsp;our&nbsp;best&nbsp;to&nbsp;accommodate&nbsp;your&nbsp;request.</p><p></p><p><strong>Need&nbsp;Help?</strong></p><p>&nbsp;For&nbsp;custom&nbsp;orders&nbsp;or&nbsp;any&nbsp;questions,&nbsp;feel&nbsp;free&nbsp;to&nbsp;contact&nbsp;us&nbsp;at&nbsp;<a href=\"mailto:info@azanoraliving.com\" rel=\"noopener noreferrer\" target=\"_blank\">info@azanoraliving.com</a>.</p><h3></h3>",
+  "category": "Handmade Home Decor",
+  "categories": [
+    "Handmade Home Decor",
+    "Gifts & Hampers"
+  ],
+  "categorySubcategoryMap": {
+    "Handmade Home Decor": [
+      "Candles & Candle Holders"
+    ],
+    "Gifts & Hampers": [
+      "Festive Gifts",
+      "Gift Hampers",
+      "Housewarming Gifts"
+    ]
+  },
+  "subcategory": "Candles & Candle Holders",
+  "subcategories": [
+    "Candles & Candle Holders",
+    "Festive Gifts",
+    "Gift Hampers",
+    "Housewarming Gifts"
+  ],
+  "image": [
+    "/uploads/1792161802498-71385001.jpeg",
+    "/uploads/1792161802501-183939073.jpeg",
+    "/uploads/1792161802502-1575379.jpeg",
+    "/uploads/1792161802504-266133358.jpeg",
+    "/uploads/1792161802505-964074218.jpeg"
+  ],
+  "company": "Azanora Living",
+  "vendorId": {
+    "$oid": "6aad22381ea5ece90cec7275"
+  },
+  "commission_rate": 0,
+  "stock": 10,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Handmade Ceramic Floral Tray Set | Rose Candle Jar with Dried Flowers & Lid | Diwali, Housewarming & Return Gift",
+      "size": "",
+      "image": "/uploads/1792161802498-71385001.jpeg",
+      "images": [
+        "/uploads/1792161802498-71385001.jpeg",
+        "/uploads/1792161802501-183939073.jpeg",
+        "/uploads/1792161802502-1575379.jpeg",
+        "/uploads/1792161802504-266133358.jpeg",
+        "/uploads/1792161802505-964074218.jpeg"
+      ],
+      "stock": 10,
+      "isAvailable": true,
+      "price": 2199,
+      "_id": {
+        "$oid": "6ad2380ad70591e6ba76c962"
+      }
+    }
+  ],
+  "size": "",
+  "weight": 800,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-10-16T14:43:22.513Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-16T14:45:28.862Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ae2e25da5807b17fd517fd1"
+  },
+  "name": "Emerald Royale Hasli Set",
+  "price": 5600,
+  "description": "<p>Make&nbsp;an&nbsp;unforgettable&nbsp;statement&nbsp;with&nbsp;the&nbsp;Emerald&nbsp;Royale&nbsp;Hasli&nbsp;Set,&nbsp;a&nbsp;striking&nbsp;blend&nbsp;of&nbsp;contemporary&nbsp;elegance&nbsp;and&nbsp;timeless&nbsp;glamour.&nbsp;Featuring&nbsp;a&nbsp;textured&nbsp;metallic&nbsp;hasli&nbsp;adorned&nbsp;with&nbsp;deep&nbsp;emerald-green&nbsp;stones,&nbsp;this&nbsp;set&nbsp;is&nbsp;designed&nbsp;to&nbsp;command&nbsp;attention&nbsp;with&nbsp;effortless&nbsp;sophistication.</p><p>The&nbsp;matching&nbsp;statement&nbsp;earrings&nbsp;mirror&nbsp;the&nbsp;necklace’s&nbsp;distinctive&nbsp;silhouette,&nbsp;creating&nbsp;a&nbsp;coordinated&nbsp;look&nbsp;that&nbsp;transitions&nbsp;beautifully&nbsp;from&nbsp;festive&nbsp;celebrations&nbsp;to&nbsp;wedding&nbsp;functions&nbsp;and&nbsp;special&nbsp;occasions.</p><p></p><p>Whether&nbsp;paired&nbsp;with&nbsp;a&nbsp;saree,&nbsp;anarkali,&nbsp;gown,&nbsp;or&nbsp;contemporary&nbsp;fusion&nbsp;wear,&nbsp;this&nbsp;set&nbsp;adds&nbsp;a&nbsp;touch&nbsp;of&nbsp;regal&nbsp;charm&nbsp;and&nbsp;refined&nbsp;luxury&nbsp;to&nbsp;every&nbsp;ensemble.</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Necklaces",
+      "Jewellery Sets"
+    ]
+  },
+  "subcategory": "Necklaces",
+  "subcategories": [
+    "Necklaces",
+    "Jewellery Sets"
+  ],
+  "image": [
+    "/uploads/1793253981668-648009515.jpeg",
+    "/uploads/1793253981683-840498886.jpeg",
+    "/uploads/1793253981689-875622222.jpeg",
+    "/uploads/1793253981696-289397775.jpeg",
+    "/uploads/1793253981704-951801819.jpeg"
+  ],
+  "company": "Ruvaaya",
+  "vendorId": {
+    "$oid": "6ad8d845193f7a2cf45c6843"
+  },
+  "commission_rate": 0,
+  "stock": 2,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Emerald Royale Hasli Set",
+      "size": "Choker: 12.3*1 Earrings: 4.5*3",
+      "image": "/uploads/1793253981668-648009515.jpeg",
+      "images": [
+        "/uploads/1793253981668-648009515.jpeg",
+        "/uploads/1793253981683-840498886.jpeg",
+        "/uploads/1793253981689-875622222.jpeg",
+        "/uploads/1793253981696-289397775.jpeg",
+        "/uploads/1793253981704-951801819.jpeg"
+      ],
+      "stock": 2,
+      "isAvailable": true,
+      "price": 5600,
+      "_id": {
+        "$oid": "6ae2e713a5807b17fd5180a3"
+      }
+    }
+  ],
+  "size": "Choker: 12.3*1 Earrings: 4.5*3",
+  "weight": 54,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "N-PR-R-GR-173",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": false,
+  "createdAt": {
+    "$date": "2026-10-29T06:06:21.770Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-29T06:26:52.235Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ae2ea4aa5807b17fd5180c3"
+  },
+  "name": "Flora Marquise Bypass Hasli Set",
+  "price": 4200,
+  "description": "<p>A&nbsp;contemporary&nbsp;open-collar&nbsp;torque&nbsp;hasli&nbsp;necklace&nbsp;highlighted&nbsp;by&nbsp;a&nbsp;eeping&nbsp;bypass&nbsp;silhouette.&nbsp;One&nbsp;side&nbsp;features&nbsp;a&nbsp;structured&nbsp;geometric&nbsp;channel&nbsp;setting,&nbsp;while&nbsp;the&nbsp;crossover&nbsp;tail&nbsp;blooms&nbsp;into&nbsp;floral&nbsp;clusters&nbsp;flanked&nbsp;by&nbsp;marquise-cut&nbsp;crystals.&nbsp;This&nbsp;statment&nbsp;piece&nbsp;will&nbsp;elevate&nbsp;your&nbsp;look&nbsp;,&nbsp;whether&nbsp;worn&nbsp;with&nbsp;indo-western&nbsp;or&nbsp;a&nbsp;saree,&nbsp;adding&nbsp;a&nbsp;touch&nbsp;of&nbsp;timeless&nbsp;glamour&nbsp;to&nbsp;every&nbsp;occasion.</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Jewellery Sets",
+      "Necklaces"
+    ]
+  },
+  "subcategory": "Jewellery Sets",
+  "subcategories": [
+    "Jewellery Sets",
+    "Necklaces"
+  ],
+  "image": [
+    "/uploads/1793256010892-725653324.jpeg",
+    "/uploads/1793256010905-765337592.jpeg",
+    "/uploads/1793256010917-368937152.jpeg",
+    "/uploads/1793256010928-533960471.jpeg"
+  ],
+  "company": "Ruvaaya",
+  "vendorId": {
+    "$oid": "6ad8d845193f7a2cf45c6843"
+  },
+  "commission_rate": 0,
+  "stock": 2,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Flora Marquise Bypass Hasli Set",
+      "size": "Choker: 13.5cm *1cm Earrings: 5cm*1cm",
+      "image": "/uploads/1793256010892-725653324.jpeg",
+      "images": [
+        "/uploads/1793256010892-725653324.jpeg",
+        "/uploads/1793256010905-765337592.jpeg",
+        "/uploads/1793256010917-368937152.jpeg",
+        "/uploads/1793256010928-533960471.jpeg"
+      ],
+      "stock": 2,
+      "isAvailable": true,
+      "price": 4200,
+      "_id": {
+        "$oid": "6ae3225647826b0401f74757"
+      }
+    },
+    {
+      "color": "Ruby",
+      "size": "",
+      "image": "/uploads/1793270408489-573930837.jpeg",
+      "images": [
+        "/uploads/1793270408489-573930837.jpeg",
+        "/uploads/1793270408501-341128332.jpeg",
+        "/uploads/1793270408507-620877486.jpeg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 4200,
+      "_id": {
+        "$oid": "6ae3228847826b0401f74770"
+      }
+    }
+  ],
+  "size": "Choker: 13.5cm *1cm Earrings: 5cm*1cm",
+  "weight": 40,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "N-PR-R-155",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": false,
+  "createdAt": {
+    "$date": "2026-10-29T06:40:11.001Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-29T10:40:08.519Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6af71e3c85160356df7ac5a6"
+  },
+  "name": "Lapis lazuli earrings ",
+  "price": 650,
+  "description": "<p>Lapis&nbsp;lazuli&nbsp;earrings&nbsp;studs</p><p>Raw&nbsp;lapis&nbsp;lazuli&nbsp;set&nbsp;in&nbsp;brass&nbsp;with&nbsp;hand&nbsp;cut&nbsp;brass&nbsp;floral&nbsp;design.&nbsp;</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Earrings"
+    ]
+  },
+  "subcategory": "Earrings",
+  "subcategories": [
+    "Earrings"
+  ],
+  "image": [
+    "/uploads/1794580028699-117474973.jpg",
+    "/uploads/1794580028709-63375727.jpg",
+    "/uploads/1794580028710-664947348.jpg"
+  ],
+  "company": "Nayna Studios ",
+  "vendorId": {
+    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
+  },
+  "commission_rate": 0,
+  "stock": 1,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Lapis lazuli earrings",
+      "size": "5",
+      "image": "/uploads/1794580028699-117474973.jpg",
+      "images": [
+        "/uploads/1794580028699-117474973.jpg",
+        "/uploads/1794580028709-63375727.jpg",
+        "/uploads/1794580028710-664947348.jpg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 650,
+      "_id": {
+        "$oid": "6af72eb985160356df7ac62c"
+      }
+    },
+    {
+      "color": "Lapis lazuli earrings",
+      "size": "5",
+      "image": "/uploads/1794580028699-117474973.jpg",
+      "images": [
+        "/uploads/1794580028699-117474973.jpg",
+        "/uploads/1794580028709-63375727.jpg",
+        "/uploads/1794580028710-664947348.jpg"
+      ],
+      "stock": 0,
+      "isAvailable": true,
+      "price": 650,
+      "_id": {
+        "$oid": "6af71e3c85160356df7ac5a7"
+      }
+    },
+    {
+      "color": "",
+      "size": "",
+      "image": "/uploads/1794580028713-295222633.jpg",
+      "images": [
+        "/uploads/1794580028713-295222633.jpg",
+        "/uploads/1794580028717-523066329.jpg",
+        "/uploads/1794580028718-708604989.jpg"
+      ],
+      "stock": 0,
+      "isAvailable": true,
+      "price": 650,
+      "_id": {
+        "$oid": "6af71e3c85160356df7ac5a8"
+      }
+    }
+  ],
+  "size": "5",
+  "weight": 20,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-11-13T14:27:08.727Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-13T15:37:29.142Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6af72e9585160356df7ac5eb"
+  },
+  "name": "Black Druzy agate hasli ",
+  "price": 1500,
+  "description": "<p>Bold&nbsp;black&nbsp;Druzy&nbsp;agate&nbsp;hasli&nbsp;set&nbsp;in&nbsp;copper.&nbsp;</p><p>Black&nbsp;Druzy&nbsp;agate&nbsp;is&nbsp;a&nbsp;semi&nbsp;precious&nbsp;stone&nbsp;aset&nbsp;in&nbsp;copper&nbsp;with&nbsp;claw&nbsp;setting&nbsp;and&nbsp;abstract&nbsp;design.&nbsp;The&nbsp;Hasli&nbsp;is&nbsp;pure&nbsp;copper&nbsp;and&nbsp;tribal&nbsp;style&nbsp;.Only&nbsp;one&nbsp;design&nbsp;available&nbsp;</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Necklaces"
+    ]
+  },
+  "subcategory": "Necklaces",
+  "subcategories": [
+    "Necklaces"
+  ],
+  "image": [
+    "/uploads/1794584213642-238208870.jpg",
+    "/uploads/1794584213645-264141131.jpg"
+  ],
+  "company": "Nayna Studios ",
+  "vendorId": {
+    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
+  },
+  "commission_rate": 0,
+  "stock": 1,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Black Druzy agate hasli",
+      "size": "Hasli diameter 13 cms",
+      "image": "/uploads/1794584213642-238208870.jpg",
+      "images": [
+        "/uploads/1794584213642-238208870.jpg",
+        "/uploads/1794584213645-264141131.jpg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 1500,
+      "_id": {
+        "$oid": "6af72e9585160356df7ac5ec"
+      }
+    }
+  ],
+  "size": "Hasli diameter 13 cms",
+  "weight": 100,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-11-13T15:36:53.657Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-13T15:36:53.657Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6af72fa985160356df7ac63c"
+  },
+  "name": "Black tourmaline ring ",
+  "price": 700,
+  "description": "<p>Black&nbsp;tourmaline&nbsp;flat&nbsp;cabochon&nbsp;set&nbsp;in&nbsp;textured&nbsp;brass,&nbsp;with&nbsp;adjustable&nbsp;band.&nbsp;Black&nbsp;tourmaline&nbsp;is&nbsp;known&nbsp;for&nbsp;its&nbsp;ability&nbsp;to&nbsp;protect&nbsp;against&nbsp;negative&nbsp;energies,&nbsp;wear&nbsp;your&nbsp;protection&nbsp;on&nbsp;your&nbsp;finger.</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Rings"
+    ]
+  },
+  "subcategory": "Rings",
+  "subcategories": [
+    "Rings"
+  ],
+  "image": [
+    "/uploads/1794584489928-466590576.jpg",
+    "/uploads/1794584489929-385399437.jpg"
+  ],
+  "company": "Nayna Studios ",
+  "vendorId": {
+    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
+  },
+  "commission_rate": 0,
+  "stock": 1,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Black tourmaline ring",
+      "size": "Adjustable",
+      "image": "/uploads/1794584489928-466590576.jpg",
+      "images": [
+        "/uploads/1794584489928-466590576.jpg",
+        "/uploads/1794584489929-385399437.jpg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 700,
+      "_id": {
+        "$oid": "6af72fa985160356df7ac63d"
+      }
+    }
+  ],
+  "size": "Adjustable ",
+  "weight": 15,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-11-13T15:41:29.943Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-13T15:41:29.943Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6af7307e85160356df7ac649"
+  },
+  "name": "Sun circle earrings ",
+  "price": 700,
+  "description": "<p>Sunburst&nbsp;earrings&nbsp;in&nbsp;brass&nbsp;with&nbsp;amethyst&nbsp;and&nbsp;bone&nbsp;beads.&nbsp;Long&nbsp;dangling&nbsp;statement&nbsp;earrings.</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Earrings"
+    ]
+  },
+  "subcategory": "Earrings",
+  "subcategories": [
+    "Earrings"
+  ],
+  "image": [
+    "/uploads/1794584702066-430501488.jpg",
+    "/uploads/1794584702107-416926545.jpg"
+  ],
+  "company": "Nayna Studios ",
+  "vendorId": {
+    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
+  },
+  "commission_rate": 0,
+  "stock": 1,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Sun circle earrings",
+      "size": "9",
+      "image": "/uploads/1794584702066-430501488.jpg",
+      "images": [
+        "/uploads/1794584702066-430501488.jpg",
+        "/uploads/1794584702107-416926545.jpg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 700,
+      "_id": {
+        "$oid": "6af7307e85160356df7ac64a"
+      }
+    }
+  ],
+  "size": "9",
+  "weight": 15,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-11-13T15:45:02.187Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-13T15:45:02.187Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6af731b685160356df7ac6ae"
+  },
+  "name": "Green onyx ring ",
+  "price": 650,
+  "description": "<p>Deep&nbsp;green&nbsp;onyx&nbsp;set&nbsp;in&nbsp;brass&nbsp;with&nbsp;floral&nbsp;accent.&nbsp;Adjustable&nbsp;band&nbsp;</p>",
+  "category": "Jewellery & Accessories",
+  "categories": [
+    "Jewellery & Accessories"
+  ],
+  "categorySubcategoryMap": {
+    "Jewellery & Accessories": [
+      "Rings"
+    ]
+  },
+  "subcategory": "Rings",
+  "subcategories": [
+    "Rings"
+  ],
+  "image": [
+    "/uploads/1794585014244-833443531.jpg",
+    "/uploads/1794585014263-682150747.jpg",
+    "/uploads/1794585014270-8563933.jpg"
+  ],
+  "company": "Nayna Studios ",
+  "vendorId": {
+    "$oid": "6a9ad3dc8714b3f8fb77e3c0"
+  },
+  "commission_rate": 0,
+  "stock": 1,
+  "isActive": true,
+  "variants": [
+    {
+      "color": "Green onyx ring",
+      "size": "Adjustable",
+      "image": "/uploads/1794585014244-833443531.jpg",
+      "images": [
+        "/uploads/1794585014244-833443531.jpg",
+        "/uploads/1794585014263-682150747.jpg",
+        "/uploads/1794585014270-8563933.jpg"
+      ],
+      "stock": 1,
+      "isAvailable": true,
+      "price": 650,
+      "_id": {
+        "$oid": "6af731b685160356df7ac6af"
+      }
+    }
+  ],
+  "size": "Adjustable ",
+  "weight": 10,
+  "weightUnit": "g",
+  "dimensions": {
+    "length": 0,
+    "width": 0,
+    "height": 0,
+    "unit": "cm"
+  },
+  "variant": "",
+  "sku": "",
+  "shippingTime": "3-5 days",
+  "customShippingTime": "",
+  "estimatedDeliveryDays": {
+    "min": 3,
+    "max": 5
+  },
+  "shippingCharge": 0,
+  "isFreeShipping": true,
+  "ingredients": "",
+  "ingredientsList": [],
+  "nutritionalInfo": {
+    "servingSize": "",
+    "calories": 0,
+    "protein": 0,
+    "carbohydrates": 0,
+    "fat": 0,
+    "sugar": 0,
+    "fiber": 0,
+    "sodium": 0
+  },
+  "allergens": [],
+  "dietaryInfo": {
+    "isVegetarian": false,
+    "isVegan": false,
+    "isGlutenFree": false,
+    "isDairyFree": false,
+    "isNutFree": false,
+    "isOrganic": false
+  },
+  "customField": {
+    "enabled": false,
+    "label": ""
+  },
+  "handmadePolicy": true,
+  "createdAt": {
+    "$date": "2026-11-13T15:50:14.288Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-13T15:50:14.288Z"
   },
   "__v": 0
 }]

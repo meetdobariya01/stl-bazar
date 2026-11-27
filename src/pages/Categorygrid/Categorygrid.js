@@ -1,3 +1,4 @@
+
 // import React, { useEffect, useState } from "react";
 // import { useLocation, useParams, useNavigate } from "react-router-dom";
 // import { Container, Row, Col, Card, Button, Form, Badge } from "react-bootstrap";
@@ -502,9 +503,10 @@
 //     }
 //   };
 
+//   // ✅ FIX: "All" → navigate to /product (not /category/All)
 //   const handleCategorySelect = (category) => {
 //     if (category === "All") {
-//       navigate("/category/All");
+//       navigate("/product"); // 👈 FIXED
 //     } else {
 //       navigate(`/category/${createSlug(category)}`);
 //     }
@@ -774,12 +776,29 @@
 //                       ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
 //                       : `No products found in "${decodedCategory}"`}
 //                   </p>
+//                   {/* ✅ FIX: View All Products → /product */}
+//                   {/* <Button
+//                     variant="outline-dark"
+//                     onClick={() => navigate(`/category/${createSlug(decodedCategory)}`)}
+//                   >
+//                     View All Products
+//                   </Button> */}
+
 //                   <Button
 //                     variant="outline-dark"
-//                     onClick={() => navigate("/category/All")}
+//                     onClick={() => {
+//                       if (decodedSubCategory) {
+//                         navigate(
+//                           `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`
+//                         );
+//                       } else {
+//                         navigate(`/category/${createSlug(decodedCategory)}`);
+//                       }
+//                     }}
 //                   >
 //                     View All Products
 //                   </Button>
+
 //                 </div>
 //               ) : (
 //                 <Row className="g-4">
@@ -862,50 +881,6 @@
 //                                   <FaRegHeart />
 //                                 )}
 //                               </div>
-
-//                               {/* {(() => {
-//                                 const allSubs = [];
-//                                 if (item.subCategory)
-//                                   allSubs.push(item.subCategory);
-//                                 if (item.subcategory)
-//                                   allSubs.push(item.subcategory);
-//                                 if (Array.isArray(item.subCategories))
-//                                   allSubs.push(...item.subCategories);
-//                                 if (Array.isArray(item.subcategories))
-//                                   allSubs.push(...item.subcategories);
-//                                 if (
-//                                   item.categorySubcategoryMap &&
-//                                   typeof item.categorySubcategoryMap ===
-//                                   "object"
-//                                 ) {
-//                                   Object.values(
-//                                     item.categorySubcategoryMap
-//                                   ).forEach((arr) => {
-//                                     if (Array.isArray(arr))
-//                                       allSubs.push(...arr);
-//                                   });
-//                                 }
-
-//                                 const cleanSubs = allSubs
-//                                   .filter(Boolean)
-//                                   .map((s) =>
-//                                     String(s)
-//                                       .replace(/[\[\]"']/g, "")
-//                                       .trim()
-//                                   )
-//                                   .filter(Boolean);
-
-//                                 const uniqueSubs = [...new Set(cleanSubs)];
-//                                 if (uniqueSubs.length === 0) return null;
-
-//                                 return (
-//                                   <div className="sub-category-badge">
-//                                     {uniqueSubs[0]}
-//                                     {uniqueSubs.length > 1 &&
-//                                       ` +${uniqueSubs.length - 1}`}
-//                                   </div>
-//                                 );
-//                               })()} */} 
 //                             </div>
 //                             <Card.Body>
 //                               <div className="product-brand">
@@ -918,7 +893,7 @@
 //                                     key={i}
 //                                     color={
 //                                       i <
-//                                       Math.round(item.averageRating || 0)
+//                                         Math.round(item.averageRating || 0)
 //                                         ? "#ffc107"
 //                                         : "#e4e5e9"
 //                                     }
@@ -967,7 +942,6 @@
 //                                   </button>
 //                                 </div>
 //                               )}
-
 //                               <Button
 //                                 className="add-to-cart-btn-category"
 //                                 onClick={(e) => handleAddToCart(e, item)}
@@ -1012,6 +986,8 @@
 // };
 
 // export default CategoryProducts;
+
+
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, Button, Form, Badge } from "react-bootstrap";
@@ -1081,7 +1057,7 @@ const CategoryProducts = () => {
   const [isTogglingWishlist, setIsTogglingWishlist] = useState({});
   const [isAddingToCart, setIsAddingToCart] = useState({});
 
-  // 🆕 Quantity per product
+  // Quantity per product
   const [qtyMap, setQtyMap] = useState({});
 
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -1092,7 +1068,7 @@ const CategoryProducts = () => {
   const [selectedRating, setSelectedRating] = useState(0);
   const [sortBy, setSortBy] = useState("featured");
 
-  // 🆕 Quantity helpers
+  // Quantity helpers
   const getQty = (productId) => qtyMap[productId] || 1;
 
   const changeQty = (e, productId, delta, maxStock) => {
@@ -1114,6 +1090,7 @@ const CategoryProducts = () => {
     return Number(stock) <= 0;
   };
 
+  // Reset states on route change
   useEffect(() => {
     setSelectedCategories([]);
     setSelectedSubCategories([]);
@@ -1128,6 +1105,7 @@ const CategoryProducts = () => {
     setResolvingNames(true);
   }, [categorySlug, subCategorySlug]);
 
+  // Resolve Slugs to Names
   useEffect(() => {
     const resolveSlugs = async () => {
       setResolvingNames(true);
@@ -1200,6 +1178,7 @@ const CategoryProducts = () => {
     resolveSlugs();
   }, [categorySlug, subCategorySlug]);
 
+  // Fetch Products (URL Driven)
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -1254,13 +1233,13 @@ const CategoryProducts = () => {
             return cleanSubs.includes(targetSub);
           });
 
-          setSelectedSubCategories([decodedSubCategory]);
-        } else {
-          setSelectedSubCategories([]);
-        }
+          // DO NOT set selectedSubCategories here. 
+          // We want the sidebar to be independent. 
+          // The initial list is already filtered by the URL.
+        } 
 
         setProducts(allProducts);
-        setFilteredProducts(allProducts);
+        setFilteredProducts(allProducts); // Show all fetched initially
         fetchWishlist();
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -1274,6 +1253,7 @@ const CategoryProducts = () => {
     fetchProducts();
   }, [decodedCategory, decodedSubCategory, resolvingNames, fetchWishlist]);
 
+  // Fetch Categories & Subs for Sidebar
   useEffect(() => {
     const fetchCategoriesAndSubs = async () => {
       try {
@@ -1307,9 +1287,11 @@ const CategoryProducts = () => {
     fetchCategoriesAndSubs();
   }, []);
 
+  // Apply Filters (State Driven)
   useEffect(() => {
     let filtered = [...products];
 
+    // 1. Category Filter
     if (selectedCategories.length > 0) {
       filtered = filtered.filter((p) =>
         selectedCategories.some(
@@ -1318,6 +1300,9 @@ const CategoryProducts = () => {
       );
     }
 
+    // 2. Subcategory Filter (Only apply if user checks specific boxes)
+    // If selectedSubCategories is empty, we assume "All Sub-Categories" is active
+    // and we keep the products fetched from the URL.
     if (selectedSubCategories.length > 0) {
       filtered = filtered.filter((p) => {
         const allSubs = [];
@@ -1351,6 +1336,7 @@ const CategoryProducts = () => {
       });
     }
 
+    // 3. Price Filter
     if (selectedPriceRange) {
       switch (selectedPriceRange) {
         case "under-500":
@@ -1380,6 +1366,7 @@ const CategoryProducts = () => {
       }
     }
 
+    // 4. Rating Filter
     if (selectedRating > 0) {
       filtered = filtered.filter(
         (p) => (p.averageRating || 0) >= selectedRating,
@@ -1394,7 +1381,7 @@ const CategoryProducts = () => {
     priceMin,
     priceMax,
     selectedRating,
-    products,
+    products, // Re-run when products are fetched
   ]);
 
   const getSortedProducts = () => {
@@ -1455,7 +1442,6 @@ const CategoryProducts = () => {
     }
   };
 
-  // 🆕 ADD TO CART — with quantity + stock validation
   const handleAddToCart = async (e, item) => {
     e.stopPropagation();
 
@@ -1494,15 +1480,13 @@ const CategoryProducts = () => {
         price: parseFloat(item.price),
         originalPrice: parseFloat(item.price),
         image: primaryImage,
-        quantity: requestedQty, // 🆕 use selected qty
+        quantity: requestedQty,
         discountAmount: 0,
         couponCode: null,
         stock: item.stock,
       });
 
-      // Reset qty to 1 after adding
       setQtyMap((prev) => ({ ...prev, [item._id]: 1 }));
-
       setShowCart(true);
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
@@ -1516,10 +1500,9 @@ const CategoryProducts = () => {
     }
   };
 
-  // ✅ FIX: "All" → navigate to /product (not /category/All)
   const handleCategorySelect = (category) => {
     if (category === "All") {
-      navigate("/product"); // 👈 FIXED
+      navigate("/product"); 
     } else {
       navigate(`/category/${createSlug(category)}`);
     }
@@ -1540,6 +1523,7 @@ const CategoryProducts = () => {
     setSelectedSubCategories([]);
   };
 
+  // FIXED: Clear All now navigates back to the parent category to reset the fetch
   const clearFilters = () => {
     setSelectedCategories([]);
     setSelectedSubCategories([]);
@@ -1547,10 +1531,17 @@ const CategoryProducts = () => {
     setPriceMin("");
     setPriceMax("");
     setSelectedRating(0);
+
+    // Navigate back to parent category to reset the product list properly
+    if (decodedCategory && decodedCategory !== "All") {
+      navigate(`/category/${createSlug(decodedCategory)}`);
+    } else {
+      navigate(`/product`);
+    }
+    setShowMobileFilters(false);
   };
 
   const sortedProducts = getSortedProducts();
-
   const checkIsInWishlist = (productId) => isInWishlist(productId);
 
   const getCategorySubCategories = () => {
@@ -1586,7 +1577,6 @@ const CategoryProducts = () => {
   return (
     <>
       <Header />
-
       <Breadcrumb />
       <div className="category-background lexend px-2">
         <Container className="category-page">
@@ -1789,10 +1779,18 @@ const CategoryProducts = () => {
                       ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
                       : `No products found in "${decodedCategory}"`}
                   </p>
-                  {/* ✅ FIX: View All Products → /product */}
+
                   <Button
                     variant="outline-dark"
-                    onClick={() => navigate("/product")}
+                    onClick={() => {
+                      if (decodedSubCategory) {
+                        navigate(
+                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`
+                        );
+                      } else {
+                        navigate(`/category/${createSlug(decodedCategory)}`);
+                      }
+                    }}
                   >
                     View All Products
                   </Button>
@@ -1905,7 +1903,6 @@ const CategoryProducts = () => {
                                 ₹{item.price?.toLocaleString() || item.price}
                               </div>
 
-                              {/* 🆕 QUANTITY SELECTOR */}
                               {!outOfStock && (
                                 <div
                                   className="qty-box-category"
@@ -1939,7 +1936,6 @@ const CategoryProducts = () => {
                                   </button>
                                 </div>
                               )}
-
                               <Button
                                 className="add-to-cart-btn-category"
                                 onClick={(e) => handleAddToCart(e, item)}

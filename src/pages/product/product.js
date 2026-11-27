@@ -17,7 +17,7 @@ import "./product.css";
 import { FaXmark } from "react-icons/fa6";
 
 // ✅ Use consistent API URL
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:7000/api";
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 
 const fadeLeft = {
   hidden: { opacity: 0, x: -50 },
