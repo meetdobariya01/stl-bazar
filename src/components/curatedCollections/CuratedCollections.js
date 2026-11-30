@@ -2,27 +2,27 @@ import React from "react";
 import { Container } from "react-bootstrap";
 import { NavLink, useNavigate } from "react-router-dom";
 import "./CuratedCollections.css";
-
 const CURATED_COLLECTIONS = [
   {
     title: "Christmas Gifting Edit",
     subtitle: "Thoughtful gifts, wrapped in magic",
     slug: "handmade-home-decor",
-    image: "/images/navaratri-edits.webp",
+    image: "https://api-vendor.native91.com/uploads/1788249733591-595002567.jpeg",
   },
   {
     title: "Indian Wedding Edit",
     subtitle: "Standout style for every celebration.",
-    slug: "ethic-fashion",
-    image: "/images/Category/Handmade.webp",
+    slug: "ethnic-fashion",
+    image: "https://api-vendor.native91.com/uploads/1791518976801-571499111.jpeg",
   },
   {
     title: "Winter Is Here",
     subtitle: "Cozy layers for cooler days.",
-    slug: "jewellery-accessories",
-    image: "/images/storycontent2.webp",
+    slug: "ethnic-fashion",
+    image: "https://api-vendor.native91.com/uploads/1790862439976-996185474.webp",
   },
 ];
+
 
 const CuratedCollections = () => {
   const navigate = useNavigate();

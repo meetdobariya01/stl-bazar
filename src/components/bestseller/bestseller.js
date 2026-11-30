@@ -318,7 +318,7 @@ const Bestseller = () => {
                         navigate(`/product/${createSlug(productName)}`);
                       }}
                     >
-                      View Product
+                      Explore Product
                     </button>
                   </div>
                 </motion.div>
