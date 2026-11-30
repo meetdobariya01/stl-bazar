@@ -761,7 +761,7 @@ const Header = () => {
       } ${isScrolled ? "is-scrolled" : ""}`}
     >
       {/* TOP ANNOUNCEMENT / TRUST BAR */}
-      <div className="native-top-bar">
+      {/* <div className="native-top-bar">
         <Container className="native-top-bar-container">
           <div className="native-trust-badges">
             <span className="native-trust-item">
@@ -777,7 +777,7 @@ const Header = () => {
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
-              <span>Free Shipping on orders above ₹599</span>
+              <span>Free Shipping on orders above ₹999</span>
             </span>
             <span className="native-trust-divider">|</span>
             <span className="native-trust-item">
@@ -795,7 +795,7 @@ const Header = () => {
               </svg>
               <span>Shiprocket Secure Payments</span>
             </span>
-            {/* <span className="native-trust-divider">|</span>
+            <span className="native-trust-divider">|</span>
             <span className="native-trust-item">
               <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
@@ -804,10 +804,10 @@ const Header = () => {
                 <path d="M3 21v-5h5" />
               </svg>
               <span>Easy Returns</span>
-            </span> */}
+            </span>
           </div>
         </Container>
-      </div>
+      </div> */}
 
       {/* MAIN HEADER */}
       <div className="native-main-header">
