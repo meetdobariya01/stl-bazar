@@ -1,5 +1,11 @@
+/* ==========================================================================
+   NATIVE 91 - SIGNATURE HEADER STYLES
+   Fixed content overlap + responsive header positioning
+   ========================================================================== */
+
+/* ROOT HEADER */
 .native-header-root {
-  position: fixed !important;
+  position: sticky !important;
   top: 0;
   left: 0;
   width: 100%;
@@ -20,7 +26,7 @@
 
 /* Homepage overlay */
 .native-header-root.is-home-overlay {
-  position: fixed !important;
+  position: sticky !important;
   top: 0;
   left: 0;
   width: 100%;
@@ -134,8 +140,6 @@
   user-select: none;
 }
 
-/* Shop Confidently Dropdown */
-
 .native-caret-icon {
   font-size: 11px;
   transition: transform 0.2s ease;
@@ -157,7 +161,7 @@
   gap: 16px;
 }
 
-/* Brand Logo */
+/* LOGO */
 
 .native-brand-logo-link {
   display: inline-flex;
@@ -178,7 +182,7 @@
   transform: scale(1.02);
 }
 
-/* Search Bar */
+/* SEARCH */
 
 .native-search-container {
   position: relative;
@@ -195,10 +199,7 @@
   display: flex;
   align-items: center;
   padding: 9px 20px;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .native-search-pill:focus-within {
@@ -207,7 +208,8 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
-.native-search-submit-btn {
+.native-search-submit-btn,
+.native-search-clear-btn {
   background: transparent;
   border: none;
   padding: 0;
@@ -215,6 +217,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.native-search-submit-btn {
   margin-right: 10px;
 }
 
@@ -250,17 +255,9 @@
 }
 
 .native-search-clear-btn {
-  background: transparent;
-  border: none;
-  padding: 0;
   color: #8e877d;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 16px;
   margin-left: 8px;
-  transition: color 0.15s ease;
 }
 
 .native-search-clear-btn:hover {
@@ -268,7 +265,7 @@
 }
 
 /* ==========================================================================
-   LIVE SEARCH RECOMMENDATIONS & RESULTS
+   3. LIVE SEARCH DROPDOWN
    ========================================================================== */
 
 .search-recommendations-dropdown,
@@ -301,7 +298,6 @@
 .recommendations-header span {
   font-weight: 700;
   color: #1a2332;
-  letter-spacing: 0.2px;
 }
 
 .recommendations-header small {
@@ -315,9 +311,7 @@
   align-items: center;
   padding: 10px 18px;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    padding-left 0.2s ease;
+  transition: all 0.2s ease;
   border-bottom: 1px solid #f8f6f2;
 }
 
@@ -401,7 +395,6 @@
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
-  transition: color 0.15s ease;
 }
 
 .view-all-btn:hover {
@@ -417,7 +410,7 @@
 }
 
 /* ==========================================================================
-   ACTION ICONS
+   4. ACTION ICONS
    ========================================================================== */
 
 .native-actions-wrapper {
@@ -438,9 +431,7 @@
   padding: 0;
   cursor: pointer;
   color: #2e2b27;
-  transition:
-    color 0.2s ease,
-    transform 0.15s ease;
+  transition: all 0.2s ease;
 }
 
 .native-action-item:hover {
@@ -490,10 +481,7 @@
   font-weight: 500;
   color: #2e2b27;
   margin-top: 3px;
-  letter-spacing: 0.1px;
 }
-
-/* Account Avatar */
 
 .native-account-btn {
   position: relative;
@@ -511,6 +499,8 @@
   font-size: 11px;
   font-weight: 700;
 }
+
+/* ACCOUNT DROPDOWN */
 
 .native-account-dropdown .dropdown-toggle::after {
   display: none !important;
@@ -571,7 +561,7 @@
 }
 
 /* ==========================================================================
-   3. CATEGORY NAVIGATION
+   5. CATEGORY NAVIGATION
    ========================================================================== */
 
 .native-category-nav {
@@ -588,13 +578,14 @@
   max-width: 1500px;
 }
 
-/* All Categories Button */
+/* ALL CATEGORIES */
 
 .native-all-categories-wrapper {
   position: relative;
   height: 100%;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .native-all-categories-btn {
@@ -610,10 +601,7 @@
   color: #2e2b27;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+  transition: all 0.2s ease;
   margin-right: 10px;
 }
 
@@ -624,28 +612,33 @@
   color: #1a1816;
 }
 
-/* Mega Menu */
+/* MEGA MENU */
 
 .native-mega-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 720px;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: auto !important;
+  right: 0 !important;
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
   background: #fffdf9;
   border: 1px solid #e8e0d4;
-  border-radius: 10px;
-  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.1);
-  z-index: 1040;
+  border-radius: 12px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.13);
+  z-index: 1100 !important;
   overflow: hidden;
   animation: nativeDropdownFade 0.2s ease;
 }
 
 .mega-menu-inner {
   display: flex;
+  width: 100%;
+  min-width: 0;
   min-height: 380px;
 }
 
 .mega-menu-categories-col {
+  flex: 0 0 240px;
   width: 240px;
   background-color: #faf6f0;
   border-right: 1px solid #ece5d8;
@@ -664,9 +657,7 @@
   color: #2e2b27;
   cursor: pointer;
   text-decoration: none;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .mega-cat-item.active,
@@ -697,9 +688,11 @@
 }
 
 .mega-menu-subcategories-col {
-  flex: 1;
-  padding: 24px 28px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 24px 26px;
   background: #fffdf9;
+  overflow-wrap: anywhere;
 }
 
 .mega-subcat-header {
@@ -731,8 +724,8 @@
 
 .mega-subcat-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
 }
 
 .mega-subcat-item {
@@ -742,9 +735,9 @@
   font-size: 13px;
   color: #4a463f;
   text-decoration: none;
-  transition:
-    color 0.15s ease,
-    transform 0.15s ease;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: all 0.15s ease;
 }
 
 .mega-subcat-item:hover {
@@ -757,7 +750,7 @@
   font-size: 14px;
 }
 
-/* Category Links */
+/* CATEGORY LINKS */
 
 .native-nav-categories-list {
   display: flex;
@@ -786,9 +779,7 @@
   text-decoration: none;
   white-space: nowrap;
   border-radius: 4px;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .native-nav-category-item:hover .native-nav-category-link {
@@ -807,7 +798,7 @@
   color: #0d3b2e;
 }
 
-/* Category Dropdown */
+/* CATEGORY DROPDOWN */
 
 .native-category-dropdown {
   position: absolute;
@@ -847,9 +838,7 @@
   font-size: 13px;
   color: #3d3933;
   text-decoration: none;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 .category-dropdown-subitem:hover {
@@ -1067,14 +1056,29 @@
 }
 
 /* ==========================================================================
-   5. TABLET RESPONSIVE
+   7. ANIMATIONS
+   ========================================================================== */
+
+@keyframes nativeDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   8. TABLET RESPONSIVE
    ========================================================================== */
 
 @media (max-width: 991px) {
   .native-header-root {
-    position: fixed !important;
-    top: 0;
-    left: 0;
+    position: sticky !important;
+    top: 0 !important;
     width: 100%;
   }
 
@@ -1092,12 +1096,10 @@
 
   .native-trust-badges {
     width: 100%;
-    max-width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    overflow: visible;
     margin: 0;
   }
 
@@ -1125,10 +1127,24 @@
   .native-actions-wrapper {
     gap: 18px;
   }
+
+  .native-mega-menu {
+    width: min(680px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .mega-menu-categories-col {
+    flex-basis: 220px;
+    width: 220px;
+  }
+
+  .mega-menu-subcategories-col {
+    padding: 20px;
+  }
 }
 
 /* ==========================================================================
-   6. MOBILE RESPONSIVE
+   9. MOBILE RESPONSIVE
    ========================================================================== */
 
 @media (max-width: 768px) {
@@ -1178,7 +1194,7 @@
 }
 
 /* ==========================================================================
-   7. SMALL MOBILE RESPONSIVE
+   10. SMALL MOBILE
    ========================================================================== */
 
 @media (max-width: 480px) {
@@ -1252,7 +1268,7 @@
 }
 
 /* ==========================================================================
-   8. EXTRA SMALL MOBILE
+   11. EXTRA SMALL MOBILE
    ========================================================================== */
 
 @media (max-width: 360px) {
@@ -1279,7 +1295,7 @@
 }
 
 /* ==========================================================================
-   9. ACCESSIBILITY & FIXED HEADER SAFETY
+   12. ACCESSIBILITY & SAFETY
    ========================================================================== */
 
 .native-header-root button:focus-visible,
@@ -1293,15 +1309,14 @@
   max-width: 100%;
 }
 
-/* Prevent horizontal overflow */
 .native-header-root,
 .native-header-root * {
   box-sizing: border-box;
 }
 
-/* ==========================================
-   ALL CATEGORIES - MEGA MENU ALIGNMENT FIX
-========================================== */
+/* ==========================================================================
+   13. MEGA MENU ALIGNMENT
+   ========================================================================== */
 
 .native-all-categories-wrapper {
   position: relative !important;
@@ -1309,30 +1324,19 @@
 
 .native-mega-menu {
   position: absolute !important;
-
-  /* Align menu to the right edge of the button */
   left: auto !important;
   right: 0 !important;
-
   top: calc(100% + 6px) !important;
-
-  /* Responsive box width */
   width: min(720px, calc(100vw - 32px)) !important;
   max-width: calc(100vw - 32px) !important;
-
   background: #fffdf9;
   border: 1px solid #e8e0d4;
   border-radius: 12px;
-
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.13);
-
   z-index: 1100 !important;
   overflow: hidden;
-
-  box-sizing: border-box;
 }
 
-/* Inner layout */
 .mega-menu-inner {
   display: flex;
   width: 100%;
@@ -1340,56 +1344,57 @@
   min-height: 380px;
 }
 
-/* Left category panel */
 .mega-menu-categories-col {
   flex: 0 0 240px;
   width: 240px;
   min-width: 0;
-  background: #faf6f0;
-  border-right: 1px solid #ece5d8;
 }
 
-/* Right subcategory panel */
 .mega-menu-subcategories-col {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 24px 26px;
-  background: #fffdf9;
   overflow-wrap: anywhere;
 }
 
-/* Subcategory grid */
 .mega-subcat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 20px;
 }
 
-/* Prevent horizontal overflow */
 .mega-cat-item,
 .mega-subcat-item {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* Smooth appearance */
-.native-mega-menu {
-  animation: nativeDropdownFade 0.2s ease;
+/* ==========================================================================
+   14. FINAL HEADER POSITION FIX
+   ========================================================================== */
+
+/* Do not use fixed positioning anywhere on the root header */
+.native-header-root,
+.native-header-root.is-home-overlay {
+  position: sticky !important;
+  top: 0 !important;
 }
 
-/* Tablet */
-@media (max-width: 991px) {
-  .native-mega-menu {
-    width: min(680px, calc(100vw - 24px)) !important;
-    max-width: calc(100vw - 24px) !important;
-  }
+/* Preserve header flow and natural height */
+.native-header-root {
+  height: auto !important;
+  min-height: 0;
+  flex-shrink: 0;
+}
 
-  .mega-menu-categories-col {
-    flex-basis: 220px;
-    width: 220px;
-  }
+/* Ensure content starts after header */
+.native-header-root + main,
+.native-header-root + .home-content,
+.native-header-root + .page-content {
+  position: relative;
+  margin-top: 0;
+}
 
-  .mega-menu-subcategories-col {
-    padding: 20px;
-  }
+/* Keep dropdowns above page content */
+.native-header-root {
+  isolation: isolate;
 }

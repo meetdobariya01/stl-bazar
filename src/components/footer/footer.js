@@ -339,7 +339,6 @@
 
 // export default Footer;
 
-
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Container, Row, Col, Modal, Button, Form } from "react-bootstrap";
@@ -394,22 +393,20 @@ const Footer = () => {
 
     try {
       // 🟢 ADDED FALLBACK URL: If env variable is missing, it uses the live API
-      const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+      const API_URL =
+        process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-      const response = await fetch(
-        `${API_URL}/sellers/send`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: sellEmail }),
-        }
-      );
+      const response = await fetch(`${API_URL}/sellers/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: sellEmail }),
+      });
 
       // Check if the response is actually JSON before parsing
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error(
-          `Server error (${response.status}). Make sure the backend URL is correct.`
+          `Server error (${response.status}). Make sure the backend URL is correct.`,
         );
       }
 
@@ -467,6 +464,9 @@ const Footer = () => {
             <Col md={2}>
               <h5 className="lexend">INFO</h5>
               <ul className="footer-links">
+                <li>
+                  <NavLink to="/aboutus">About Us</NavLink>
+                </li>
                 <li>
                   <NavLink to="/contactus">Contact Us</NavLink>
                 </li>
@@ -582,6 +582,9 @@ const Footer = () => {
                   <summary>INFO</summary>
                   <div className="mobile-footer-content">
                     <ul className="footer-links">
+                      <li>
+                        <NavLink to="/aboutus">About Us</NavLink>
+                      </li>
                       <li>
                         <NavLink to="/contactus">Contact Us</NavLink>
                       </li>

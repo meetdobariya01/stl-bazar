@@ -51,7 +51,7 @@
   font-size: 0.9rem;
   font-weight: 500;
 }
-.product-card-grid{
+.product-card-grid {
   border-radius: 10px;
 }
 .category-background {
@@ -296,8 +296,8 @@
   justify-content: center;
   cursor: pointer;
   z-index: 99;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transition: all .3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
 }
 
 .wishlist-btn-category:hover {
@@ -478,7 +478,7 @@
 /* Add to Cart Button - Category Grid */
 .add-to-cart-btn-category {
   width: 100%;
-  background:transparent;
+  background: transparent;
   border: 1px solid #c8a96b;
   color: #c8a96b;
   border-radius: 8px;
@@ -539,14 +539,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #0D3B2E;
+  color: #0d3b2e;
   cursor: pointer;
   transition: all 0.15s ease;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .qty-btn-category:hover:not(:disabled) {
-  background: #0D3B2E;
+  background: #0d3b2e;
   color: #fff;
 }
 
@@ -560,5 +560,222 @@
   font-size: 13px;
   min-width: 22px;
   text-align: center;
-  color: #0D3B2E;
+  color: #0d3b2e;
+}
+
+/* ==========================================
+   BEAUTY & PERSONAL CARE HERO
+========================================== */
+
+.beauty-hero-section {
+  width: 100%;
+  overflow: hidden;
+  background: #f7eee3;
+  font-family: "Lexend", sans-serif;
+}
+
+/* DESKTOP HERO */
+
+.beauty-hero-desktop {
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  height: min(680px, 48vw);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.beauty-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.beauty-hero-container {
+  position: relative;
+  z-index: 2;
+}
+
+.beauty-hero-content {
+  max-width: 530px;
+  padding: 35px 0;
+}
+
+.beauty-hero-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #95643c;
+  margin-bottom: 22px;
+}
+
+.beauty-hero-content h1,
+.beauty-mobile-content h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: #382719;
+  margin: 0 0 20px;
+}
+
+.beauty-hero-content p,
+.beauty-mobile-content p {
+  font-size: 14px;
+  line-height: 1.9;
+  font-weight: 300;
+  color: #665344;
+  max-width: 390px;
+  margin-bottom: 28px;
+}
+
+/* CTA BUTTON */
+
+.beauty-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 15px 27px;
+  min-width: 205px;
+  background: #193c2d;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  border: 1px solid #193c2d;
+  border-radius: 3px;
+  transition: all 0.35s ease;
+}
+
+.beauty-hero-btn span {
+  font-size: 17px;
+  transition: transform 0.3s ease;
+}
+
+.beauty-hero-btn:hover {
+  background: #a66c3d;
+  border-color: #a66c3d;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.beauty-hero-btn:hover span {
+  transform: translate(3px, -3px);
+}
+
+/* MOBILE HERO HIDDEN ON DESKTOP */
+
+.beauty-hero-mobile {
+  display: none;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 991px) {
+  .beauty-hero-desktop {
+    min-height: 520px;
+    height: 570px;
+  }
+
+  .beauty-hero-content {
+    max-width: 430px;
+  }
+
+  .beauty-hero-content h1 {
+    font-size: 49px;
+  }
+
+  .beauty-hero-content p {
+    font-size: 13px;
+  }
+}
+
+/* ==========================================
+   MOBILE HERO
+========================================== */
+
+@media (max-width: 767px) {
+  .beauty-hero-desktop {
+    display: none;
+  }
+
+  .beauty-hero-mobile {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #f7e9d9;
+  }
+
+  .beauty-hero-mobile .beauty-hero-image {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .beauty-mobile-content {
+    position: absolute;
+    top: 7%;
+    left: 0;
+    width: 100%;
+    padding: 0 7%;
+    z-index: 2;
+    text-align: left;
+  }
+
+  .beauty-hero-eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+
+  .beauty-mobile-content h1 {
+    font-size: clamp(29px, 8vw, 42px);
+    line-height: 1.15;
+    letter-spacing: 0;
+    margin-bottom: 13px;
+  }
+
+  .beauty-mobile-content p {
+    max-width: 270px;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .beauty-hero-btn {
+    min-width: 165px;
+    padding: 12px 17px;
+    font-size: 10px;
+    gap: 14px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .beauty-mobile-content {
+    top: 6%;
+    padding: 0 6%;
+  }
+
+  .beauty-mobile-content h1 {
+    font-size: 28px;
+  }
+
+  .beauty-hero-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
 }
