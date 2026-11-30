@@ -1,6 +1,7 @@
 import React from "react";
 import { Container } from "react-bootstrap";
 import { NavLink, useNavigate } from "react-router-dom";
+import { createSlug } from "../../utils/slugUtils";
 import "./CuratedCollections.css";
 
 const CURATED_COLLECTIONS = [
@@ -8,18 +9,21 @@ const CURATED_COLLECTIONS = [
     title: "Christmas Gifting Edit",
     subtitle: "Thoughtful gifts, wrapped in magic",
     slug: "handmade-home-decor",
+    productName: "Handcrafted Christmas Gift Hamper",
     image: "/images/navaratri-edits.webp",
   },
   {
     title: "Indian Wedding Edit",
     subtitle: "Standout style for every celebration.",
     slug: "ethic-fashion",
+    productName: "Traditional Indian Wedding Collection",
     image: "/images/Category/Handmade.webp",
   },
   {
     title: "Winter Is Here",
     subtitle: "Cozy layers for cooler days.",
     slug: "jewellery-accessories",
+    productName: "Winter Special Handmade Collection",
     image: "/images/storycontent2.webp",
   },
 ];
@@ -27,17 +31,26 @@ const CURATED_COLLECTIONS = [
 const CuratedCollections = () => {
   const navigate = useNavigate();
 
+  const handleBuyNow = (e, productName) => {
+    e.stopPropagation();
+
+    navigate(`/product/${createSlug(productName)}`);
+  };
+
   return (
     <section className="home-curated-section">
       <Container>
         <div className="home-split-layout">
           <div className="home-section-intro">
             <span className="section-eyebrow">THE SEASONAL EDIT</span>
+
             <h2 className="section-serif-heading">Celebrate the Season</h2>
+
             <p className="section-intro-desc">
-              estive gatherings, winter escapes and wedding celebrations,
+              Festive gatherings, winter escapes and wedding celebrations,
               thoughtfully brought together.
             </p>
+
             <NavLink to="/category/All" className="section-text-link">
               Explore All Collections →
             </NavLink>
@@ -52,7 +65,9 @@ const CuratedCollections = () => {
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") navigate(`/category/${col.slug}`);
+                  if (e.key === "Enter") {
+                    navigate(`/category/${col.slug}`);
+                  }
                 }}
               >
                 <img
@@ -61,11 +76,21 @@ const CuratedCollections = () => {
                   className="curated-edit-img"
                   loading="lazy"
                 />
+
                 <div className="curated-edit-overlay" />
+
                 <div className="curated-edit-content">
                   <h3>{col.title}</h3>
+
                   <p>{col.subtitle}</p>
-                  <span className="curated-edit-link">Buy Now →</span>
+
+                  <button
+                    type="button"
+                    className="curated-edit-link"
+                    onClick={(e) => handleBuyNow(e, col.productName)}
+                  >
+                    Buy Now →
+                  </button>
                 </div>
               </div>
             ))}
