@@ -56,66 +56,65 @@ const cleanSubcategoryName = (name) => {
     .trim();
 };
 
-// 🎯 Custom Hero Data (Copy + Images) for each category
-// Make sure to add these image paths to your /public/images/ folder
+// 🎯 FIXED: Removed "/public" from all image paths
 const CATEGORY_HERO_DATA = {
-  "beauty & personal care": {
+  "beauty & wellness": {
     copy: "Thoughtful care from Indian brands, chosen to make everyday rituals feel a little more special.",
-    desktopImg: "/images/beauty-personal-care-desktop.png",
-    mobileImg: "/images/beauty-personal-care-mobile.png",
+    desktopImg: "/images/beauty-personal-care-desktop.webp",
+    mobileImg: "/images/beauty-personal-care-mobile.webp",
   },
   "organic food & healthy snacks": {
     copy: "Discover feel-good pantry favourites and nourishing snacks made by India’s independent food brands.",
-    desktopImg: "/images/organic-food-desktop.png",
-    mobileImg: "/images/organic-food-mobile.png",
+    desktopImg: "/images/organic-food-healthy-snacks-desktop.webp",
+    mobileImg: "/images/organic-food-healthy-snacks-mobile.webp",
   },
   "jewellery & accessories": {
     copy: "Find distinctive pieces that bring Indian artistry and personal style into every day.",
-    desktopImg: "/images/jewellery-desktop.png",
-    mobileImg: "/images/jewellery-mobile.png",
+    desktopImg: "/images/jewellery-accessories-desktop.webp",
+    mobileImg: "/images/jewellery-accessories-mobile.webp",
   },
   "gifts & hampers": {
     copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
-    desktopImg: "/images/gifts-hampers-desktop.png",
-    mobileImg: "/images/gifts-hampers-mobile.png",
+    desktopImg: "/images/gifts-hampers-desktop.webp ",
+    mobileImg: "/images/gifts-hampers-mobile.webp",
   },
-  "home decor & handmade living": {
+  "handmade home decor": {
     copy: "Bring character home with handcrafted details and distinctive finds from Indian makers.",
-    desktopImg: "/images/home-decor-desktop.png",
-    mobileImg: "/images/home-decor-mobile.png",
+    desktopImg: "/images/home-decor-handmade-living-desktop.webp",
+    mobileImg: "/images/home-decor-handmade-living-mobile.webp",
   },
-  "ethnic wear & fashion": {
+  "ethnic fashion": {
     copy: "Celebrate Indian textiles, craftsmanship and contemporary style in pieces made to be treasured.",
-    desktopImg: "/images/ethnic-wear-desktop.png",
-    mobileImg: "/images/ethnic-wear-mobile.png",
+    desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
+    mobileImg: "/images/ethnic-wear-fashion-mobile.webp",
   },
   "sustainable living": {
     copy: "Explore practical, considered alternatives for everyday routines from brands creating with care.",
-    desktopImg: "/images/sustainable-living-desktop.png",
-    mobileImg: "/images/sustainable-living-mobile.png",
+    desktopImg: "/images/sustainable-living-desktop.webp",
+    mobileImg: "/images/sustainable-living-mobile.webp",
   },
   "kids fashion & toys": {
     copy: "Discover playful clothing and thoughtful toys made for little personalities and big imaginations.",
-    desktopImg: "/images/kids-fashion-desktop.png",
-    mobileImg: "/images/kids-fashion-mobile.png",
+    desktopImg: "/images/kids-fashion-toys-desktop.webp",
+    mobileImg: "/images/kids-fashion-toys-mobile.webp",
   },
-  "pet care & accessories": {
+  "pet care": {
     copy: "Find caring essentials and charming accessories to make life with your pet even better.",
-    desktopImg: "/images/pet-care-desktop.png",
-    mobileImg: "/images/pet-care-mobile.png",
+    desktopImg: "/images/pet-care-accessories-desktop.webp",
+    mobileImg: "/images/pet-care-accessories-mobile.webp",
   },
-  "stationery & desk essentials": {
+  "desk essentials": {
     copy: "Make space for ideas with beautiful, useful desk essentials from independent Indian brands.",
-    desktopImg: "/images/10-stationery-desk-essentials-desktop.png",
-    mobileImg: "/images/10-stationery-desk-essentials-mobile.png",
+    desktopImg: "/images/stationery-desk-essentials-desktop.webp",
+    mobileImg: "/images/stationery-desk-essentials-mobile.webp",
   },
 };
 
-// 🎯 Fallback Data
+// 🎯 FIXED: Removed "/public" from fallback image paths
 const DEFAULT_HERO_DATA = {
   copy: "Discover a thoughtfully curated collection of beautiful pieces to style your space and make it truly yours.",
-  desktopImg: "/images/default-category-desktop.png",
-  mobileImg: "/images/default-category-mobile.png",
+  desktopImg: "/images/default-category-desktop.webp",
+  mobileImg: "/images/default-category-mobile.webp",
 };
 
 const CategoryProducts = () => {
@@ -648,7 +647,6 @@ const CategoryProducts = () => {
 
   const categorySubCategories = getCategorySubCategories();
 
-  // 🎯 Determine Hero Content (Text + Images) based on category
   const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
   const isSpecificCategory = !decodedSubCategory && activeCategoryKey !== "all";
   
@@ -685,6 +683,11 @@ const CategoryProducts = () => {
             src={currentHeroData.desktopImg}
             alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
             className="beauty-hero-image"
+            onError={(e) => {
+              // Fallback in case the specific image is missing
+              e.target.onerror = null;
+              e.target.src = "/images/placeholder.png"; 
+            }}
           />
 
           <Container className="beauty-hero-container">
@@ -705,6 +708,11 @@ const CategoryProducts = () => {
             src={currentHeroData.mobileImg}
             alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
             className="beauty-hero-image"
+            onError={(e) => {
+              // Fallback in case the specific image is missing
+              e.target.onerror = null;
+              e.target.src = "/images/placeholder.png"; 
+            }}
           />
 
           <div className="beauty-mobile-content">

@@ -1428,7 +1428,7 @@ const Header = () => {
             >
               <FiShoppingBag />
               <span>Sell With Us</span>
-            </NavLink>
+            </NavLink> */}
             {/* <NavLink
               to="/aboutus"
               className="drawer-footer-link"
