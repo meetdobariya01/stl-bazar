@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useParams, useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, Button, Form, Badge } from "react-bootstrap";
+import { useLocation, useParams, useNavigate, NavLink } from "react-router-dom";
+import {
+  Container,
+  Row,
+  Col,
+  Card,
+  Button,
+  Form,
+  Badge,
+} from "react-bootstrap";
 import { motion } from "framer-motion";
 import {
   FaStar,
@@ -149,13 +157,16 @@ const CategoryProducts = () => {
 
           if (subCategorySlug && matchedCat.subcategories) {
             let matchedSub = matchedCat.subcategories.find(
-              (sc) => createSlug(cleanSubcategoryName(sc.name)) === subCategorySlug,
+              (sc) =>
+                createSlug(cleanSubcategoryName(sc.name)) === subCategorySlug,
             );
 
             if (!matchedSub) {
               const decodedSub = decodeURIComponent(subCategorySlug);
               matchedSub = matchedCat.subcategories.find(
-                (sc) => cleanSubcategoryName(sc.name).toLowerCase() === decodedSub.toLowerCase(),
+                (sc) =>
+                  cleanSubcategoryName(sc.name).toLowerCase() ===
+                  decodedSub.toLowerCase(),
               );
             }
 
@@ -270,8 +281,8 @@ const CategoryProducts = () => {
           try {
             const subRes = await axios.get(
               `${API_URL}/categories/${encodeURIComponent(
-                cat.name
-              )}/subcategories`
+                cat.name,
+              )}/subcategories`,
             );
             if (subRes.data && subRes.data.subCategories) {
               // ✅ Clean the subcategories immediately when fetching
@@ -449,8 +460,9 @@ const CategoryProducts = () => {
 
     if (Number(item.stock) < requestedQty) {
       alert(
-        `Only ${item.stock} item${item.stock === 1 ? "" : "s"
-        } available in stock.`
+        `Only ${item.stock} item${
+          item.stock === 1 ? "" : "s"
+        } available in stock.`,
       );
       return;
     }
@@ -488,7 +500,7 @@ const CategoryProducts = () => {
       console.error("Error adding to cart:", error);
       alert(
         error.response?.data?.message ||
-        "Failed to add to cart. Please try again."
+          "Failed to add to cart. Please try again.",
       );
     } finally {
       setIsAddingToCart((prev) => ({ ...prev, [item._id]: false }));
@@ -497,7 +509,7 @@ const CategoryProducts = () => {
 
   const handleCategorySelect = (category) => {
     if (category === "All") {
-      navigate("/product"); 
+      navigate("/product");
     } else {
       navigate(`/category/${createSlug(category)}`);
     }
@@ -507,7 +519,7 @@ const CategoryProducts = () => {
   const handleSubCategoryToggle = (subCategory) => {
     // ✅ Clean the subcategory name before checking state
     const cleanSub = cleanSubcategoryName(subCategory);
-    
+
     let newSubs;
     if (selectedSubCategories.includes(cleanSub)) {
       newSubs = selectedSubCategories.filter((s) => s !== cleanSub);
@@ -517,7 +529,9 @@ const CategoryProducts = () => {
     setSelectedSubCategories(newSubs);
 
     if (newSubs.length === 1) {
-      navigate(`/category/${createSlug(decodedCategory)}/${createSlug(cleanSub)}`);
+      navigate(
+        `/category/${createSlug(decodedCategory)}/${createSlug(cleanSub)}`,
+      );
       setShowMobileFilters(false);
     } else if (newSubs.length > 1) {
       navigate(`/category/${createSlug(decodedCategory)}`);
@@ -557,7 +571,7 @@ const CategoryProducts = () => {
   // ✅ Updated to remove duplicates using Set()
   const getCategorySubCategories = () => {
     let rawSubs = [];
-    
+
     if (decodedCategory === "All") {
       const allSubs = new Set();
       Object.values(allSubCategories).forEach((subs) => {
@@ -569,7 +583,9 @@ const CategoryProducts = () => {
     }
 
     // Clean and deduplicate
-    const uniqueCleanedSubs = [...new Set(rawSubs.map(cleanSubcategoryName).filter(Boolean))];
+    const uniqueCleanedSubs = [
+      ...new Set(rawSubs.map(cleanSubcategoryName).filter(Boolean)),
+    ];
     return uniqueCleanedSubs;
   };
 
@@ -596,6 +612,54 @@ const CategoryProducts = () => {
     <>
       <Header />
       <Breadcrumb />
+
+      <section className="beauty-hero-section">
+        {/* DESKTOP HERO */}
+        <div className="beauty-hero-desktop">
+          <img
+            src="/images/10-stationery-desk-essentials-desktop.png"
+            alt="Natural beauty and personal care collection"
+            className="beauty-hero-image"
+          />
+
+          <Container className="beauty-hero-container">
+            <motion.div
+              className="beauty-hero-content desktop-content"
+              initial={{ opacity: 0, x: -35 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+            >
+              <h1>
+                Celebrate Indian textiles, craftsmanship and contemporary style
+                in pieces made to be treasured.
+              </h1>
+            </motion.div>
+          </Container>
+        </div>
+
+        {/* MOBILE HERO */}
+        <div className="beauty-hero-mobile">
+          <img
+            src="/images/10-stationery-desk-essentials-mobile.png"
+            alt="Natural skincare collection"
+            className="beauty-hero-image"
+          />
+
+          <div className="beauty-mobile-content">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <h1>
+                Celebrate Indian textiles, craftsmanship and contemporary style
+                in pieces made to be treasured. .
+              </h1>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       <div className="category-background lexend px-2">
         <Container className="category-page">
           <div className="category-hero-section">
@@ -716,7 +780,10 @@ const CategoryProducts = () => {
                           <Form.Check
                             type="checkbox"
                             label="All Sub-Categories"
-                            checked={selectedSubCategories.length === 0 && !decodedSubCategory}
+                            checked={
+                              selectedSubCategories.length === 0 &&
+                              !decodedSubCategory
+                            }
                             onChange={handleAllSubCategoriesToggle}
                           />
                           {categorySubCategories.map((sub, index) => (
@@ -725,8 +792,10 @@ const CategoryProducts = () => {
                               type="checkbox"
                               label={sub}
                               checked={
-                                selectedSubCategories.includes(sub) || 
-                                (decodedSubCategory && decodedSubCategory.toLowerCase() === sub.toLowerCase())
+                                selectedSubCategories.includes(sub) ||
+                                (decodedSubCategory &&
+                                  decodedSubCategory.toLowerCase() ===
+                                    sub.toLowerCase())
                               }
                               onChange={() => handleSubCategoryToggle(sub)}
                             />
@@ -806,7 +875,7 @@ const CategoryProducts = () => {
                     onClick={() => {
                       if (decodedSubCategory) {
                         navigate(
-                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`
+                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`,
                         );
                       } else {
                         navigate(`/category/${createSlug(decodedCategory)}`);
@@ -908,8 +977,7 @@ const CategoryProducts = () => {
                                   <FaStar
                                     key={i}
                                     color={
-                                      i <
-                                      Math.round(item.averageRating || 0)
+                                      i < Math.round(item.averageRating || 0)
                                         ? "#ffc107"
                                         : "#e4e5e9"
                                     }

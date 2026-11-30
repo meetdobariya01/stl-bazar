@@ -1317,14 +1317,14 @@ const Header = () => {
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
 
-            <NavLink
+            {/* <NavLink
               to="/category/All"
               className="drawer-cat-link all-products"
               onClick={() => setShowMobileMenu(false)}
             >
               <span>All Products</span>
               <FiChevronRight />
-            </NavLink>
+            </NavLink> */}
 
             {loadingCategories ? (
               <div className="px-3 py-3 text-muted small">
@@ -1424,13 +1424,13 @@ const Header = () => {
               <FiShoppingBag />
               <span>Sell With Us</span>
             </NavLink>
-            <NavLink
+            {/* <NavLink
               to="/aboutus"
               className="drawer-footer-link"
               onClick={() => setShowMobileMenu(false)}
             >
               <span>About Us</span>
-            </NavLink>
+            </NavLink> */}
             {isLoggedIn && (
               <button
                 type="button"
