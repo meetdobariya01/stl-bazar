@@ -1,6 +1,3 @@
-
-
-
 import React, { useState, useEffect, useRef } from "react";
 import { Container, Offcanvas, Dropdown, Spinner } from "react-bootstrap";
 import {
@@ -31,6 +28,18 @@ import "./header.css";
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 const VENDOR_API_URL = "https://api-vendor.native91.com/api";
 const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
+// const VENDOR_API_URL = "https://localhost:5177/api";
+// const ADMIN_API_URL = "https://localhost:7001/api/category";
+
+// Categories shown in the desktop top navigation only
+const HEADER_CATEGORIES = [
+  "Beauty & Wellness",
+  "Organic Food & Healthy Snacks",
+  "Jewellery & Accessories",
+  "Handmade Home Decor",
+  "Ethnic Fashion",
+  "Pet Care",
+];
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
@@ -685,6 +694,7 @@ const Header = () => {
   // COMBINE BACKEND CATEGORIES INTO NAV LIST
   // ======================================================
 
+  // All active categories from Admin Panel (used in All Categories and mobile menu)
   const allCategoryList = backendCategories.map((cat) => {
     const key = cat.name;
     const subs = backendSubcategories[key] || [];
@@ -697,6 +707,13 @@ const Header = () => {
     };
   });
 
+  // Only these five categories appear in the desktop top navigation
+  const headerCategoryList = allCategoryList.filter((cat) =>
+    HEADER_CATEGORIES.some(
+      (name) => name.toLowerCase().trim() === cat.title.toLowerCase().trim(),
+    ),
+  );
+
   // ======================================================
   // DROPDOWN HOVER HELPERS
   // ======================================================
@@ -705,8 +722,8 @@ const Header = () => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
     setActiveDropdown(id);
 
-    if (typeof id === "number" && allCategoryList[id]) {
-      const cat = allCategoryList[id];
+    if (typeof id === "number" && headerCategoryList[id]) {
+      const cat = headerCategoryList[id];
       fetchSubCategoriesForCategory(cat.title, cat.backendName);
     } else if (id === "all" && allCategoryList[megaActiveCategory]) {
       const cat = allCategoryList[megaActiveCategory];
@@ -755,7 +772,7 @@ const Header = () => {
               </svg>
               <span>Shiprocket Secure Payments</span>
             </span>
-            <span className="native-trust-divider">|</span>
+            {/* <span className="native-trust-divider">|</span>
             <span className="native-trust-item">
               <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
@@ -764,7 +781,7 @@ const Header = () => {
                 <path d="M3 21v-5h5" />
               </svg>
               <span>Easy Returns</span>
-            </span>
+            </span> */}
           </div>
         </Container>
       </div>
@@ -1139,10 +1156,10 @@ const Header = () => {
           <div className="native-nav-categories-list">
             {loadingCategories ? (
               <div className="px-3 py-2 text-muted small">Loading categories...</div>
-            ) : allCategoryList.length === 0 ? (
+            ) : headerCategoryList.length === 0 ? (
               <div className="px-3 py-2 text-muted small">No categories available</div>
             ) : (
-              allCategoryList.map((cat, idx) => (
+              headerCategoryList.map((cat, idx) => (
                 <div
                   key={cat.categorySlug}
                   className="native-nav-category-item"

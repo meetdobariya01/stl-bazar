@@ -472,7 +472,7 @@ const Footer = () => {
                 </li>
                 <li></li>
                 <li>
-                  <NavLink to="/faqs">User FAQ</NavLink>
+                  <NavLink to="/faqs">Buyers FAQ</NavLink>
                 </li>
                 <li>
                   <NavLink to="/faqseller">Seller FAQ</NavLink>
@@ -587,7 +587,7 @@ const Footer = () => {
                       </li>
                       <li></li>
                       <li>
-                        <NavLink to="/faqs">User FAQ</NavLink>
+                        <NavLink to="/faqs">Buyers FAQ</NavLink>
                       </li>
                       <li>
                         <NavLink to="/faqseller">Seller FAQ</NavLink>

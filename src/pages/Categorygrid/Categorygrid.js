@@ -1031,6 +1031,14 @@ const formatImagePath = (image) => {
   return `${VENDOR_BEND_URL}${imgPath}`;
 };
 
+// ✅ Helper function to clean subcategory strings
+const cleanSubcategoryName = (name) => {
+  if (!name) return "";
+  return String(name)
+    .replace(/[\\[\]"']/g, "") // Remove backslashes, brackets, and quotes
+    .trim();
+};
+
 const CategoryProducts = () => {
   const { pathname } = useLocation();
   const { categoryName: categorySlug, subCategoryName: subCategorySlug } =
@@ -1057,7 +1065,6 @@ const CategoryProducts = () => {
   const [isTogglingWishlist, setIsTogglingWishlist] = useState({});
   const [isAddingToCart, setIsAddingToCart] = useState({});
 
-  // Quantity per product
   const [qtyMap, setQtyMap] = useState({});
 
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -1068,7 +1075,6 @@ const CategoryProducts = () => {
   const [selectedRating, setSelectedRating] = useState(0);
   const [sortBy, setSortBy] = useState("featured");
 
-  // Quantity helpers
   const getQty = (productId) => qtyMap[productId] || 1;
 
   const changeQty = (e, productId, delta, maxStock) => {
@@ -1135,13 +1141,13 @@ const CategoryProducts = () => {
 
           if (subCategorySlug && matchedCat.subcategories) {
             let matchedSub = matchedCat.subcategories.find(
-              (sc) => createSlug(sc.name) === subCategorySlug,
+              (sc) => createSlug(cleanSubcategoryName(sc.name)) === subCategorySlug,
             );
 
             if (!matchedSub) {
               const decodedSub = decodeURIComponent(subCategorySlug);
               matchedSub = matchedCat.subcategories.find(
-                (sc) => sc.name.toLowerCase() === decodedSub.toLowerCase(),
+                (sc) => cleanSubcategoryName(sc.name).toLowerCase() === decodedSub.toLowerCase(),
               );
             }
 
@@ -1151,7 +1157,7 @@ const CategoryProducts = () => {
                 .replace(/\b\w/g, (l) => l.toUpperCase());
               setDecodedSubCategory(rough);
             } else {
-              setDecodedSubCategory(matchedSub.name);
+              setDecodedSubCategory(cleanSubcategoryName(matchedSub.name));
             }
           }
         } else {
@@ -1222,21 +1228,12 @@ const CategoryProducts = () => {
 
             const cleanSubs = allSubs
               .filter(Boolean)
-              .map((s) =>
-                String(s)
-                  .replace(/[\[\]"']/g, "")
-                  .trim()
-                  .toLowerCase(),
-              )
+              .map((s) => cleanSubcategoryName(s).toLowerCase())
               .filter(Boolean);
 
             return cleanSubs.includes(targetSub);
           });
-
-          // DO NOT set selectedSubCategories here. 
-          // We want the sidebar to be independent. 
-          // The initial list is already filtered by the URL.
-        } 
+        }
 
         setProducts(allProducts);
         setFilteredProducts(allProducts); // Show all fetched initially
@@ -1271,7 +1268,11 @@ const CategoryProducts = () => {
               )}/subcategories`
             );
             if (subRes.data && subRes.data.subCategories) {
-              subMap[cat.name] = subRes.data.subCategories;
+              // ✅ Clean the subcategories immediately when fetching
+              const cleanedSubs = subRes.data.subCategories
+                .map(cleanSubcategoryName)
+                .filter(Boolean);
+              subMap[cat.name] = cleanedSubs;
             }
           } catch (err) {
             subMap[cat.name] = [];
@@ -1322,16 +1323,11 @@ const CategoryProducts = () => {
 
         const cleanSubs = allSubs
           .filter(Boolean)
-          .map((s) =>
-            String(s)
-              .replace(/[\[\]"']/g, "")
-              .trim()
-              .toLowerCase(),
-          )
+          .map((s) => cleanSubcategoryName(s).toLowerCase())
           .filter(Boolean);
 
         return selectedSubCategories.some((selectedSub) =>
-          cleanSubs.includes(selectedSub.toLowerCase().trim()),
+          cleanSubs.includes(cleanSubcategoryName(selectedSub).toLowerCase()),
         );
       });
     }
@@ -1510,17 +1506,34 @@ const CategoryProducts = () => {
   };
 
   const handleSubCategoryToggle = (subCategory) => {
-    setSelectedSubCategories((prev) => {
-      if (prev.includes(subCategory)) {
-        return prev.filter((s) => s !== subCategory);
-      } else {
-        return [...prev, subCategory];
-      }
-    });
+    // ✅ Clean the subcategory name before checking state
+    const cleanSub = cleanSubcategoryName(subCategory);
+    
+    let newSubs;
+    if (selectedSubCategories.includes(cleanSub)) {
+      newSubs = selectedSubCategories.filter((s) => s !== cleanSub);
+    } else {
+      newSubs = [...selectedSubCategories, cleanSub];
+    }
+    setSelectedSubCategories(newSubs);
+
+    if (newSubs.length === 1) {
+      navigate(`/category/${createSlug(decodedCategory)}/${createSlug(cleanSub)}`);
+      setShowMobileFilters(false);
+    } else if (newSubs.length > 1) {
+      navigate(`/category/${createSlug(decodedCategory)}`);
+    } else {
+      navigate(`/category/${createSlug(decodedCategory)}`);
+    }
   };
 
   const handleAllSubCategoriesToggle = () => {
     setSelectedSubCategories([]);
+    if (decodedCategory && decodedCategory !== "All") {
+      navigate(`/category/${createSlug(decodedCategory)}`);
+    } else {
+      navigate("/product");
+    }
   };
 
   // FIXED: Clear All now navigates back to the parent category to reset the fetch
@@ -1532,7 +1545,6 @@ const CategoryProducts = () => {
     setPriceMax("");
     setSelectedRating(0);
 
-    // Navigate back to parent category to reset the product list properly
     if (decodedCategory && decodedCategory !== "All") {
       navigate(`/category/${createSlug(decodedCategory)}`);
     } else {
@@ -1544,15 +1556,23 @@ const CategoryProducts = () => {
   const sortedProducts = getSortedProducts();
   const checkIsInWishlist = (productId) => isInWishlist(productId);
 
+  // ✅ Updated to remove duplicates using Set()
   const getCategorySubCategories = () => {
+    let rawSubs = [];
+    
     if (decodedCategory === "All") {
       const allSubs = new Set();
       Object.values(allSubCategories).forEach((subs) => {
-        subs.forEach((s) => allSubs.add(s));
+        subs.forEach((s) => allSubs.add(cleanSubcategoryName(s)));
       });
-      return Array.from(allSubs);
+      rawSubs = Array.from(allSubs);
+    } else {
+      rawSubs = allSubCategories[decodedCategory] || [];
     }
-    return allSubCategories[decodedCategory] || [];
+
+    // Clean and deduplicate
+    const uniqueCleanedSubs = [...new Set(rawSubs.map(cleanSubcategoryName).filter(Boolean))];
+    return uniqueCleanedSubs;
   };
 
   const categorySubCategories = getCategorySubCategories();
@@ -1698,7 +1718,7 @@ const CategoryProducts = () => {
                           <Form.Check
                             type="checkbox"
                             label="All Sub-Categories"
-                            checked={selectedSubCategories.length === 0}
+                            checked={selectedSubCategories.length === 0 && !decodedSubCategory}
                             onChange={handleAllSubCategoriesToggle}
                           />
                           {categorySubCategories.map((sub, index) => (
@@ -1706,7 +1726,10 @@ const CategoryProducts = () => {
                               key={index}
                               type="checkbox"
                               label={sub}
-                              checked={selectedSubCategories.includes(sub)}
+                              checked={
+                                selectedSubCategories.includes(sub) || 
+                                (decodedSubCategory && decodedSubCategory.toLowerCase() === sub.toLowerCase())
+                              }
                               onChange={() => handleSubCategoryToggle(sub)}
                             />
                           ))}

@@ -5,24 +5,23 @@ import "./CuratedCollections.css";
 
 const CURATED_COLLECTIONS = [
   {
-    title: "Festive Edit",
-    subtitle: "Celebrate traditions in style",
-    slug: "ethnic-fashion",
+    title: "Christmas Gifting Edit",
+    subtitle: "Thoughtful gifts, wrapped in magic",
+    slug: "handmade-home-decor",
     image: "/images/navaratri-edits.webp",
   },
   {
-    title: "Home Essentials",
-    subtitle: "Elevate your everyday spaces",
-    slug: "handmade-home-decor",
+    title: "Indian Wedding Edit",
+    subtitle: "Standout style for every celebration.",
+    slug: "ethic-fashion",
     image: "/images/Category/Handmade.webp",
   },
   {
-    title: "The Jewellery Edit",
-    subtitle: "Timeless pieces with a modern soul",
+    title: "Winter Is Here",
+    subtitle: "Cozy layers for cooler days.",
     slug: "jewellery-accessories",
     image: "/images/storycontent2.webp",
   },
-  
 ];
 
 const CuratedCollections = () => {
@@ -33,10 +32,11 @@ const CuratedCollections = () => {
       <Container>
         <div className="home-split-layout">
           <div className="home-section-intro">
-            <span className="section-eyebrow">THOUGHTFULLY CURATED</span>
-            <h2 className="section-serif-heading">Curated Collections</h2>
+            <span className="section-eyebrow">THE SEASONAL EDIT</span>
+            <h2 className="section-serif-heading">Celebrate the Season</h2>
             <p className="section-intro-desc">
-              Thoughtfully chosen edits for every occasion and mood.
+              estive gatherings, winter escapes and wedding celebrations,
+              thoughtfully brought together.
             </p>
             <NavLink to="/category/All" className="section-text-link">
               Explore All Collections →
@@ -65,7 +65,7 @@ const CuratedCollections = () => {
                 <div className="curated-edit-content">
                   <h3>{col.title}</h3>
                   <p>{col.subtitle}</p>
-                  <span className="curated-edit-link">Explore →</span>
+                  <span className="curated-edit-link">Buy Now →</span>
                 </div>
               </div>
             ))}

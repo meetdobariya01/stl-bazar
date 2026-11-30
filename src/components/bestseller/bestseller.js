@@ -298,7 +298,7 @@ const Bestseller = () => {
                         ₹{price.toLocaleString("en-IN")}
                       </span>
 
-                      {mrp > price && (
+                      {/*{mrp > price && (
                         <>
                           <span className="price-mrp">
                             ₹{mrp.toLocaleString("en-IN")}
@@ -306,7 +306,7 @@ const Bestseller = () => {
 
                           <span className="price-off">{discountPct}% OFF</span>
                         </>
-                      )}
+                      )}*/}
                     </div>
 
                     <button

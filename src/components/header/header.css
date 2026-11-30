@@ -1,11 +1,14 @@
 /* ==========================================================================
    NATIVE 91 - SIGNATURE HEADER STYLES
-   Matches the 3-tier clean, warm artisanal design
+   Fixed Header | Desktop | Tablet | Mobile
    ========================================================================== */
 
-/* Root Header Wrapper */
+/* ==========================================================================
+   ROOT HEADER WRAPPER
+   ========================================================================== */
+
 .native-header-root {
-  position: sticky;
+  position: fixed !important;
   top: 0;
   left: 0;
   width: 100%;
@@ -24,13 +27,15 @@
     backdrop-filter 0.3s ease;
 }
 
+/* Homepage overlay */
 .native-header-root.is-home-overlay {
-  position: fixed;
+  position: fixed !important;
   top: 0;
   left: 0;
   width: 100%;
 }
 
+/* Homepage before scrolling */
 .native-header-root.is-home-overlay:not(.is-scrolled) {
   background-color: rgba(250, 247, 242, 0.5);
   backdrop-filter: blur(8px);
@@ -68,8 +73,9 @@
   border-color: rgba(46, 43, 39, 0.14);
 }
 
+/* Homepage after scrolling */
 .native-header-root.is-home-overlay.is-scrolled {
-  background-color: rgba(250, 247, 242, 0.96);
+  background-color: rgba(250, 247, 242, 0.97);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -107,7 +113,7 @@
 
 @media (min-width: 992px) {
   .native-trust-badges {
-    margin: 0 auto; /* Centered in desktop view */
+    margin: 0 auto;
   }
 }
 
@@ -127,7 +133,7 @@
 }
 
 .native-trust-icon.leaf-icon {
-  color: #2e7d32; /* Rich natural green for the leaf */
+  color: #2e7d32;
 }
 
 .native-trust-divider {
@@ -138,68 +144,16 @@
 }
 
 /* Shop Confidently Dropdown */
-.native-shop-confidently {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.native-shop-confidently-btn {
-  background: transparent;
-  border: none;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #4a463f;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.native-shop-confidently-btn:hover {
-  color: #0d3b2e;
-}
 
 .native-caret-icon {
   font-size: 11px;
   transition: transform 0.2s ease;
 }
 
-.native-shop-confidently-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 290px;
-  background: #fffdf9;
-  border: 1px solid #e8e0d4;
-  border-radius: 10px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-  padding: 14px;
-  z-index: 1050;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.popover-item strong {
-  display: block;
-  font-size: 12px;
-  color: #23201c;
-  margin-bottom: 2px;
-}
-
-.popover-item p {
-  margin: 0;
-  font-size: 11px;
-  color: #6e685f;
-  line-height: 1.4;
-}
-
 /* ==========================================================================
-   2. MAIN HEADER (Logo, Search Bar, Action Items)
+   2. MAIN HEADER
    ========================================================================== */
+
 .native-main-header {
   background-color: #faf7f2;
   padding: 12px 0;
@@ -213,6 +167,7 @@
 }
 
 /* Brand Logo */
+
 .native-brand-logo-link {
   display: inline-flex;
   align-items: center;
@@ -221,7 +176,7 @@
 }
 
 .native-brand-logo-img {
-  height: 52px;
+  height: 60px;
   max-width: 190px;
   width: auto;
   object-fit: contain;
@@ -232,7 +187,8 @@
   transform: scale(1.02);
 }
 
-/* Centered Pill Search */
+/* Search Bar */
+
 .native-search-container {
   position: relative;
   flex: 1;
@@ -288,6 +244,7 @@
 
 .native-search-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -320,8 +277,9 @@
 }
 
 /* ==========================================================================
-   LIVE RECOMMENDATIONS & SEARCH RESULTS DROPDOWNS
+   LIVE SEARCH RECOMMENDATIONS & RESULTS
    ========================================================================== */
+
 .search-recommendations-dropdown,
 .search-results-dropdown {
   position: absolute;
@@ -343,7 +301,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 18px 10px;
+  padding: 10px 18px;
   border-bottom: 1px solid #f1ece4;
   font-size: 12.5px;
   color: #7a746b;
@@ -460,17 +418,6 @@
   text-decoration: underline;
 }
 
-.search-loading {
-  padding: 18px;
-  text-align: center;
-  color: #6c757d;
-  font-size: 13.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
 .search-no-results {
   padding: 20px 18px;
   text-align: center;
@@ -478,7 +425,10 @@
   font-size: 13.5px;
 }
 
-/* Action Icons: Account, Wishlist, Cart */
+/* ==========================================================================
+   ACTION ICONS
+   ========================================================================== */
+
 .native-actions-wrapper {
   display: flex;
   align-items: center;
@@ -516,7 +466,7 @@
 }
 
 .native-action-icon {
-  font-size: 23px;
+  font-size: 20px;
   color: #2e2b27;
   transition: color 0.2s ease;
 }
@@ -545,14 +495,15 @@
 }
 
 .native-action-label {
-  font-size: 11.5px;
+  font-size: 8.5px;
   font-weight: 500;
   color: #2e2b27;
   margin-top: 3px;
   letter-spacing: 0.1px;
 }
 
-/* User Account Avatar & Dropdown */
+/* Account Avatar */
+
 .native-account-btn {
   position: relative;
 }
@@ -629,11 +580,11 @@
 }
 
 /* ==========================================================================
-   3. CATEGORY NAVIGATION BAR
+   3. CATEGORY NAVIGATION
    ========================================================================== */
+
 .native-category-nav {
   background-color: #faf7f2;
-  /* border-top: 1px solid #ece5d8; */
   border-bottom: 1px solid #ece5d8;
   height: 44px;
 }
@@ -646,7 +597,8 @@
   max-width: 1500px;
 }
 
-/* "All Categories ▾" Left Button */
+/* All Categories Button */
+
 .native-all-categories-wrapper {
   position: relative;
   height: 100%;
@@ -681,11 +633,8 @@
   color: #1a1816;
 }
 
-.native-menu-icon {
-  display: none !important;
-}
+/* Mega Menu */
 
-/* All Categories Mega-Menu */
 .native-mega-menu {
   position: absolute;
   top: 100%;
@@ -737,7 +686,6 @@
 }
 
 .mega-cat-item.is-all {
-  /* border-bottom: 1px solid #ece5d8; */
   margin-bottom: 4px;
   font-weight: 600;
   color: #0d3b2e;
@@ -784,7 +732,6 @@
   font-weight: 600;
   color: #0d3b2e;
   text-decoration: none;
-  transition: text-decoration 0.2s ease;
 }
 
 .mega-view-all-link:hover {
@@ -819,7 +766,8 @@
   font-size: 14px;
 }
 
-/* Nav Categories List Across the Bar */
+/* Category Links */
+
 .native-nav-categories-list {
   display: flex;
   align-items: center;
@@ -852,20 +800,6 @@
     background-color 0.2s ease;
 }
 
-@media (max-width: 1399px) and (min-width: 992px) {
-  .native-all-categories-btn {
-    padding: 5px 9px;
-    font-size: 11.5px;
-    margin-right: 6px;
-  }
-
-  .native-nav-category-link {
-    padding: 5px 6px;
-    font-size: 11.5px;
-    gap: 3px;
-  }
-}
-
 .native-nav-category-item:hover .native-nav-category-link {
   color: #0d3b2e;
   background-color: #f4ede2;
@@ -882,7 +816,8 @@
   color: #0d3b2e;
 }
 
-/* Individual Category Dropdown */
+/* Category Dropdown */
+
 .native-category-dropdown {
   position: absolute;
   top: 100%;
@@ -953,7 +888,10 @@
   text-decoration: underline;
 }
 
-/* Animation */
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+
 @keyframes nativeDropdownFade {
   from {
     opacity: 0;
@@ -966,23 +904,11 @@
 }
 
 /* ==========================================================================
-   4. MOBILE STYLES & OFFCANVAS DRAWER
+   4. MOBILE TOGGLE & DRAWER
    ========================================================================== */
+
 .native-mobile-toggle-btn {
   display: none !important;
-}
-
-@media (max-width: 991px) {
-  .native-mobile-toggle-btn {
-    display: flex !important;
-    background: transparent;
-    border: none;
-    font-size: 24px;
-    color: #2e2b27;
-    padding: 0;
-    cursor: pointer;
-    align-items: center;
-  }
 }
 
 .native-drawer-header {
@@ -1150,15 +1076,22 @@
 }
 
 /* ==========================================================================
-   MEDIA QUERY ADJUSTMENTS
+   5. TABLET RESPONSIVE
    ========================================================================== */
+
 @media (max-width: 991px) {
+  .native-header-root {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
   .native-top-bar {
     width: 100%;
     max-width: 100%;
     height: 32px;
     font-size: 11px;
-    box-sizing: border-box;
   }
 
   .native-top-bar-container {
@@ -1182,21 +1115,195 @@
     font-size: 10px;
     gap: 4px;
   }
+
+  .native-mobile-toggle-btn {
+    display: flex !important;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    color: #2e2b27;
+    padding: 0;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  .native-category-nav {
+    display: none;
+  }
+
+  .native-actions-wrapper {
+    gap: 18px;
+  }
 }
 
+/* ==========================================================================
+   6. MOBILE RESPONSIVE
+   ========================================================================== */
+
 @media (max-width: 768px) {
+  .native-main-header {
+    padding: 9px 0;
+  }
+
   .native-main-header-container {
+    display: flex;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .native-brand-logo-img {
+    height: 44px;
+    max-width: 160px;
   }
 
   .native-search-container {
     order: 3;
     width: 100%;
     max-width: 100%;
-    margin: 8px 0 0 0;
+    flex: 0 0 100%;
+    margin: 4px 0 0;
   }
 
   .native-search-pill {
-    padding: 7px 16px;
+    padding: 8px 16px;
   }
+
+  .native-actions-wrapper {
+    gap: 14px;
+  }
+
+  .native-action-icon {
+    font-size: 18px;
+  }
+
+  .native-action-icon-box {
+    width: 22px;
+    height: 22px;
+  }
+
+  .native-action-label {
+    font-size: 8px;
+  }
+}
+
+/* ==========================================================================
+   7. SMALL MOBILE RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 480px) {
+  .native-top-bar {
+    height: 30px;
+  }
+
+  .native-trust-badges {
+    gap: 4px;
+  }
+
+  .native-trust-item {
+    font-size: 9px;
+    gap: 3px;
+  }
+
+  .native-trust-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .native-trust-divider {
+    font-size: 9px;
+  }
+
+  .native-main-header {
+    padding: 8px 0;
+  }
+
+  .native-main-header-container {
+    gap: 8px;
+  }
+
+  .native-brand-logo-img {
+    height: 50px;
+    max-width: 120px;
+  }
+
+  .native-actions-wrapper {
+    gap: 20px;
+  }
+
+  .native-action-icon {
+    font-size: 17px;
+  }
+
+  .native-action-icon-box {
+    width: 20px;
+    height: 20px;
+  }
+
+  .native-action-label {
+    font-size: 7px;
+  }
+
+  .native-mobile-toggle-btn {
+    font-size: 21px;
+  }
+
+  .native-search-container {
+    margin-top: 5px;
+  }
+
+  .native-search-pill {
+    padding: 7px 12px;
+  }
+
+  .native-search-input {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   8. EXTRA SMALL MOBILE
+   ========================================================================== */
+
+@media (max-width: 360px) {
+  .native-brand-logo-img {
+    height: 32px;
+    max-width: 105px;
+  }
+
+  .native-actions-wrapper {
+    gap: 7px;
+  }
+
+  .native-action-label {
+    font-size: 6.5px;
+  }
+
+  .native-trust-item {
+    font-size: 8px;
+  }
+
+  .native-mobile-toggle-btn {
+    font-size: 19px;
+  }
+}
+
+/* ==========================================================================
+   9. ACCESSIBILITY & FIXED HEADER SAFETY
+   ========================================================================== */
+
+.native-header-root button:focus-visible,
+.native-header-root a:focus-visible,
+.native-header-root input:focus-visible {
+  outline: 2px solid #0d3b2e;
+  outline-offset: 3px;
+}
+
+.native-header-root img {
+  max-width: 100%;
+}
+
+/* Prevent horizontal overflow */
+.native-header-root,
+.native-header-root * {
+  box-sizing: border-box;
 }

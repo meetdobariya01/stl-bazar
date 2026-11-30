@@ -41,7 +41,7 @@ const Home = () => {
       {/* category */}
       <Category />
 
-          {/* curated collections */}
+      {/* curated collections */}
       <CuratedCollections />
 
       {/* collection */}
