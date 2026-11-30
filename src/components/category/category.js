@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef } from "react";
 import { Container } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
@@ -5,39 +6,34 @@ import axios from "axios";
 import { createSlug } from "../../utils/slugUtils";
 import "./category.css";
 
-const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+const API_URL =
+  process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
 const ADMIN_BACKEND_URL = "https://api-admin.native91.com";
 
-// ======================================================
-// CANONICAL CATEGORY ORDER — must match Header.jsx
-// ======================================================
-
+// Categories in the required display sequence
 const CATEGORY_ORDER = [
-  "Beauty & Personal Care",
+  "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
   "Jewellery & Accessories",
   "Gifts & Hampers",
-  "Home Decor & Handmade Living",
-  "Ethnic Wear & Fashion",
-  "Sustainable Living",
+  "Handmade Home Decor",
+  "Ethnic Fashion",
+  "Sustainable Lifestyle",
   "Kids Fashion & Toys",
-  "Pet Care & Accessories",
-  "Stationery & Desk Essentials",
+  "Pet Care",
+  "Desk Essentials",
 ];
-
-// Fast lookup: slug -> index in canonical order
-const ORDER_INDEX = CATEGORY_ORDER.reduce((acc, title, idx) => {
-  acc[createSlug(title)] = idx;
-  return acc;
-}, {});
 
 const getImageUrl = (imagePath) => {
   if (!imagePath || typeof imagePath !== "string") {
     return null;
   }
 
-  if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+  if (
+    imagePath.startsWith("http://") ||
+    imagePath.startsWith("https://")
+  ) {
     return imagePath;
   }
 
@@ -70,7 +66,7 @@ const CategoriesSection = () => {
     hasMoved: false,
   });
 
-  // Fetch categories from existing backend
+  // Fetch and sort categories
   useEffect(() => {
     let mounted = true;
 
@@ -86,7 +82,10 @@ const CategoriesSection = () => {
 
         let categoriesData = [];
 
-        if (response.data?.success && Array.isArray(response.data.categories)) {
+        if (
+          response.data?.success &&
+          Array.isArray(response.data.categories)
+        ) {
           categoriesData = response.data.categories;
         } else if (Array.isArray(response.data)) {
           categoriesData = response.data;
@@ -94,73 +93,59 @@ const CategoriesSection = () => {
           categoriesData = response.data.categories;
         }
 
+        // Keep active categories only
         const activeCategories = categoriesData.filter((cat) => {
           const name = String(cat.name || cat.title || "")
             .trim()
             .toLowerCase();
 
           return (
-            (!cat.status || cat.status === "active") && name && name !== "all"
+            (!cat.status || cat.status === "active") &&
+            name &&
+            name !== "all"
           );
         });
 
-        // ✅ Enforce canonical order — only keep the 10 known categories,
-        //    sorted to match the header.
-        const ordered = activeCategories
-          .map((cat) => {
-            const title = cat.name || cat.title;
-            const slug = cat.slug || createSlug(title);
-            return { ...cat, _resolvedSlug: slug, _resolvedTitle: title };
+        // Sort categories according to CATEGORY_ORDER
+        const sortedCategories = [...activeCategories]
+          .filter((cat) => {
+            const name = String(cat.name || cat.title || "")
+              .trim()
+              .toLowerCase();
+
+            return CATEGORY_ORDER.some(
+              (category) => category.toLowerCase() === name
+            );
           })
-          .filter((cat) => ORDER_INDEX[cat._resolvedSlug] !== undefined)
-          .sort(
-            (a, b) =>
-              ORDER_INDEX[a._resolvedSlug] - ORDER_INDEX[b._resolvedSlug],
-          );
+          .sort((a, b) => {
+            const nameA = String(a.name || a.title || "")
+              .trim()
+              .toLowerCase();
 
-        // ✅ If the API doesn't contain every category, fill in the missing
-        //    ones as placeholders (no image) so the order is always the same.
-        const existingSlugs = new Set(ordered.map((c) => c._resolvedSlug));
+            const nameB = String(b.name || b.title || "")
+              .trim()
+              .toLowerCase();
 
-        const placeholders = CATEGORY_ORDER.map((title, idx) => {
-          const slug = createSlug(title);
-          if (existingSlugs.has(slug)) return null;
-          return {
-            _id: `placeholder-${idx}`,
-            name: title,
-            title,
-            _resolvedSlug: slug,
-            _resolvedTitle: title,
-            image: null,
-            __placeholder: true,
-          };
-        }).filter(Boolean);
+            const indexA = CATEGORY_ORDER.findIndex(
+              (category) => category.toLowerCase() === nameA
+            );
 
-        const finalList = [...ordered, ...placeholders].sort(
-          (a, b) =>
-            ORDER_INDEX[a._resolvedSlug] - ORDER_INDEX[b._resolvedSlug],
-        );
+            const indexB = CATEGORY_ORDER.findIndex(
+              (category) => category.toLowerCase() === nameB
+            );
+
+            return indexA - indexB;
+          });
 
         if (mounted) {
-          setCategories(finalList);
+          setCategories(sortedCategories);
         }
       } catch (err) {
         console.error("Error fetching categories:", err);
 
         if (mounted) {
-          // ✅ On error, still show the 10 canonical categories as placeholders
-          const fallback = CATEGORY_ORDER.map((title, idx) => ({
-            _id: `fallback-${idx}`,
-            name: title,
-            title,
-            _resolvedSlug: createSlug(title),
-            _resolvedTitle: title,
-            image: null,
-            __placeholder: true,
-          }));
-
           setError(true);
-          setCategories(fallback);
+          setCategories([]);
         }
       } finally {
         if (mounted) {
@@ -205,7 +190,8 @@ const CategoriesSection = () => {
 
     if (archDragState.current.hasMoved) {
       e.preventDefault();
-      track.scrollLeft = archDragState.current.scrollLeft - walk * 1.3;
+      track.scrollLeft =
+        archDragState.current.scrollLeft - walk * 1.3;
     }
   };
 
@@ -224,66 +210,61 @@ const CategoriesSection = () => {
       <Container fluid className="arch-section-container">
         <div className="arch-categories-wrapper">
           {loading ? (
-            <div className="arch-categories-message">Loading categories...</div>
+            <div className="arch-categories-message">
+              Loading categories...
+            </div>
+          ) : error ? (
+            <div className="arch-categories-message">
+              Unable to load categories. Please try again later.
+            </div>
           ) : categories.length === 0 ? (
             <div className="arch-categories-message">
               No categories available.
             </div>
           ) : (
-            <>
-              {error && (
-                <div className="arch-categories-message">
-                  Unable to load categories. Showing default list.
-                </div>
-              )}
+            <div
+              ref={archTrackRef}
+              className="arch-categories-grid"
+              onMouseDown={handleArchMouseDown}
+              onMouseMove={handleArchMouseMove}
+              onMouseUp={handleArchMouseEnd}
+              onMouseLeave={handleArchMouseEnd}
+            >
+              {categories.map((cat) => {
+                const title = cat.name || cat.title;
+                const slug = cat.slug || createSlug(title);
+                const imageUrl = getImageUrl(cat.image);
 
-              <div
-                ref={archTrackRef}
-                className="arch-categories-grid"
-                onMouseDown={handleArchMouseDown}
-                onMouseMove={handleArchMouseMove}
-                onMouseUp={handleArchMouseEnd}
-                onMouseLeave={handleArchMouseEnd}
-              >
-                {categories.map((cat) => {
-                  const title = cat._resolvedTitle || cat.name || cat.title;
-                  const slug =
-                    cat._resolvedSlug || cat.slug || createSlug(title);
-                  const imgUrl = getImageUrl(cat.image);
+                return (
+                  <NavLink
+                    key={cat._id || slug}
+                    to={`/category/${slug}`}
+                    className="arch-category-card"
+                    draggable={false}
+                    onClick={(e) => {
+                      if (archDragState.current.hasMoved) {
+                        e.preventDefault();
+                      }
+                    }}
+                  >
+                    <div className="arch-image-frame">
+                      {imageUrl && (
+                        <img
+                          src={imageUrl}
+                          alt={title}
+                          loading="lazy"
+                          draggable={false}
+                        />
+                      )}
+                    </div>
 
-                  return (
-                    <NavLink
-                      key={cat._id || slug}
-                      to={`/category/${slug}`}
-                      className="arch-category-card"
-                      draggable={false}
-                      onClick={(e) => {
-                        if (archDragState.current.hasMoved) {
-                          e.preventDefault();
-                        }
-                      }}
-                    >
-                      <div className="arch-image-frame">
-                        {imgUrl ? (
-                          <img
-                            src={imgUrl}
-                            alt={title}
-                            loading="lazy"
-                            draggable={false}
-                          />
-                        ) : (
-                          <div className="arch-image-placeholder">
-                            {title.charAt(0)}
-                          </div>
-                        )}
-                      </div>
-
-                      <span className="arch-category-label">{title}</span>
-                    </NavLink>
-                  );
-                })}
-              </div>
-            </>
+                    <span className="arch-category-label">
+                      {title}
+                    </span>
+                  </NavLink>
+                );
+              })}
+            </div>
           )}
         </div>
       </Container>

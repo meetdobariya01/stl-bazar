@@ -32,12 +32,14 @@ const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
 // const ADMIN_API_URL = "https://localhost:7001/api/category";
 
 // Categories shown in the desktop top navigation only
+// Order here defines the display order on desktop.
 const HEADER_CATEGORIES = [
   "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
   "Jewellery & Accessories",
   "Handmade Home Decor",
   "Ethnic Fashion",
+  "Kids Fashion & Toys",
 ];
 
 const getAuthHeaders = () => {
@@ -202,7 +204,8 @@ const formatProductImage = (image) => {
   }
   if (typeof img !== "string" || !img.trim()) return null;
   if (img.startsWith("http")) return img;
-  if (img.startsWith("/uploads")) return `https://api-vendor.native91.com${img}`;
+  if (img.startsWith("/uploads"))
+    return `https://api-vendor.native91.com${img}`;
   if (img.startsWith("/images")) return img;
   return `https://api-vendor.native91.com${img}`;
 };
@@ -436,7 +439,9 @@ const Header = () => {
         }
 
         const activeCats = cats.filter((cat) => {
-          const name = String(cat.name || "").trim().toLowerCase();
+          const name = String(cat.name || "")
+            .trim()
+            .toLowerCase();
           return cat.status === "active" && name && name !== "all";
         });
 
@@ -444,7 +449,10 @@ const Header = () => {
 
         const initialSubs = {};
         activeCats.forEach((cat) => {
-          if (Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
+          if (
+            Array.isArray(cat.subcategories) &&
+            cat.subcategories.length > 0
+          ) {
             initialSubs[cat.name] = cat.subcategories
               .filter((sc) => !sc.status || sc.status === "active")
               .map((sc) => {
@@ -669,7 +677,9 @@ const Header = () => {
       }
 
       console.error("Search error:", error);
-      navigate(`/category/All?search=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(
+        `/category/All?search=${encodeURIComponent(searchQuery.trim())}`,
+      );
       setShowSearchResults(false);
     } finally {
       setIsLoading(false);
@@ -706,12 +716,14 @@ const Header = () => {
     };
   });
 
-  // Only these five categories appear in the desktop top navigation
-  const headerCategoryList = allCategoryList.filter((cat) =>
-    HEADER_CATEGORIES.some(
-      (name) => name.toLowerCase().trim() === cat.title.toLowerCase().trim(),
-    ),
-  );
+  // Only these categories appear in the desktop top navigation,
+  // and they strictly follow the order defined in HEADER_CATEGORIES.
+  const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
+    const found = allCategoryList.find(
+      (cat) => cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
+    );
+    return found || null;
+  }).filter(Boolean);
 
   // ======================================================
   // DROPDOWN HOVER HELPERS
@@ -753,19 +765,35 @@ const Header = () => {
       } ${isScrolled ? "is-scrolled" : ""}`}
     >
       {/* TOP ANNOUNCEMENT / TRUST BAR */}
-      <div className="native-top-bar">
+      {/* <div className="native-top-bar">
         <Container className="native-top-bar-container">
           <div className="native-trust-badges">
             <span className="native-trust-item">
-              <svg className="native-trust-icon leaf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                className="native-trust-icon leaf-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
-              <span>Free Shipping on orders above ₹599</span>
+              <span>Free Shipping on orders above ₹999</span>
             </span>
             <span className="native-trust-divider">|</span>
             <span className="native-trust-item">
-              <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                className="native-trust-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
@@ -783,7 +811,7 @@ const Header = () => {
             </span>
           </div>
         </Container>
-      </div>
+      </div> */}
 
       {/* MAIN HEADER */}
       <div className="native-main-header">
@@ -815,7 +843,11 @@ const Header = () => {
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <Spinner animation="border" size="sm" className="native-search-spinner" />
+                  <Spinner
+                    animation="border"
+                    size="sm"
+                    className="native-search-spinner"
+                  />
                 ) : (
                   <HiOutlineSearch className="native-search-glass-icon" />
                 )}
@@ -873,8 +905,12 @@ const Header = () => {
                         </div>
                       )}
                       <div className="recommendation-info">
-                        <div className="recommendation-name">{product.name}</div>
-                        <div className="recommendation-price">₹{product.price}</div>
+                        <div className="recommendation-name">
+                          {product.name}
+                        </div>
+                        <div className="recommendation-price">
+                          ₹{product.price}
+                        </div>
                         <div className="recommendation-company">
                           {product.company || "Native91"}
                         </div>
@@ -918,7 +954,9 @@ const Header = () => {
                       )}
                       <div className="search-result-info">
                         <div className="search-result-name">{product.name}</div>
-                        <div className="search-result-price">₹{product.price}</div>
+                        <div className="search-result-price">
+                          ₹{product.price}
+                        </div>
                         <div className="search-result-company">
                           {product.company || "Native91"}
                         </div>
@@ -963,7 +1001,10 @@ const Header = () => {
           <div className="native-actions-wrapper">
             {isLoggedIn ? (
               <Dropdown align="end" className="native-account-dropdown">
-                <Dropdown.Toggle as="button" className="native-action-item native-account-btn">
+                <Dropdown.Toggle
+                  as="button"
+                  className="native-action-item native-account-btn"
+                >
                   <div className="native-user-avatar">{userInitial || "U"}</div>
                   <span className="native-action-label">
                     {userName ? userName.split(" ")[0] : "Account"}
@@ -1033,7 +1074,82 @@ const Header = () => {
       {/* DESKTOP CATEGORY NAVIGATION */}
       <nav className="native-category-nav d-none d-lg-block">
         <Container className="native-category-nav-container">
-          {/* ALL CATEGORIES */}
+         
+          {/* CATEGORY LINKS (Now strictly follows HEADER_CATEGORIES order) */}
+          <div className="native-nav-categories-list">
+            {loadingCategories ? (
+              <div className="px-3 py-2 text-muted small">
+                Loading categories...
+              </div>
+            ) : headerCategoryList.length === 0 ? (
+              <div className="px-3 py-2 text-muted small">
+                No categories available
+              </div>
+            ) : (
+              headerCategoryList.map((cat, idx) => (
+                <div
+                  key={cat.categorySlug}
+                  className="native-nav-category-item"
+                  onMouseEnter={() => handleDropdownEnter(idx)}
+                  onMouseLeave={handleDropdownLeave}
+                >
+                  <NavLink
+                    to={`/category/${cat.categorySlug}`}
+                    className="native-nav-category-link"
+                  >
+                    <span>{cat.title}</span>
+                    <FiChevronDown className="native-nav-caret" />
+                  </NavLink>
+
+                  {activeDropdown === idx && (
+                    <div
+                      className="native-category-dropdown"
+                      onMouseEnter={() => handleDropdownEnter(idx)}
+                      onMouseLeave={handleDropdownLeave}
+                    >
+                      <div className="category-dropdown-header">
+                        <span>{cat.title}</span>
+                      </div>
+                      <div className="category-dropdown-list">
+                        {cat.loading ? (
+                          <div className="px-3 py-2 text-muted small">
+                            Loading...
+                          </div>
+                        ) : cat.subcategories.length > 0 ? (
+                          cat.subcategories.map((sub, sIdx) => (
+                            <NavLink
+                              key={sIdx}
+                              to={`/category/${cat.categorySlug}/${sub.slug}`}
+                              className="category-dropdown-subitem"
+                              onClick={() => setActiveDropdown(null)}
+                            >
+                              <span className="subitem-bullet">•</span>
+                              <span>{sub.name}</span>
+                            </NavLink>
+                          ))
+                        ) : (
+                          <div className="px-3 py-2 text-muted small">
+                            No sub-categories available
+                          </div>
+                        )}
+                      </div>
+                      <div className="category-dropdown-footer">
+                        <NavLink
+                          to={`/category/${cat.categorySlug}`}
+                          className="category-dropdown-viewall"
+                          onClick={() => setActiveDropdown(null)}
+                        >
+                          Explore all in {cat.title} →
+                        </NavLink>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+           {/* ALL CATEGORIES (Moved to the end) */}
           <div
             className="native-all-categories-wrapper"
             onMouseEnter={() => handleDropdownEnter("all")}
@@ -1086,7 +1202,10 @@ const Header = () => {
                           }`}
                           onMouseEnter={() => {
                             setMegaActiveCategory(idx);
-                            fetchSubCategoriesForCategory(cat.title, cat.backendName);
+                            fetchSubCategoriesForCategory(
+                              cat.title,
+                              cat.backendName,
+                            );
                           }}
                         >
                           <NavLink
@@ -1114,7 +1233,8 @@ const Header = () => {
                             className="mega-view-all-link"
                             onClick={() => setActiveDropdown(null)}
                           >
-                            View All {allCategoryList[megaActiveCategory].title} →
+                            View All {allCategoryList[megaActiveCategory].title}{" "}
+                            →
                           </NavLink>
                         </div>
 
@@ -1122,21 +1242,22 @@ const Header = () => {
                           <div className="text-muted small py-2">
                             Loading subcategories...
                           </div>
-                        ) : allCategoryList[megaActiveCategory].subcategories.length > 0 ? (
+                        ) : allCategoryList[megaActiveCategory].subcategories
+                            .length > 0 ? (
                           <div className="mega-subcat-grid">
-                            {allCategoryList[megaActiveCategory].subcategories.map(
-                              (sub, sIdx) => (
-                                <NavLink
-                                  key={sIdx}
-                                  to={`/category/${allCategoryList[megaActiveCategory].categorySlug}/${sub.slug}`}
-                                  className="mega-subcat-item"
-                                  onClick={() => setActiveDropdown(null)}
-                                >
-                                  <span className="mega-bullet">•</span>
-                                  <span>{sub.name}</span>
-                                </NavLink>
-                              ),
-                            )}
+                            {allCategoryList[
+                              megaActiveCategory
+                            ].subcategories.map((sub, sIdx) => (
+                              <NavLink
+                                key={sIdx}
+                                to={`/category/${allCategoryList[megaActiveCategory].categorySlug}/${sub.slug}`}
+                                className="mega-subcat-item"
+                                onClick={() => setActiveDropdown(null)}
+                              >
+                                <span className="mega-bullet">•</span>
+                                <span>{sub.name}</span>
+                              </NavLink>
+                            ))}
                           </div>
                         ) : (
                           <div className="text-muted small py-2">
@@ -1148,74 +1269,6 @@ const Header = () => {
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-
-          {/* CATEGORY LINKS */}
-          <div className="native-nav-categories-list">
-            {loadingCategories ? (
-              <div className="px-3 py-2 text-muted small">Loading categories...</div>
-            ) : headerCategoryList.length === 0 ? (
-              <div className="px-3 py-2 text-muted small">No categories available</div>
-            ) : (
-              headerCategoryList.map((cat, idx) => (
-                <div
-                  key={cat.categorySlug}
-                  className="native-nav-category-item"
-                  onMouseEnter={() => handleDropdownEnter(idx)}
-                  onMouseLeave={handleDropdownLeave}
-                >
-                  <NavLink
-                    to={`/category/${cat.categorySlug}`}
-                    className="native-nav-category-link"
-                  >
-                    <span>{cat.title}</span>
-                    <FiChevronDown className="native-nav-caret" />
-                  </NavLink>
-
-                  {activeDropdown === idx && (
-                    <div
-                      className="native-category-dropdown"
-                      onMouseEnter={() => handleDropdownEnter(idx)}
-                      onMouseLeave={handleDropdownLeave}
-                    >
-                      <div className="category-dropdown-header">
-                        <span>{cat.title}</span>
-                      </div>
-                      <div className="category-dropdown-list">
-                        {cat.loading ? (
-                          <div className="px-3 py-2 text-muted small">Loading...</div>
-                        ) : cat.subcategories.length > 0 ? (
-                          cat.subcategories.map((sub, sIdx) => (
-                            <NavLink
-                              key={sIdx}
-                              to={`/category/${cat.categorySlug}/${sub.slug}`}
-                              className="category-dropdown-subitem"
-                              onClick={() => setActiveDropdown(null)}
-                            >
-                              <span className="subitem-bullet">•</span>
-                              <span>{sub.name}</span>
-                            </NavLink>
-                          ))
-                        ) : (
-                          <div className="px-3 py-2 text-muted small">
-                            No sub-categories available
-                          </div>
-                        )}
-                      </div>
-                      <div className="category-dropdown-footer">
-                        <NavLink
-                          to={`/category/${cat.categorySlug}`}
-                          className="category-dropdown-viewall"
-                          onClick={() => setActiveDropdown(null)}
-                        >
-                          Explore all in {cat.title} →
-                        </NavLink>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))
             )}
           </div>
         </Container>
@@ -1230,7 +1283,11 @@ const Header = () => {
       >
         <Offcanvas.Header closeButton className="native-drawer-header">
           <Offcanvas.Title>
-            <img src="/images/native.png" alt="Native 91" className="native-drawer-logo" />
+            <img
+              src="/images/native.png"
+              alt="Native 91"
+              className="native-drawer-logo"
+            />
           </Offcanvas.Title>
         </Offcanvas.Header>
 
@@ -1242,7 +1299,9 @@ const Header = () => {
                 <div className="native-user-avatar">{userInitial || "U"}</div>
                 <div>
                   <div className="drawer-user-name">{userName || "User"}</div>
-                  {userEmail && <small className="drawer-user-email">{userEmail}</small>}
+                  {userEmail && (
+                    <small className="drawer-user-email">{userEmail}</small>
+                  )}
                 </div>
               </div>
             ) : (
@@ -1261,24 +1320,24 @@ const Header = () => {
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
 
-            <NavLink
-              to="/category/All"
-              className="drawer-cat-link all-products"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>All Products</span>
-              <FiChevronRight />
-            </NavLink>
+            {/* Moved "All Products" from the top to here (below the list) */}
 
             {loadingCategories ? (
-              <div className="px-3 py-3 text-muted small">Loading categories...</div>
-            ) : allCategoryList.length === 0 ? (
-              <div className="px-3 py-3 text-muted small">No categories available</div>
+              <div className="px-3 py-3 text-muted small">
+                Loading categories...
+              </div>
+            ) : headerCategoryList.length === 0 ? (
+              <div className="px-3 py-3 text-muted small">
+                No categories available
+              </div>
             ) : (
-              allCategoryList.map((cat, idx) => {
+              headerCategoryList.map((cat, idx) => {
                 const isExpanded = mobileExpandedCat === idx;
                 return (
-                  <div key={cat.categorySlug} className="drawer-cat-accordion-group">
+                  <div
+                    key={cat.categorySlug}
+                    className="drawer-cat-accordion-group"
+                  >
                     <div className="drawer-cat-accordion-header">
                       <NavLink
                         to={`/category/${cat.categorySlug}`}
@@ -1293,7 +1352,10 @@ const Header = () => {
                         onClick={() => {
                           setMobileExpandedCat(isExpanded ? null : idx);
                           if (!isExpanded) {
-                            fetchSubCategoriesForCategory(cat.title, cat.backendName);
+                            fetchSubCategoriesForCategory(
+                              cat.title,
+                              cat.backendName,
+                            );
                           }
                         }}
                       >
@@ -1338,6 +1400,15 @@ const Header = () => {
                 );
               })
             )}
+
+            <NavLink
+              to="/category/All"
+              className="drawer-cat-link all-products mt-3"
+              onClick={() => setShowMobileMenu(false)}
+            >
+              <span>All Products</span>
+              <FiChevronRight />
+            </NavLink>
           </div>
 
           {/* QUICK LINKS */}
@@ -1350,21 +1421,21 @@ const Header = () => {
               <HiOutlineHeart />
               <span>Wishlist ({wishlistCount})</span>
             </NavLink>
-            <NavLink
+            {/* <NavLink
               to="/sell"
               className="drawer-footer-link"
               onClick={() => setShowMobileMenu(false)}
             >
               <FiShoppingBag />
               <span>Sell With Us</span>
-            </NavLink>
-            <NavLink
+            </NavLink> */}
+            {/* <NavLink
               to="/aboutus"
               className="drawer-footer-link"
               onClick={() => setShowMobileMenu(false)}
             >
               <span>About Us</span>
-            </NavLink>
+            </NavLink> */}
             {isLoggedIn && (
               <button
                 type="button"

@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom"; 
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom"; 
+import { Modal, Button, Form } from "react-bootstrap";
 import "./aboutus.css";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
@@ -12,8 +13,6 @@ import {
   FaShieldAlt,
   FaHandsHelping,
 } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
-
 import { motion } from "framer-motion";
 
 const features = [
@@ -74,15 +73,76 @@ const values = [
 
 const Aboutus = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  // Sell With Us modal state
+  const [showSellModal, setShowSellModal] = useState(false);
+  const [sellEmail, setSellEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: "instant", // or "smooth"
+      behavior: "instant",
     });
   }, [pathname]);
-  const navigate = useNavigate();
+
+  const closeModal = () => {
+    setShowSellModal(false);
+    setSellEmail("");
+    setEmailError("");
+    setLoading(false);
+    setSuccess(false);
+  };
+
+  const handleSellSubmit = async (e) => {
+    e.preventDefault();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(sellEmail)) {
+      setEmailError("Please enter a valid email address.");
+      return;
+    }
+
+    setLoading(true);
+    setEmailError("");
+
+    try {
+      // Use the same backend API logic as Footer
+      const API_URL =
+        process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+
+      const response = await fetch(`${API_URL}/sellers/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: sellEmail }),
+      });
+
+      // Check if the response is actually JSON before parsing
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error(
+          `Server error (${response.status}). Make sure the backend URL is correct.`,
+        );
+      }
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Something went wrong. Try again.");
+      }
+
+      setSuccess(true);
+    } catch (err) {
+      setEmailError(err.message || "Failed to send. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="lexend">
       {/* Header Component */}
@@ -340,7 +400,7 @@ const Aboutus = () => {
             <div className="mt-4">
               <button
                 className="btn btn-gold me-3"
-                onClick={() => navigate("/sell")}
+                onClick={() => setShowSellModal(true)}
               >
                 Request Brand Invitation
               </button>
@@ -358,6 +418,73 @@ const Aboutus = () => {
 
       {/* Footer Component */}
       <Footer />
+
+      {/* SELL WITH US MODAL */}
+      <Modal
+        show={showSellModal}
+        onHide={closeModal}
+        centered
+        backdrop="static"
+        className="lexend"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Request Brand Invitation</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {success ? (
+            <div className="text-center py-3">
+              <h5 className="mb-2">✅ Check your inbox!</h5>
+              <p className="mb-0">
+                We've sent the seller registration link to{" "}
+                <strong>{sellEmail}</strong>.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="mb-3">
+                Enter your email and we'll send you the seller registration
+                link.
+              </p>
+              <Form onSubmit={handleSellSubmit}>
+                <Form.Group controlId="sellEmail" className="mb-3">
+                  <Form.Label>Email address</Form.Label>
+                  <Form.Control
+                    type="email"
+                    placeholder="you@example.com"
+                    value={sellEmail}
+                    onChange={(e) => {
+                      setSellEmail(e.target.value);
+                      if (emailError) setEmailError("");
+                    }}
+                    isInvalid={!!emailError}
+                    required
+                    autoFocus
+                    disabled={loading}
+                  />
+                  <Form.Control.Feedback type="invalid">
+                    {emailError}
+                  </Form.Control.Feedback>
+                </Form.Group>
+                <Button
+                  type="submit"
+                  variant="outline-dark"
+                  className=""
+                  disabled={loading || !sellEmail}
+                >
+                  {loading ? "Sending..." : "Send Me Link"}
+                </Button>
+              </Form>
+            </>
+          )}
+        </Modal.Body>
+        {success && (
+          <Modal.Footer>
+            <Button variant="secondary" onClick={closeModal}>
+              Close
+            </Button>
+          </Modal.Footer>
+        )}
+      </Modal>
     </div>
   );
 };
