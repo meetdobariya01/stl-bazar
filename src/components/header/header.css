@@ -1309,3 +1309,98 @@
 .native-header-root * {
   box-sizing: border-box;
 }
+
+/* ==========================================
+   ALL CATEGORIES - MEGA MENU ALIGNMENT FIX
+========================================== */
+
+.native-all-categories-wrapper {
+  position: relative !important;
+}
+
+.native-mega-menu {
+  position: absolute !important;
+
+  /* Align menu to the right edge of the button */
+  left: auto !important;
+  right: 0 !important;
+
+  top: calc(100% + 6px) !important;
+
+  /* Responsive box width */
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+
+  background: #fffdf9;
+  border: 1px solid #e8e0d4;
+  border-radius: 12px;
+
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.13);
+
+  z-index: 1100 !important;
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* Inner layout */
+.mega-menu-inner {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 380px;
+}
+
+/* Left category panel */
+.mega-menu-categories-col {
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 0;
+  background: #faf6f0;
+  border-right: 1px solid #ece5d8;
+}
+
+/* Right subcategory panel */
+.mega-menu-subcategories-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 24px 26px;
+  background: #fffdf9;
+  overflow-wrap: anywhere;
+}
+
+/* Subcategory grid */
+.mega-subcat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+/* Prevent horizontal overflow */
+.mega-cat-item,
+.mega-subcat-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Smooth appearance */
+.native-mega-menu {
+  animation: nativeDropdownFade 0.2s ease;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+  .native-mega-menu {
+    width: min(680px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .mega-menu-categories-col {
+    flex-basis: 220px;
+    width: 220px;
+  }
+
+  .mega-menu-subcategories-col {
+    padding: 20px;
+  }
+}
