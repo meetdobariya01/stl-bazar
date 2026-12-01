@@ -28,11 +28,8 @@ import "./header.css";
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 const VENDOR_API_URL = "https://api-vendor.native91.com/api";
 const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
-// const VENDOR_API_URL = "https://localhost:5177/api";
-// const ADMIN_API_URL = "https://localhost:7001/api/category";
 
-// Categories shown in the desktop top navigation only
-// Order here defines the display order on desktop.
+// Categories shown in the desktop top navigation
 const HEADER_CATEGORIES = [
   "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
@@ -40,6 +37,26 @@ const HEADER_CATEGORIES = [
   "Handmade Home Decor",
   "Ethnic Fashion",
   "Kids Fashion & Toys",
+];
+
+// 🎯 ALL Categories in the exact sequence you requested for the Mobile Menu
+const MOBILE_CATEGORY_ORDER = [
+  "Beauty & Wellness",
+  "Beauty & Personal Care",
+  "Organic Food & Healthy Snacks",
+  "Jewellery & Accessories",
+  "Gifts & Hampers",
+  "Handmade Home Decor",
+  "Home Decor & Handmade Living",
+  "Ethnic Fashion",
+  "Ethnic Wear & Fashion",
+  "Sustainable Lifestyle",
+  "Sustainable Living",
+  "Kids Fashion & Toys",
+  "Pet Care",
+  "Pet Care & Accessories",
+  "Desk Essentials",
+  "Stationery & Desk Essentials",
 ];
 
 const getAuthHeaders = () => {
@@ -218,24 +235,12 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ----------------------------------------------------
-  // SCROLL & UI STATES
-  // ----------------------------------------------------
-
   const [isScrolled, setIsScrolled] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-
-  // ----------------------------------------------------
-  // DROPDOWN STATES
-  // ----------------------------------------------------
 
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [megaActiveCategory, setMegaActiveCategory] = useState(0);
   const [mobileExpandedCat, setMobileExpandedCat] = useState(null);
-
-  // ----------------------------------------------------
-  // SEARCH STATES
-  // ----------------------------------------------------
 
   const [searchQuery, setSearchQuery] = useState("");
   const [recommendations, setRecommendations] = useState([]);
@@ -244,18 +249,10 @@ const Header = () => {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // ----------------------------------------------------
-  // CATEGORY STATES
-  // ----------------------------------------------------
-
   const [backendCategories, setBackendCategories] = useState([]);
   const [backendSubcategories, setBackendSubcategories] = useState({});
   const [loadingSubcats, setLoadingSubcats] = useState({});
   const [loadingCategories, setLoadingCategories] = useState(true);
-
-  // ----------------------------------------------------
-  // AUTH STATES
-  // ----------------------------------------------------
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInitial, setUserInitial] = useState("");
@@ -263,17 +260,9 @@ const Header = () => {
   const [userEmail, setUserEmail] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // ----------------------------------------------------
-  // REFS
-  // ----------------------------------------------------
-
   const searchTimeout = useRef(null);
   const searchRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
-
-  // ----------------------------------------------------
-  // CONTEXTS
-  // ----------------------------------------------------
 
   const { cartCount = 0, fetchCart } = useCart() || {};
   const { wishlistCount = 0, fetchWishlist } = useWishlist() || {};
@@ -703,7 +692,7 @@ const Header = () => {
   // COMBINE BACKEND CATEGORIES INTO NAV LIST
   // ======================================================
 
-  // All active categories from Admin Panel (used in All Categories and mobile menu)
+  // All active categories from Admin Panel (used in All Categories)
   const allCategoryList = backendCategories.map((cat) => {
     const key = cat.name;
     const subs = backendSubcategories[key] || [];
@@ -716,14 +705,36 @@ const Header = () => {
     };
   });
 
-  // Only these categories appear in the desktop top navigation,
-  // and they strictly follow the order defined in HEADER_CATEGORIES.
+  // Only these categories appear in the desktop top navigation
   const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
     const found = allCategoryList.find(
       (cat) => cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
     );
     return found || null;
   }).filter(Boolean);
+
+  // 🎯 THE FIX: Strict exact matching to avoid duplicates
+  const usedCategoryTitles = new Set();
+  
+  const mobileCategoryList = MOBILE_CATEGORY_ORDER.map((orderName) => {
+    const found = allCategoryList.find(
+      (cat) => 
+        cat.title.toLowerCase().trim() === orderName.toLowerCase().trim() &&
+        !usedCategoryTitles.has(cat.title)
+    );
+    if (found) {
+      usedCategoryTitles.add(found.title);
+      return found;
+    }
+    return null;
+  }).filter(Boolean);
+
+  // Add any leftover categories from the DB that weren't in the MOBILE_CATEGORY_ORDER list
+  const unmappedMobileCats = allCategoryList.filter(
+    (cat) => !usedCategoryTitles.has(cat.title)
+  );
+
+  const finalMobileCategoryList = [...mobileCategoryList, ...unmappedMobileCats];
 
   // ======================================================
   // DROPDOWN HOVER HELPERS
@@ -748,15 +759,7 @@ const Header = () => {
     }, 200);
   };
 
-  // ======================================================
-  // HOMEPAGE CHECK
-  // ======================================================
-
   const isHomePage = location.pathname === "/";
-
-  // ======================================================
-  // JSX
-  // ======================================================
 
   return (
     <header
@@ -764,55 +767,6 @@ const Header = () => {
         isHomePage ? "is-home-overlay" : ""
       } ${isScrolled ? "is-scrolled" : ""}`}
     >
-      {/* TOP ANNOUNCEMENT / TRUST BAR */}
-      {/* <div className="native-top-bar">
-        <Container className="native-top-bar-container">
-          <div className="native-trust-badges">
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon leaf-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-              <span>Free Shipping on orders above ₹999</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              <span>Shiprocket Secure Payments</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                <path d="M3 21v-5h5" />
-              </svg>
-              <span>Easy Returns</span>
-            </span>
-          </div>
-        </Container>
-      </div> */}
-
       {/* MAIN HEADER */}
       <div className="native-main-header">
         <Container className="native-main-header-container">
@@ -1074,8 +1028,7 @@ const Header = () => {
       {/* DESKTOP CATEGORY NAVIGATION */}
       <nav className="native-category-nav d-none d-lg-block">
         <Container className="native-category-nav-container">
-         
-          {/* CATEGORY LINKS (Now strictly follows HEADER_CATEGORIES order) */}
+          {/* CATEGORY LINKS */}
           <div className="native-nav-categories-list">
             {loadingCategories ? (
               <div className="px-3 py-2 text-muted small">
@@ -1149,7 +1102,7 @@ const Header = () => {
             )}
           </div>
 
-           {/* ALL CATEGORIES (Moved to the end) */}
+          {/* ALL CATEGORIES */}
           <div
             className="native-all-categories-wrapper"
             onMouseEnter={() => handleDropdownEnter("all")}
@@ -1316,22 +1269,20 @@ const Header = () => {
             )}
           </div>
 
-          {/* CATEGORY ACCORDION */}
+          {/* 🎯 UPDATED: CATEGORY ACCORDION USING FINAL MOBILE LIST */}
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
-
-            {/* Moved "All Products" from the top to here (below the list) */}
 
             {loadingCategories ? (
               <div className="px-3 py-3 text-muted small">
                 Loading categories...
               </div>
-            ) : headerCategoryList.length === 0 ? (
+            ) : finalMobileCategoryList.length === 0 ? (
               <div className="px-3 py-3 text-muted small">
                 No categories available
               </div>
             ) : (
-              headerCategoryList.map((cat, idx) => {
+              finalMobileCategoryList.map((cat, idx) => {
                 const isExpanded = mobileExpandedCat === idx;
                 return (
                   <div
@@ -1400,42 +1351,12 @@ const Header = () => {
                 );
               })
             )}
-
-            <NavLink
-              to="/category/All"
-              className="drawer-cat-link all-products mt-3"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>All Products</span>
-              <FiChevronRight />
-            </NavLink>
           </div>
 
           {/* QUICK LINKS */}
           <div className="native-drawer-footer-links">
-            <NavLink
-              to="/wishlist"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <HiOutlineHeart />
-              <span>Wishlist ({wishlistCount})</span>
-            </NavLink>
-            {/* <NavLink
-              to="/sell"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <FiShoppingBag />
-              <span>Sell With Us</span>
-            </NavLink> */}
-            {/* <NavLink
-              to="/aboutus"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>About Us</span>
-            </NavLink> */}
+            {/* ❌ REMOVED: Wishlist Link was here */}
+            
             {isLoggedIn && (
               <button
                 type="button"

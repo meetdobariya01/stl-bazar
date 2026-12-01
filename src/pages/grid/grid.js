@@ -143,12 +143,12 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
         className="company-logo-grid d-block mx-auto"
         style={{ maxHeight: "120px", objectFit: "contain" }}
         onError={() => {
-          // જો એડમિન URL ફેલ થાય, તો વેન્ડર URL ટ્રાય કરો
+     
           if (!fallbackUrl && logoUrl.includes("api-admin.native91.com")) {
             const vendorUrl = logoUrl.replace("api-admin.native91.com", "api-vendor.native91.com");
             setFallbackUrl(vendorUrl);
           } else {
-            // જો વેન્ડર પણ ફેલ થાય, તો ફોલબેક ("A") દેખાડો
+         
             setHasError(true);
           }
         }}
@@ -605,11 +605,11 @@ const Grid = () => {
                                 alt={item.name || "Product"}
                                 onError={(e) => {
                                   const currentSrc = e.currentTarget.src;
-                                  // જો એડમિન URL ફેલ થાય, તો વેન્ડર ટ્રાય કરો
+                             
                                   if (currentSrc.includes("api-admin.native91.com")) {
                                     e.currentTarget.src = currentSrc.replace("api-admin.native91.com", "api-vendor.native91.com");
                                   } else {
-                                    // જો વેન્ડર પણ ફેલ થાય તો પ્લેસહોલ્ડર
+                                
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = "/images/placeholder.png";
                                   }
