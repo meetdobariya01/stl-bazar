@@ -21,12 +21,14 @@ import CTASection from "../../components/email/email";
 import NativeHero from "../../components/banner/banner";
 import OfferMarquee from "../../components/label/label";
 import CuratedCollections from "../../components/curatedCollections/CuratedCollections";
+import Native91HeroBanner from "../../components/Native91HeroBanner";
 const Home = () => {
   return (
     <div>
       {/* header */}
       <Header />
 
+      {/* <Native91HeroBanner /> */}
       {/* <Mainnavbar />/ */}
 
       {/* <OfferMarquee /> */}
