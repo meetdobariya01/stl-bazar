@@ -11,7 +11,6 @@ import {
   FiChevronDown,
   FiX,
   FiLogOut,
-  FiShoppingBag,
   FiChevronRight,
 } from "react-icons/fi";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
@@ -22,12 +21,16 @@ import { createSlug } from "../../utils/slugUtils";
 import "./header.css";
 
 // ======================================================
-// API URLS
+// API URLS & CONSTANTS
 // ======================================================
 
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 const VENDOR_API_URL = "https://api-vendor.native91.com/api";
 const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
+
+const SEARCH_TIMEOUT_MS = 5000;
+const MIN_SEARCH_CHARS = 2;
+const DEBOUNCE_MS = 300;
 
 // Categories shown in the desktop top navigation
 const HEADER_CATEGORIES = [
@@ -39,7 +42,7 @@ const HEADER_CATEGORIES = [
   "Kids Fashion & Toys",
 ];
 
-// 🎯 ALL Categories in the exact sequence you requested for the Mobile Menu
+// Categories in the exact sequence for the Mobile Menu
 const MOBILE_CATEGORY_ORDER = [
   "Beauty & Wellness",
   "Beauty & Personal Care",
@@ -59,11 +62,10 @@ const MOBILE_CATEGORY_ORDER = [
   "Stationery & Desk Essentials",
 ];
 
+// ✅ FIXED: returns the raw headers object (not { headers })
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
-  return {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  };
+  return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 // ======================================================
@@ -413,8 +415,8 @@ const Header = () => {
     const fetchCategories = async () => {
       try {
         const response = await axios.get(`${ADMIN_API_URL}/categories`, {
-          ...getAuthHeaders(),
-          timeout: 5000,
+          headers: getAuthHeaders(), // ✅ explicit headers
+          timeout: SEARCH_TIMEOUT_MS,
         });
 
         let cats = [];
@@ -454,7 +456,7 @@ const Header = () => {
 
         setBackendSubcategories((prev) => ({ ...initialSubs, ...prev }));
       } catch (error) {
-        console.warn("Backend categories unavailable:", error);
+        console.warn("Backend categories unavailable:", error?.message);
       } finally {
         setLoadingCategories(false);
       }
@@ -474,13 +476,14 @@ const Header = () => {
     if (backendSubcategories[key] && backendSubcategories[key].length > 0) {
       return;
     }
+    if (loadingSubcats[key]) return;
 
     setLoadingSubcats((prev) => ({ ...prev, [key]: true }));
 
     try {
       const response = await axios.get(
         `${VENDOR_API_URL}/categories/${encodeURIComponent(key)}/subcategories`,
-        { ...getAuthHeaders(), timeout: 5000 },
+        { headers: getAuthHeaders(), timeout: SEARCH_TIMEOUT_MS },
       );
 
       const raw = pickSubsFromResponse(response.data);
@@ -491,7 +494,7 @@ const Header = () => {
 
       setBackendSubcategories((prev) => ({ ...prev, [key]: parsed }));
     } catch (error) {
-      console.warn(`Subcategory fetch failed for ${key}:`, error.message);
+      console.warn(`Subcategory fetch failed for ${key}:`, error?.message);
       setBackendSubcategories((prev) => ({ ...prev, [key]: prev[key] || [] }));
     } finally {
       setLoadingSubcats((prev) => ({ ...prev, [key]: false }));
@@ -540,7 +543,8 @@ const Header = () => {
   // ======================================================
 
   const fetchLiveSuggestions = async (query) => {
-    if (!query || query.trim().length < 2) {
+    const trimmed = query.trim();
+    if (!trimmed || trimmed.length < MIN_SEARCH_CHARS) {
       setRecommendations([]);
       setShowRecommendations(false);
       return;
@@ -550,9 +554,9 @@ const Header = () => {
 
     try {
       const response = await axios.get(`${API_URL}/search-suggestions`, {
-        params: { q: query.trim() },
-        timeout: 5000,
-        ...getAuthHeaders(),
+        params: { q: trimmed },
+        timeout: SEARCH_TIMEOUT_MS,
+        headers: getAuthHeaders(),
       });
 
       if (response.data?.products && response.data.products.length > 0) {
@@ -568,9 +572,9 @@ const Header = () => {
         const fallbackResponse = await axios.get(
           "https://api.native91.com/api/search-suggestions",
           {
-            params: { q: query.trim() },
-            timeout: 5000,
-            ...getAuthHeaders(),
+            params: { q: trimmed },
+            timeout: SEARCH_TIMEOUT_MS,
+            headers: getAuthHeaders(),
           },
         );
         if (
@@ -595,7 +599,7 @@ const Header = () => {
   };
 
   // ======================================================
-  // SEARCH INPUT CHANGE
+  // SEARCH INPUT CHANGE (debounced)
   // ======================================================
 
   const handleSearchChange = (e) => {
@@ -605,7 +609,7 @@ const Header = () => {
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
 
     searchTimeout.current = setTimeout(() => {
-      if (value.trim().length >= 2) {
+      if (value.trim().length >= MIN_SEARCH_CHARS) {
         fetchLiveSuggestions(value);
       } else {
         setRecommendations([]);
@@ -613,7 +617,7 @@ const Header = () => {
         setShowRecommendations(false);
         setShowSearchResults(false);
       }
-    }, 300);
+    }, DEBOUNCE_MS);
   };
 
   // ======================================================
@@ -622,16 +626,18 @@ const Header = () => {
 
   const handleSearch = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    if (!searchQuery.trim()) return;
+
+    const query = searchQuery.trim();
+    if (!query) return;
 
     setIsLoading(true);
     setShowRecommendations(false);
 
     try {
       const response = await axios.get(`${API_URL}/products/search`, {
-        params: { keyword: searchQuery.trim() },
-        timeout: 5000,
-        ...getAuthHeaders(),
+        params: { keyword: query },
+        timeout: SEARCH_TIMEOUT_MS,
+        headers: getAuthHeaders(),
       });
 
       const products = response.data?.products || response.data?.data || [];
@@ -639,20 +645,18 @@ const Header = () => {
       if (products.length > 0) {
         setSearchResults(products);
         setShowSearchResults(true);
-      } else {
-        navigate(
-          `/category/All?search=${encodeURIComponent(searchQuery.trim())}`,
-        );
-        setShowSearchResults(false);
+        return;
       }
-    } catch (error) {
+
+      throw new Error("empty-primary");
+    } catch (primaryError) {
       try {
         const fallback = await axios.get(
           "https://api.native91.com/api/products/search",
           {
-            params: { keyword: searchQuery.trim() },
-            timeout: 5000,
-            ...getAuthHeaders(),
+            params: { keyword: query },
+            timeout: SEARCH_TIMEOUT_MS,
+            headers: getAuthHeaders(),
           },
         );
         const products = fallback.data?.products || fallback.data?.data || [];
@@ -665,10 +669,11 @@ const Header = () => {
         console.warn("Search fallback failed.");
       }
 
-      console.error("Search error:", error);
-      navigate(
-        `/category/All?search=${encodeURIComponent(searchQuery.trim())}`,
-      );
+      if (primaryError?.message !== "empty-primary") {
+        console.error("Search error:", primaryError);
+      }
+
+      navigate(`/category/All?search=${encodeURIComponent(query)}`);
       setShowSearchResults(false);
     } finally {
       setIsLoading(false);
@@ -692,7 +697,6 @@ const Header = () => {
   // COMBINE BACKEND CATEGORIES INTO NAV LIST
   // ======================================================
 
-  // All active categories from Admin Panel (used in All Categories)
   const allCategoryList = backendCategories.map((cat) => {
     const key = cat.name;
     const subs = backendSubcategories[key] || [];
@@ -705,22 +709,22 @@ const Header = () => {
     };
   });
 
-  // Only these categories appear in the desktop top navigation
   const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
     const found = allCategoryList.find(
-      (cat) => cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
+      (cat) =>
+        cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
     );
     return found || null;
   }).filter(Boolean);
 
-  // 🎯 THE FIX: Strict exact matching to avoid duplicates
+  // Strict exact matching to avoid duplicates
   const usedCategoryTitles = new Set();
-  
+
   const mobileCategoryList = MOBILE_CATEGORY_ORDER.map((orderName) => {
     const found = allCategoryList.find(
-      (cat) => 
+      (cat) =>
         cat.title.toLowerCase().trim() === orderName.toLowerCase().trim() &&
-        !usedCategoryTitles.has(cat.title)
+        !usedCategoryTitles.has(cat.title),
     );
     if (found) {
       usedCategoryTitles.add(found.title);
@@ -729,12 +733,14 @@ const Header = () => {
     return null;
   }).filter(Boolean);
 
-  // Add any leftover categories from the DB that weren't in the MOBILE_CATEGORY_ORDER list
   const unmappedMobileCats = allCategoryList.filter(
-    (cat) => !usedCategoryTitles.has(cat.title)
+    (cat) => !usedCategoryTitles.has(cat.title),
   );
 
-  const finalMobileCategoryList = [...mobileCategoryList, ...unmappedMobileCats];
+  const finalMobileCategoryList = [
+    ...mobileCategoryList,
+    ...unmappedMobileCats,
+  ];
 
   // ======================================================
   // DROPDOWN HOVER HELPERS
@@ -760,6 +766,10 @@ const Header = () => {
   };
 
   const isHomePage = location.pathname === "/";
+
+  // ======================================================
+  // RENDER
+  // ======================================================
 
   return (
     <header
@@ -938,7 +948,7 @@ const Header = () => {
             )}
 
             {/* EMPTY SEARCH STATE */}
-            {searchQuery.trim().length >= 2 &&
+            {searchQuery.trim().length >= MIN_SEARCH_CHARS &&
               !isLoading &&
               recommendations.length === 0 &&
               searchResults.length === 0 &&
@@ -959,7 +969,9 @@ const Header = () => {
                   as="button"
                   className="native-action-item native-account-btn"
                 >
-                  <div className="native-user-avatar">{userInitial || "U"}</div>
+                  <div className="native-user-avatar">
+                    {userInitial || "U"}
+                  </div>
                   <span className="native-action-label">
                     {userName ? userName.split(" ")[0] : "Account"}
                   </span>
@@ -968,7 +980,9 @@ const Header = () => {
                 <Dropdown.Menu className="native-user-menu">
                   <div className="native-user-menu-header">
                     <div className="user-name">{userName || "User"}</div>
-                    {userEmail && <div className="user-email">{userEmail}</div>}
+                    {userEmail && (
+                      <div className="user-email">{userEmail}</div>
+                    )}
                   </div>
                   <Dropdown.Item
                     onClick={() => navigate("/orderhistory")}
@@ -1186,8 +1200,8 @@ const Header = () => {
                             className="mega-view-all-link"
                             onClick={() => setActiveDropdown(null)}
                           >
-                            View All {allCategoryList[megaActiveCategory].title}{" "}
-                            →
+                            View All{" "}
+                            {allCategoryList[megaActiveCategory].title} →
                           </NavLink>
                         </div>
 
@@ -1203,7 +1217,10 @@ const Header = () => {
                             ].subcategories.map((sub, sIdx) => (
                               <NavLink
                                 key={sIdx}
-                                to={`/category/${allCategoryList[megaActiveCategory].categorySlug}/${sub.slug}`}
+                                to={`/category/${
+                                  allCategoryList[megaActiveCategory]
+                                    .categorySlug
+                                }/${sub.slug}`}
                                 className="mega-subcat-item"
                                 onClick={() => setActiveDropdown(null)}
                               >
@@ -1269,7 +1286,7 @@ const Header = () => {
             )}
           </div>
 
-          {/* 🎯 UPDATED: CATEGORY ACCORDION USING FINAL MOBILE LIST */}
+          {/* CATEGORY ACCORDION */}
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
 
@@ -1311,7 +1328,9 @@ const Header = () => {
                         }}
                       >
                         <FiChevronDown
-                          className={`drawer-chevron ${isExpanded ? "rotated" : ""}`}
+                          className={`drawer-chevron ${
+                            isExpanded ? "rotated" : ""
+                          }`}
                         />
                       </button>
                     </div>
@@ -1355,8 +1374,6 @@ const Header = () => {
 
           {/* QUICK LINKS */}
           <div className="native-drawer-footer-links">
-            {/* ❌ REMOVED: Wishlist Link was here */}
-            
             {isLoggedIn && (
               <button
                 type="button"
