@@ -1,1045 +1,426 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Native91 - Application Status</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Native91 - Vendor Invitation</title>
 
-<style>
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    background: #f3f2ef;
-  }
-
-  body {
-    color: #101719;
-    font-family: Arial, Helvetica, sans-serif;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  .email {
-    width: 100%;
-    max-width: 1024px;
-    margin: 0 auto;
-    background: #ffffff;
-    overflow: hidden;
-  }
-
-  /* HEADER */
-  .hero {
-    position: relative;
-    height: 200px;
-    overflow: hidden;
-    padding: 58px 70px;
-    background: #11231e;
-    color: #eee6d4;
-  }
-
-  .brand {
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 58px;
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: 7px;
-  }
-
-  .tagline {
-    margin-top: 14px;
-    font-size: 15px;
-    line-height: 1;
-    letter-spacing: 4px;
-  }
-
-  .leaves {
-    position: absolute;
-    top: -25px;
-    right: -5px;
-    width: 230px;
-    height: 225px;
-    opacity: .42;
-  }
-
-  /* CONTENT */
-  .content {
-    padding: 48px 86px 42px;
-  }
-
-  .status-bar {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    max-width: 680px;
-    margin: 0 auto 35px;
-    text-align: center;
-    font-size: 13px;
-  }
-
-  .status-bar:before {
-    content: "";
-    position: absolute;
-    top: 20px;
-    left: 17%;
-    right: 17%;
-    height: 1px;
-    background: #d8d4cc;
-  }
-
-  .step {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    color: #777;
-  }
-
-  .step-icon {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #cfcac0;
-    border-radius: 50%;
-    background: #fff;
-    color: #777;
-  }
-
-  .step.done .step-icon {
-    background: #112c24;
-    border-color: #112c24;
-    color: #fff;
-  }
-
-  .step.active {
-    color: #96783f;
-    font-weight: 700;
-  }
-
-  .step.active .step-icon {
-    border-color: #96783f;
-    color: #96783f;
-  }
-
-  .step.rejected {
-    color: #c0392b;
-    font-weight: 700;
-  }
-
-  .step.rejected .step-icon {
-    border-color: #c0392b;
-    color: #c0392b;
-  }
-
-  .step-label {
-    white-space: nowrap;
-  }
-
-  h1 {
-    margin: 0 0 28px;
-    text-align: center;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 42px;
-    line-height: 1.18;
-    font-weight: 500;
-  }
-
-  .intro {
-    max-width: 790px;
-    margin: 0 auto 20px;
-    font-size: 18px;
-    line-height: 1.7;
-  }
-
-  .gold {
-    color: #96783f;
-    font-weight: 700;
-  }
-
-  .red {
-    color: #c0392b;
-    font-weight: 700;
-  }
-
-  /* REJECTION BOX */
-  .rejection-box {
-    max-width: 790px;
-    margin: 10px auto 28px;
-    padding: 18px 22px;
-    background: #fdf0f0;
-    border-left: 4px solid #c0392b;
-    border-radius: 4px;
-  }
-
-  .rejection-box .rej-label {
-    font-size: 12px;
-    color: #c0392b;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin: 0 0 4px;
-  }
-
-  .rejection-box .rej-text {
-    font-size: 16px;
-    color: #333;
-    margin: 0;
-    line-height: 1.6;
-  }
-
-  /* APPLICATION CARD */
-  .details {
-    max-width: 790px;
-    margin: 34px auto 48px;
-    padding: 34px 25px;
-    background: #faf8f4;
-    border: 1px solid #f0ece4;
-    border-radius: 11px;
-  }
-
-  .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .detail {
-    min-height: 130px;
-    padding: 0 17px;
-    text-align: center;
-    border-right: 1px solid #dfdbd2;
-  }
-
-  .detail:last-child {
-    border-right: 0;
-  }
-
-  .icon {
-    width: 42px;
-    height: 42px;
-    margin-bottom: 12px;
-    color: #17312a;
-  }
-
-  .label {
-    margin-bottom: 12px;
-    font-size: 12px;
-    letter-spacing: .6px;
-  }
-
-  .value {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 23px;
-    line-height: 1.22;
-    font-weight: 600;
-  }
-
-  .value.status {
-    color: #96783f;
-    font-size: 19px;
-  }
-
-  .value.status-rejected {
-    color: #c0392b;
-    font-size: 19px;
-  }
-
-  /* WHAT HAPPENS NEXT */
-  .next {
-    max-width: 760px;
-    margin: 0 auto 42px;
-    display: grid;
-    grid-template-columns: 105px 1fr;
-    gap: 28px;
-    align-items: center;
-  }
-
-  .people {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: #f5f0e7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .next h2 {
-    margin: 0 0 9px;
-    color: #96783f;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 22px;
-    line-height: 1.2;
-  }
-
-  .next p {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.55;
-  }
-
-  /* BUTTON */
-  .track {
-    text-align: center;
-    font-size: 17px;
-    line-height: 1.5;
-  }
-
-  .button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    width: 415px;
-    max-width: 100%;
-    min-height: 62px;
-    margin-top: 15px;
-    padding: 0 20px;
-    background: #10231e;
-    color: #fff;
-    border-radius: 7px;
-    text-decoration: none;
-    font-size: 15px;
-    letter-spacing: .8px;
-    font-weight: 600;
-  }
-
-  .arrow {
-    font-size: 25px;
-    line-height: 1;
-  }
-
-  .divider {
-    width: 415px;
-    max-width: 100%;
-    margin: 14px auto 12px;
-    border-top: 1px solid #ded9cf;
-    text-align: center;
-  }
-
-  .divider span {
-    position: relative;
-    top: -13px;
-    padding: 0 12px;
-    background: #fff;
-    color: #96783f;
-    font-size: 21px;
-  }
-
-  .timing {
-    margin: 0 auto 28px;
-    text-align: center;
-    font-size: 16px;
-    line-height: 1.65;
-  }
-
-  .closing {
-    margin: 0 0 45px;
-    text-align: center;
-    color: #96783f;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 23px;
-    font-weight: 600;
-  }
-
-  .regards {
-    font-size: 16px;
-    line-height: 1.7;
-  }
-
-  .team {
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .reserved {
-    color: #96783f;
-    font-family: Georgia, "Times New Roman", serif;
-    font-style: italic;
-  }
-
-  .support {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-
-  .support a {
-    color: #96783f;
-    text-decoration: none;
-  }
-
-  /* FOOTER */
-  footer {
-    border-top: 1px solid #ddd;
-    padding: 26px 20px 32px;
-    color: #6d6d6d;
-    text-align: center;
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  .social {
-    display: inline-flex;
-    gap: 13px;
-    margin-left: 15px;
-    vertical-align: middle;
-  }
-
-  .social a {
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #999;
-    border-radius: 50%;
-    color: #17312a;
-    text-decoration: none;
-  }
-
-  /* HIDE/SHOW CLASSES */
-  .hidden {
-    display: none !important;
-  }
-
-  /* MOBILE */
-  @media screen and (max-width: 700px) {
+  <style>
     body {
-      background: #fff;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f2;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #30342f;
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
     }
 
-    .email {
+    table {
+      border-spacing: 0;
+      border-collapse: collapse;
+    }
+
+    img {
+      border: 0;
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .email-wrapper {
       width: 100%;
-      max-width: 430px;
+      padding: 30px 15px;
+      background-color: #f5f5f2;
+    }
+
+    .email-container {
+      width: 100%;
+      max-width: 560px;
       margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #e8e5dc;
+      border-radius: 8px;
+      overflow: hidden;
     }
 
-    .hero {
-      height: 86px;
-      padding: 17px 16px;
-    }
-
-    .brand {
-      font-size: 28px;
-      letter-spacing: 4px;
+    .header {
+      background-color: #073f31;
+      padding: 25px 20px;
       text-align: center;
     }
 
-    .tagline {
-      margin-top: 7px;
-      font-size: 7px;
-      letter-spacing: 1.8px;
-      text-align: center;
+    .brand-name {
+      color: #e5d6a5;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      letter-spacing: 5px;
+      margin: 0;
+      font-weight: normal;
     }
 
-    .leaves {
-      top: -8px;
-      right: -1px;
-      width: 90px;
-      height: 96px;
-      opacity: .55;
+    .brand-subtitle {
+      color: #ffffff;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .leaf-decoration {
+      color: #b39b63;
+      font-size: 35px;
+      line-height: 20px;
+      text-align: right;
+      margin-top: -20px;
+      margin-right: 10px;
     }
 
     .content {
-      padding: 18px 21px 24px;
+      padding: 25px 35px 25px;
     }
 
-    .status-bar {
-      max-width: 320px;
-      margin-bottom: 25px;
-      font-size: 10px;
+    .main-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      line-height: 1.3;
+      font-weight: normal;
+      color: #26362f;
+      text-align: center;
+      margin: 5px 0 25px;
     }
 
-    .status-bar:before {
-      top: 18px;
-      left: 14%;
-      right: 14%;
-    }
-
-    .step-icon {
-      width: 36px;
-      height: 36px;
-    }
-
-    .step-label {
-      font-size: 10px;
-    }
-
-    h1 {
-      margin-bottom: 20px;
-      font-size: 29px;
-      line-height: 1.18;
-    }
-
-    .intro {
-      margin-bottom: 12px;
+    .greeting {
       font-size: 13px;
-      line-height: 1.65;
+      color: #333631;
+      margin: 0 0 15px;
     }
 
-    .details {
-      margin: 15px 0 17px;
-      padding: 17px 12px;
-    }
-
-    .detail-grid {
-      grid-template-columns: 1fr 1fr;
-      row-gap: 18px;
-    }
-
-    .detail {
-      min-height: 88px;
-      padding: 0 8px;
-    }
-
-    .detail:nth-child(2) {
-      border-right: 0;
-    }
-
-    .detail:nth-child(3),
-    .detail:nth-child(4) {
-      padding-top: 15px;
-      border-top: 1px solid #e1ddd5;
-    }
-
-    .detail:nth-child(4) {
-      border-right: 0;
-    }
-
-    .icon {
-      width: 29px;
-      height: 29px;
-      margin-bottom: 6px;
-    }
-
-    .label {
-      margin-bottom: 5px;
-      font-size: 9px;
-    }
-
-    .value {
-      font-size: 17px;
-    }
-
-    .value.status {
-      font-size: 15px;
-    }
-
-    .value.status-rejected {
-      font-size: 15px;
-    }
-
-    .rejection-box {
-      padding: 12px 15px;
-      margin: 8px auto 18px;
-    }
-
-    .rejection-box .rej-text {
-      font-size: 13px;
-    }
-
-    .next {
-      grid-template-columns: 68px 1fr;
-      gap: 13px;
-      margin-bottom: 25px;
-    }
-
-    .people {
-      width: 60px;
-      height: 60px;
-    }
-
-    .people svg {
-      width: 42px;
-      height: 42px;
-    }
-
-    .next h2 {
-      margin-bottom: 5px;
-      font-size: 15px;
-    }
-
-    .next p {
-      font-size: 11px;
-      line-height: 1.45;
-    }
-
-    .track {
+    .paragraph {
       font-size: 12px;
+      line-height: 1.7;
+      color: #50534e;
+      margin: 0 0 14px;
     }
 
-    .button {
-      width: 244px;
-      min-height: 38px;
-      margin-top: 8px;
-      gap: 10px;
-      font-size: 10px;
-      letter-spacing: .4px;
+    .gold {
+      color: #987d4e;
+      font-weight: bold;
+    }
+
+    .benefits-box {
+      background-color: #faf9f5;
+      border: 1px solid #eeeae0;
+      border-radius: 7px;
+      padding: 18px 18px;
+      margin: 20px 0;
+    }
+
+    .benefits-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      color: #26362f;
+      margin: 0 0 15px;
+      text-align: center;
+    }
+
+    .benefit-item {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #50534e;
+      margin-bottom: 12px;
+    }
+
+    .benefit-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .benefit-heading {
+      color: #987d4e;
+      font-weight: bold;
+    }
+
+    .highlight-box {
+      text-align: center;
+      padding: 15px 10px;
+      margin: 18px 0;
+      background-color: #faf9f5;
+      border-radius: 7px;
+      border: 1px solid #eeeae0;
+    }
+
+    .highlight-text {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #26362f;
+      font-size: 17px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: 10px 0 15px;
+    }
+
+    .track-button {
+      display: inline-block;
+      background-color: #073f31;
+      color: #ffffff !important;
+      padding: 13px 25px;
       border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
     .arrow {
-      font-size: 17px;
-    }
-
-    .divider {
-      width: 244px;
-      margin-top: 10px;
-      margin-bottom: 10px;
-    }
-
-    .divider span {
+      color: #d8c48e;
       font-size: 15px;
-      top: -9px;
-    }
-
-    .timing {
-      margin-bottom: 18px;
-      font-size: 11px;
-      line-height: 1.55;
+      padding-left: 8px;
     }
 
     .closing {
-      margin-bottom: 25px;
-      font-size: 16px;
-    }
-
-    .regards {
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .team {
       font-size: 12px;
+      line-height: 1.7;
+      color: #50534e;
+      margin-top: 18px;
     }
 
-    .support {
-      font-size: 10px;
+    .social-section {
+      text-align: center;
+      padding: 15px 0 5px;
     }
 
-    footer {
-      padding: 15px 10px 18px;
-      font-size: 9px;
-    }
-
-    .social {
-      gap: 8px;
-      margin-left: 8px;
-    }
-
-    .social a {
+    .social-icon {
+      display: inline-block;
       width: 25px;
       height: 25px;
+      line-height: 25px;
+      border: 1px solid #d8d5cc;
+      border-radius: 50%;
+      color: #70736c;
+      font-size: 11px;
+      margin: 0 5px;
+      text-align: center;
     }
 
-    .social svg {
-      width: 13px;
-      height: 13px;
-    }
-  }
-
-  @media screen and (max-width: 380px) {
-    .hero {
-      height: 82px;
+    .footer {
+      text-align: center;
+      padding: 5px 25px 20px;
+      font-size: 9px;
+      color: #999b94;
+      line-height: 1.7;
     }
 
-    .brand {
-      font-size: 25px;
+    .footer a {
+      color: #987d4e;
     }
 
-    .content {
-      padding-left: 18px;
-      padding-right: 18px;
-    }
+    @media only screen and (max-width: 600px) {
+      .email-wrapper {
+        padding: 10px 8px;
+      }
 
-    .intro {
-      font-size: 12px;
-    }
+      .email-container {
+        width: 100% !important;
+      }
 
-    .details {
-      padding-left: 8px;
-      padding-right: 8px;
+      .header {
+        padding: 22px 15px;
+      }
+
+      .brand-name {
+        font-size: 21px;
+      }
+
+      .content {
+        padding: 20px 22px 22px;
+      }
+
+      .main-title {
+        font-size: 23px;
+      }
+
+      .benefits-box {
+        padding: 15px 12px;
+      }
+
+      .track-button {
+        padding: 12px 18px;
+      }
     }
-  }
-</style>
+  </style>
 </head>
 
 <body>
-<div class="email">
 
-  <header class="hero">
-    <div class="brand">NATIVE91</div>
-    <div class="tagline">RESERVED FOR THE REMARKABLE</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td class="email-wrapper">
 
-    <svg class="leaves" viewBox="0 0 230 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g stroke="#aa8d55" stroke-width="1.2">
-        <path d="M98 225C110 168 126 102 176 0"/>
-        <path d="M125 128C100 105 84 78 87 50C111 66 126 91 125 128Z"/>
-        <path d="M142 92C166 76 183 54 185 28C159 39 143 61 142 92Z"/>
-        <path d="M119 151C89 145 65 129 55 104C82 107 106 123 119 151Z"/>
-        <path d="M158 58C174 37 194 24 218 25C206 49 184 62 158 58Z"/>
-        <path d="M168 36C167 19 172 6 184 -8C193 12 188 29 168 36Z"/>
-        <path d="M147 99C173 99 197 90 211 71C185 68 162 77 147 99Z"/>
-        <path d="M126 176C153 168 177 151 185 128C158 132 138 148 126 176Z"/>
-        <path d="M108 199C82 194 60 181 48 159C73 160 95 174 108 199Z"/>
-      </g>
-    </svg>
-  </header>
+      <table role="presentation" class="email-container"
+        cellpadding="0" cellspacing="0" border="0" align="center">
 
-  <main class="content">
+        <!-- HEADER -->
+        <tr>
+          <td class="header">
+            <div class="brand-name">NATIVE91</div>
+            <div class="brand-subtitle">RESERVED FOR THE REMARKABLE</div>
+            <div class="leaf-decoration">❧</div>
+          </td>
+        </tr>
 
-    <!-- ========================================================= -->
-    <!-- TRACKING (PENDING) - Default View                          -->
-    <!-- ========================================================= -->
-    <div id="pending-content">
+        <!-- CONTENT -->
+        <tr>
+          <td class="content">
 
-      <div class="status-bar">
-        <div class="step done">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M6 3h9l4 4v14H6z"/>
-              <path d="M15 3v5h4M9 12h6M9 16h6"/>
-            </svg>
-          </div>
-          <div class="step-label">Received</div>
-        </div>
+            <h1 class="main-title">
+              An Invitation to<br>
+              Join Native91
+            </h1>
 
-        <div class="step active">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <circle cx="12" cy="8" r="3.5"/>
-              <path d="M5 21c0-4.2 2.7-7 7-7s7 2.8 7 7"/>
-            </svg>
-          </div>
-          <div class="step-label">Under Review</div>
-        </div>
+            <p class="greeting">
+              Hi there,
+            </p>
 
-        <div class="step">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M5 4h10l4 4v12H5z"/>
-              <path d="M15 4v5h4M8 13h8M8 17h6"/>
-            </svg>
-          </div>
-          <div class="step-label">Decision</div>
-        </div>
-      </div>
+            <p class="paragraph">
+              We're excited to invite you to become a part of
+              <span class="gold">Native91</span> – an exclusive,
+              invite-only marketplace celebrating India's homegrown
+              brands, artisans and creators.
+            </p>
 
-      <h1>Your Native91<br>application is in.</h1>
+            <p class="paragraph">
+              At Native91, we believe great products deserve greater
+              visibility. We're building a platform that connects
+              unique Indian products with customers who value
+              originality, craftsmanship and quality.
+            </p>
 
-      <p class="intro">Hello Brandel,</p>
+            <!-- BENEFITS -->
+            <div class="benefits-box">
 
-      <p class="intro">
-        Thank you for your interest in becoming a
-        <span class="gold">Native91 Founding Brand.</span>
-      </p>
+              <h2 class="benefits-title">Why Join Native91?</h2>
 
-      <p class="intro">
-        We've received your application and our curation team will now review
-        your brand, products and overall fit with the Native91 community.
-      </p>
+              <div class="benefit-item">
+                <span class="benefit-heading">Curated Marketplace:</span>
+                Be part of an exclusive community of selected Indian
+                sellers and brands.
+              </div>
 
-      <section class="details">
-        <div class="detail-grid">
+              <div class="benefit-item">
+                <span class="benefit-heading">Wider Reach:</span>
+                Showcase your products to customers across India.
+              </div>
 
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M13 5h16l10 10v28H13z"/>
-              <path d="M29 5v11h10M19 24h14M19 30h14M19 36h9"/>
-            </svg>
-            <div class="label">APPLICATION ID</div>
-            <div class="value">APP-53647</div>
-          </div>
+              <div class="benefit-item">
+                <span class="benefit-heading">Brand Visibility:</span>
+                Tell your story and let customers discover the people
+                and craftsmanship behind your products.
+              </div>
 
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="24" cy="24" r="18"/>
-              <path d="M24 12v20M18 26l6 6 6-6"/>
-            </svg>
-            <div class="label">STATUS</div>
-            <div class="value status">UNDER REVIEW</div>
-          </div>
+              <div class="benefit-item">
+                <span class="benefit-heading">Marketing Support:</span>
+                Get opportunities to feature your products through
+                our marketing and promotional initiatives.
+              </div>
 
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M7 24l17-17h15v15L22 39z"/>
-              <circle cx="32" cy="15" r="2"/>
-            </svg>
-            <div class="label">BRAND</div>
-            <div class="value">Brandel</div>
-          </div>
+              <div class="benefit-item">
+                <span class="benefit-heading">Digital Storefront:</span>
+                Showcase your collection through your own seller
+                presence on Native91.
+              </div>
 
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="7" y="7" width="14" height="14" rx="3"/>
-              <rect x="27" y="7" width="14" height="14" rx="3"/>
-              <rect x="7" y="27" width="14" height="14" rx="3"/>
-              <rect x="27" y="27" width="14" height="14" rx="3"/>
-            </svg>
-            <div class="label">CATEGORY</div>
-            <div class="value">Handmade<br>Home Decor</div>
-          </div>
+              <div class="benefit-item">
+                <span class="benefit-heading">Growth Together:</span>
+                Be part of a growing marketplace that believes
+                in supporting homegrown businesses.
+              </div>
 
-        </div>
-      </section>
+            </div>
 
-      <section class="next">
-        <div class="people">
-          <svg width="65" height="65" viewBox="0 0 65 65" fill="none" stroke="#17312a" stroke-width="1.7">
-            <circle cx="33" cy="21" r="8"/>
-            <path d="M18 48c0-9 6-15 15-15s15 6 15 15"/>
-            <circle cx="14" cy="27" r="6"/>
-            <path d="M3 48c0-7 4-12 11-12 4 0 7 2 9 5"/>
-            <circle cx="52" cy="27" r="6"/>
-            <path d="M62 48c0-7-4-12-11-12-4 0-7 2-9 5"/>
-          </svg>
-        </div>
+            <!-- HIGHLIGHT -->
+            <div class="highlight-box">
+              <p class="highlight-text">
+                Your creations deserve<br>
+                to be discovered.
+              </p>
+            </div>
 
-        <div>
-          <h2>WHAT HAPPENS NEXT?</h2>
-          <p>Our team carefully reviews every application to maintain the quality and character of the Native91 marketplace.</p>
-        </div>
-      </section>
+            <p class="paragraph">
+              Accept this invitation and take the first step towards
+              growing with Native91.
+            </p>
 
-      <div class="track">
-        You can track your application status anytime.<br>
-        <a href="#" class="button">
-          <span>TRACK APPLICATION STATUS</span>
-          <span class="arrow">→</span>
-        </a>
-      </div>
+            <!-- CTA BUTTON -->
+            <div class="cta-section">
 
-      <div class="divider"><span>♧</span></div>
+              <a href="https://native91.com/sell"
+                 class="track-button"
+                 target="_blank">
+                Join Native91
+                <span class="arrow">→</span>
+              </a>
 
-      <p class="timing">
-        Your review typically takes 24–48 hours. Once the review is complete,<br>
-        we'll email you with the next steps.
-      </p>
+            </div>
 
-      <p class="closing">We're excited to discover what you've created.</p>
+            <!-- CLOSING -->
+            <p class="closing">
+              We look forward to welcoming you to our community!
+              <br><br>
 
-      <div class="regards">
-        Warm regards,<br>
-        <span class="team">Team Native91</span><br>
-        <span class="reserved">Reserved for the Remarkable.</span>
-      </div>
+              Warm regards,<br>
+              <span class="gold">Team Native91</span><br>
 
-      <div class="support">
-        Need help? We're here for you.<br>
-        <a href="mailto:support@native91.com">support@native91.com</a>
-      </div>
+              <span style="font-family:Georgia,serif;">
+                Reserved for the Remarkable.
+              </span>
+            </p>
 
-    </div>
+            <!-- SOCIAL LINKS -->
+            <div class="social-section">
+              <a href="https://www.instagram.com/"
+                 class="social-icon" target="_blank">◎</a>
 
-    <!-- ========================================================= -->
-    <!-- REJECTED CONTENT                                           -->
-    <!-- ========================================================= -->
-    <div id="rejected-content" class="hidden">
+              <a href="https://www.linkedin.com/"
+                 class="social-icon" target="_blank">in</a>
+            </div>
 
-      <div class="status-bar">
-        <div class="step done">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M6 3h9l4 4v14H6z"/>
-              <path d="M15 3v5h4M9 12h6M9 16h6"/>
-            </svg>
-          </div>
-          <div class="step-label">Received</div>
-        </div>
+          </td>
+        </tr>
 
-        <div class="step done">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <circle cx="12" cy="8" r="3.5"/>
-              <path d="M5 21c0-4.2 2.7-7 7-7s7 2.8 7 7"/>
-            </svg>
-          </div>
-          <div class="step-label">Under Review</div>
-        </div>
+        <!-- FOOTER -->
+        <tr>
+          <td class="footer">
 
-        <div class="step rejected">
-          <div class="step-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor"/>
-            </svg>
-          </div>
-          <div class="step-label">Decision</div>
-        </div>
-      </div>
+            <div style="margin-bottom:5px;">
+              This is an automated email. Please do not reply
+              to this message.
+            </div>
 
-      <h1>Application Status<br>Update</h1>
+            <div>
+              <a href="https://www.native91.com" target="_blank">
+                www.native91.com
+              </a>
+            </div>
 
-      <p class="intro">Hello Brandel,</p>
+            <div style="margin-top:5px;">
+              © 2026 Native91. All rights reserved.
+            </div>
 
-      <p class="intro">
-        We have reviewed your seller application for <span class="gold">Brandel</span> on <span class="gold">Native91</span>.
-      </p>
+          </td>
+        </tr>
 
-      <p class="intro">
-        After careful consideration, we regret to inform you that we are unable to proceed with your application at this time.
-      </p>
+      </table>
 
-      <div class="rejection-box">
-        <div class="rej-label">⏺ Reason for decision</div>
-        <p class="rej-text">The product range does not fully align with our current curation standards. We encourage you to reapply after 30 days with an expanded collection.</p>
-      </div>
-
-      <section class="details">
-        <div class="detail-grid">
-
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M13 5h16l10 10v28H13z"/>
-              <path d="M29 5v11h10M19 24h14M19 30h14M19 36h9"/>
-            </svg>
-            <div class="label">APPLICATION ID</div>
-            <div class="value">APP-53647</div>
-          </div>
-
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="24" cy="24" r="18"/>
-              <path d="M24 12v20M18 26l6 6 6-6"/>
-            </svg>
-            <div class="label">STATUS</div>
-            <div class="value status-rejected">DECLINED</div>
-          </div>
-
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M7 24l17-17h15v15L22 39z"/>
-              <circle cx="32" cy="15" r="2"/>
-            </svg>
-            <div class="label">BRAND</div>
-            <div class="value">Brandel</div>
-          </div>
-
-          <div class="detail">
-            <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="7" y="7" width="14" height="14" rx="3"/>
-              <rect x="27" y="7" width="14" height="14" rx="3"/>
-              <rect x="7" y="27" width="14" height="14" rx="3"/>
-              <rect x="27" y="27" width="14" height="14" rx="3"/>
-            </svg>
-            <div class="label">CATEGORY</div>
-            <div class="value">Handmade<br>Home Decor</div>
-          </div>
-
-        </div>
-      </section>
-
-      <section class="next">
-        <div class="people">
-          <svg width="65" height="65" viewBox="0 0 65 65" fill="none" stroke="#17312a" stroke-width="1.7">
-            <circle cx="33" cy="21" r="8"/>
-            <path d="M18 48c0-9 6-15 15-15s15 6 15 15"/>
-            <circle cx="14" cy="27" r="6"/>
-            <path d="M3 48c0-7 4-12 11-12 4 0 7 2 9 5"/>
-            <circle cx="52" cy="27" r="6"/>
-            <path d="M62 48c0-7-4-12-11-12-4 0-7 2-9 5"/>
-          </svg>
-        </div>
-
-        <div>
-          <h2>WHAT HAPPENS NEXT?</h2>
-          <p>While this decision wasn't in your favor, we sincerely appreciate the time and effort you put into your application. You may reapply after 30 days if you wish.</p>
-        </div>
-      </section>
-
-      <div class="track">
-        You can check your application status at any time.<br>
-        <a href="#" class="button">
-          <span>TRACK APPLICATION STATUS</span>
-          <span class="arrow">→</span>
-        </a>
-      </div>
-
-      <div class="divider"><span>♧</span></div>
-
-      <p class="timing">
-        Your review typically takes 24–48 hours. Once the review is complete,<br>
-        we'll email you with the next steps.
-      </p>
-
-      <p class="closing">We're excited to discover what you've created.</p>
-
-      <div class="regards">
-        Warm regards,<br>
-        <span class="team">Team Native91</span><br>
-        <span class="reserved">Reserved for the Remarkable.</span>
-      </div>
-
-      <div class="support">
-        Need help? We're here for you.<br>
-        <a href="mailto:support@native91.com">support@native91.com</a>
-      </div>
-
-    </div>
-
-  </main>
-
-  <footer>
-    <div>This is an automated email. Please do not reply to this message.</div>
-
-    <div style="margin-top:14px;">
-      © 2026 Native91. All rights reserved.
-      <span style="margin:0 10px;">|</span>
-
-      <span class="social">
-        <a href="#" aria-label="Instagram">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <rect x="3" y="3" width="18" height="18" rx="5"/>
-            <circle cx="12" cy="12" r="4"/>
-            <circle cx="17.5" cy="6.5" r="1"/>
-          </svg>
-        </a>
-
-        <a href="#" aria-label="LinkedIn"
-           style="font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:14px;">in</a>
-
-        <a href="mailto:support@native91.com" aria-label="Email">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <rect x="3" y="5" width="18" height="14" rx="2"/>
-            <path d="M4 7l8 6 8-6"/>
-          </svg>
-        </a>
-      </span>
-    </div>
-  </footer>
-
-</div>
-
-<!-- ========================================================= -->
-<!-- JAVASCRIPT TO TOGGLE BETWEEN STATES                        -->
-<!-- ========================================================= -->
-<script>
-  // ============================================================
-  // CHANGE THIS VARIABLE TO SWITCH BETWEEN STATES
-  // Options: 'pending' | 'rejected'
-  // ============================================================
-  const currentStatus = 'pending'; // <-- Change to 'rejected' to test
-
-  const pendingContent = document.getElementById('pending-content');
-  const rejectedContent = document.getElementById('rejected-content');
-
-  function showStatus(status) {
-    if (status === 'pending') {
-      pendingContent.classList.remove('hidden');
-      rejectedContent.classList.add('hidden');
-    } else if (status === 'rejected') {
-      pendingContent.classList.add('hidden');
-      rejectedContent.classList.remove('hidden');
-    }
-  }
-
-  showStatus(currentStatus);
-</script>
+    </td>
+  </tr>
+</table>
 
 </body>
 </html>

@@ -1,11 +1,14 @@
 /* ==========================================================================
    NATIVE 91 - SIGNATURE HEADER STYLES
-   Fixed content overlap + responsive header positioning
+   Fixed Header | Desktop | Tablet | Mobile
    ========================================================================== */
 
-/* ROOT HEADER */
+/* ==========================================================================
+   ROOT HEADER WRAPPER
+   ========================================================================== */
+
 .native-header-root {
-  position: sticky !important;
+  position: fixed !important;
   top: 0;
   left: 0;
   width: 100%;
@@ -26,7 +29,7 @@
 
 /* Homepage overlay */
 .native-header-root.is-home-overlay {
-  position: sticky !important;
+  position: fixed !important;
   top: 0;
   left: 0;
   width: 100%;
@@ -84,7 +87,6 @@
 /* ==========================================================================
    1. TOP ANNOUNCEMENT / TRUST BAR
    ========================================================================== */
-
 .native-top-bar {
   background-color: #faf7f2;
   border-bottom: 1px solid #ece5d8;
@@ -141,6 +143,8 @@
   user-select: none;
 }
 
+/* Shop Confidently Dropdown */
+
 .native-caret-icon {
   font-size: 11px;
   transition: transform 0.2s ease;
@@ -162,7 +166,7 @@
   gap: 16px;
 }
 
-/* LOGO */
+/* Brand Logo */
 
 .native-brand-logo-link {
   display: inline-flex;
@@ -183,7 +187,7 @@
   transform: scale(1.02);
 }
 
-/* SEARCH */
+/* Search Bar */
 
 .native-search-container {
   position: relative;
@@ -266,7 +270,7 @@
 }
 
 /* ==========================================================================
-   3. LIVE SEARCH DROPDOWN
+   LIVE SEARCH RECOMMENDATIONS & RESULTS
    ========================================================================== */
 
 .search-recommendations-dropdown,
@@ -411,7 +415,7 @@
 }
 
 /* ==========================================================================
-   4. ACTION ICONS
+   ACTION ICONS
    ========================================================================== */
 
 .native-actions-wrapper {
@@ -483,6 +487,8 @@
   color: #2e2b27;
   margin-top: 3px;
 }
+
+/* Account Avatar */
 
 .native-account-btn {
   position: relative;
@@ -562,7 +568,7 @@
 }
 
 /* ==========================================================================
-   5. CATEGORY NAVIGATION
+   3. CATEGORY NAVIGATION
    ========================================================================== */
 
 .native-category-nav {
@@ -579,7 +585,7 @@
   max-width: 1500px;
 }
 
-/* ALL CATEGORIES */
+/* All Categories Button */
 
 .native-all-categories-wrapper {
   position: relative;
@@ -613,7 +619,7 @@
   color: #1a1816;
 }
 
-/* MEGA MENU */
+/* Mega Menu */
 
 .native-mega-menu {
   position: absolute !important;
@@ -751,7 +757,7 @@
   font-size: 14px;
 }
 
-/* CATEGORY LINKS */
+/* Category Links */
 
 .native-nav-categories-list {
   display: flex;
@@ -780,7 +786,9 @@
   text-decoration: none;
   white-space: nowrap;
   border-radius: 4px;
-  transition: all 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .native-nav-category-item:hover .native-nav-category-link {
@@ -799,7 +807,7 @@
   color: #0d3b2e;
 }
 
-/* CATEGORY DROPDOWN */
+/* Category Dropdown */
 
 .native-category-dropdown {
   position: absolute;
@@ -870,7 +878,22 @@
 }
 
 /* ==========================================================================
-   6. MOBILE TOGGLE & DRAWER
+   ANIMATIONS
+   ========================================================================== */
+
+@keyframes nativeDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   4. MOBILE TOGGLE & DRAWER
    ========================================================================== */
 
 .native-mobile-toggle-btn {
@@ -1042,29 +1065,14 @@
 }
 
 /* ==========================================================================
-   7. ANIMATIONS
-   ========================================================================== */
-
-@keyframes nativeDropdownFade {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ==========================================================================
-   8. TABLET RESPONSIVE
+   5. TABLET RESPONSIVE
    ========================================================================== */
 
 @media (max-width: 991px) {
   .native-header-root {
-    position: sticky !important;
-    top: 0 !important;
+    position: fixed !important;
+    top: 0;
+    left: 0;
     width: 100%;
   }
 
@@ -1113,24 +1121,10 @@
   .native-actions-wrapper {
     gap: 18px;
   }
-
-  .native-mega-menu {
-    width: min(680px, calc(100vw - 24px)) !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-
-  .mega-menu-categories-col {
-    flex-basis: 220px;
-    width: 220px;
-  }
-
-  .mega-menu-subcategories-col {
-    padding: 20px;
-  }
 }
 
 /* ==========================================================================
-   9. MOBILE RESPONSIVE
+   6. MOBILE RESPONSIVE
    ========================================================================== */
 
 @media (max-width: 768px) {
@@ -1180,7 +1174,7 @@
 }
 
 /* ==========================================================================
-   10. SMALL MOBILE
+   7. SMALL MOBILE RESPONSIVE
    ========================================================================== */
 
 @media (max-width: 480px) {
@@ -1254,7 +1248,7 @@
 }
 
 /* ==========================================================================
-   11. EXTRA SMALL MOBILE
+   8. EXTRA SMALL MOBILE
    ========================================================================== */
 
 @media (max-width: 360px) {
@@ -1281,7 +1275,7 @@
 }
 
 /* ==========================================================================
-   12. ACCESSIBILITY & SAFETY
+   9. ACCESSIBILITY & FIXED HEADER SAFETY
    ========================================================================== */
 
 .native-header-root button:focus-visible,
@@ -1295,14 +1289,15 @@
   max-width: 100%;
 }
 
+/* Prevent horizontal overflow */
 .native-header-root,
 .native-header-root * {
   box-sizing: border-box;
 }
 
-/* ==========================================================================
-   13. MEGA MENU ALIGNMENT
-   ========================================================================== */
+/* ==========================================
+   ALL CATEGORIES - MEGA MENU ALIGNMENT FIX
+========================================== */
 
 .native-all-categories-wrapper {
   position: relative !important;
@@ -1310,19 +1305,30 @@
 
 .native-mega-menu {
   position: absolute !important;
+
+  /* Align menu to the right edge of the button */
   left: auto !important;
   right: 0 !important;
+
   top: calc(100% + 6px) !important;
+
+  /* Responsive box width */
   width: min(720px, calc(100vw - 32px)) !important;
   max-width: calc(100vw - 32px) !important;
+
   background: #fffdf9;
   border: 1px solid #e8e0d4;
   border-radius: 12px;
+
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.13);
+
   z-index: 1100 !important;
   overflow: hidden;
+
+  box-sizing: border-box;
 }
 
+/* Inner layout */
 .mega-menu-inner {
   display: flex;
   width: 100%;
@@ -1330,6 +1336,7 @@
   min-height: 380px;
 }
 
+/* Left category panel */
 .mega-menu-categories-col {
   flex: 0 0 240px;
   width: 240px;
@@ -1383,4 +1390,55 @@
 /* Keep dropdowns above page content */
 .native-header-root {
   isolation: isolate;
+}
+/* ======================================================
+   MOBILE ALL CATEGORIES
+   Add this to your existing header.css
+   ====================================================== */
+
+.drawer-all-categories-wrapper {
+  width: 100%;
+  border-bottom: 1px solid #eae6df;
+}
+
+.drawer-all-categories-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 16px;
+  border: 0;
+  background: #f5f2ec;
+  color: #0d3b2e;
+  font-family: "Lexend", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.drawer-all-categories-btn:hover {
+  background: #eee9df;
+}
+
+.drawer-all-categories-list {
+  padding-left: 10px;
+  background: #fffdf9;
+}
+
+.drawer-all-categories-list .drawer-cat-accordion-group {
+  border-bottom: 1px solid #eeeae3;
+}
+
+.drawer-all-categories-list .drawer-cat-title-link {
+  font-size: 13px;
+}
+
+.drawer-chevron {
+  transition: transform 0.3s ease;
+}
+
+.drawer-chevron.rotated {
+  transform: rotate(180deg);
 }

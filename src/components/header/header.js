@@ -28,16 +28,35 @@ import "./header.css";
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 const VENDOR_API_URL = "https://api-vendor.native91.com/api";
 const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
-// const VENDOR_API_URL = "https://localhost:5177/api";
-// const ADMIN_API_URL = "https://localhost:7001/api/category";
 
-// Categories shown in the desktop top navigation only
+// Categories shown in the desktop top navigation
 const HEADER_CATEGORIES = [
   "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
   "Jewellery & Accessories",
   "Handmade Home Decor",
   "Ethnic Fashion",
+  "Kids Fashion & Toys",
+];
+
+// 🎯 ALL Categories in the exact sequence you requested for the Mobile Menu
+const MOBILE_CATEGORY_ORDER = [
+  "Beauty & Wellness",
+  "Beauty & Personal Care",
+  "Organic Food & Healthy Snacks",
+  "Jewellery & Accessories",
+  "Gifts & Hampers",
+  "Handmade Home Decor",
+  "Home Decor & Handmade Living",
+  "Ethnic Fashion",
+  "Ethnic Wear & Fashion",
+  "Sustainable Lifestyle",
+  "Sustainable Living",
+  "Kids Fashion & Toys",
+  "Pet Care",
+  "Pet Care & Accessories",
+  "Desk Essentials",
+  "Stationery & Desk Essentials",
 ];
 
 const getAuthHeaders = () => {
@@ -216,24 +235,13 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ----------------------------------------------------
-  // SCROLL & UI STATES
-  // ----------------------------------------------------
-
   const [isScrolled, setIsScrolled] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-
-  // ----------------------------------------------------
-  // DROPDOWN STATES
-  // ----------------------------------------------------
 
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [megaActiveCategory, setMegaActiveCategory] = useState(0);
   const [mobileExpandedCat, setMobileExpandedCat] = useState(null);
-
-  // ----------------------------------------------------
-  // SEARCH STATES
-  // ----------------------------------------------------
+  const [showAllMobileCategories, setShowAllMobileCategories] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [recommendations, setRecommendations] = useState([]);
@@ -242,18 +250,10 @@ const Header = () => {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // ----------------------------------------------------
-  // CATEGORY STATES
-  // ----------------------------------------------------
-
   const [backendCategories, setBackendCategories] = useState([]);
   const [backendSubcategories, setBackendSubcategories] = useState({});
   const [loadingSubcats, setLoadingSubcats] = useState({});
   const [loadingCategories, setLoadingCategories] = useState(true);
-
-  // ----------------------------------------------------
-  // AUTH STATES
-  // ----------------------------------------------------
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInitial, setUserInitial] = useState("");
@@ -261,17 +261,9 @@ const Header = () => {
   const [userEmail, setUserEmail] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // ----------------------------------------------------
-  // REFS
-  // ----------------------------------------------------
-
   const searchTimeout = useRef(null);
   const searchRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
-
-  // ----------------------------------------------------
-  // CONTEXTS
-  // ----------------------------------------------------
 
   const { cartCount = 0, fetchCart } = useCart() || {};
   const { wishlistCount = 0, fetchWishlist } = useWishlist() || {};
@@ -701,7 +693,7 @@ const Header = () => {
   // COMBINE BACKEND CATEGORIES INTO NAV LIST
   // ======================================================
 
-  // All active categories from Admin Panel (used in All Categories and mobile menu)
+  // All active categories from Admin Panel (used in All Categories)
   const allCategoryList = backendCategories.map((cat) => {
     const key = cat.name;
     const subs = backendSubcategories[key] || [];
@@ -714,12 +706,50 @@ const Header = () => {
     };
   });
 
-  // Only these five categories appear in the desktop top navigation
-  const headerCategoryList = allCategoryList.filter((cat) =>
-    HEADER_CATEGORIES.some(
-      (name) => name.toLowerCase().trim() === cat.title.toLowerCase().trim(),
-    ),
+  // Only these six categories appear directly in desktop and mobile navigation.
+  const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
+    const found = allCategoryList.find(
+      (cat) =>
+        cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
+    );
+    return found || null;
+  }).filter(Boolean);
+
+  // Mobile shows the same six categories as desktop first.
+  // Every other active backend category appears under "All Categories".
+  const visibleMobileCategories = headerCategoryList.slice(0, 6);
+  const visibleMobileTitles = new Set(
+    visibleMobileCategories.map((cat) => cat.title.toLowerCase().trim()),
   );
+
+  // Keep the requested mobile order for categories not already in the first six.
+  const usedCategoryTitles = new Set(visibleMobileTitles);
+  const orderedRemainingMobileCategories = MOBILE_CATEGORY_ORDER.map(
+    (orderName) => {
+      const found = allCategoryList.find(
+        (cat) =>
+          cat.title.toLowerCase().trim() === orderName.toLowerCase().trim() &&
+          !usedCategoryTitles.has(cat.title.toLowerCase().trim()),
+      );
+
+      if (found) {
+        usedCategoryTitles.add(found.title.toLowerCase().trim());
+        return found;
+      }
+
+      return null;
+    },
+  ).filter(Boolean);
+
+  // Include any active backend categories not listed in MOBILE_CATEGORY_ORDER.
+  const unmappedMobileCats = allCategoryList.filter(
+    (cat) => !usedCategoryTitles.has(cat.title.toLowerCase().trim()),
+  );
+
+  const remainingMobileCategories = [
+    ...orderedRemainingMobileCategories,
+    ...unmappedMobileCats,
+  ];
 
   // ======================================================
   // DROPDOWN HOVER HELPERS
@@ -744,15 +774,75 @@ const Header = () => {
     }, 200);
   };
 
-  // ======================================================
-  // HOMEPAGE CHECK
-  // ======================================================
+  const renderMobileCategory = (cat, idx) => {
+    const isExpanded = mobileExpandedCat === idx;
+
+    return (
+      <div key={cat.categorySlug} className="drawer-cat-accordion-group">
+        <div className="drawer-cat-accordion-header">
+          <NavLink
+            to={`/category/${cat.categorySlug}`}
+            className="drawer-cat-title-link"
+            onClick={() => setShowMobileMenu(false)}
+          >
+            {cat.title}
+          </NavLink>
+
+          <button
+            type="button"
+            className="drawer-cat-toggle-btn"
+            aria-label={`Toggle ${cat.title} subcategories`}
+            aria-expanded={isExpanded}
+            onClick={() => {
+              setMobileExpandedCat(isExpanded ? null : idx);
+              if (!isExpanded) {
+                fetchSubCategoriesForCategory(cat.title, cat.backendName);
+              }
+            }}
+          >
+            <FiChevronDown
+              className={`drawer-chevron ${isExpanded ? "rotated" : ""}`}
+            />
+          </button>
+        </div>
+
+        {isExpanded && (
+          <div className="drawer-subcat-list">
+            {cat.loading ? (
+              <div className="px-3 py-2 text-muted small">
+                Loading subcategories...
+              </div>
+            ) : cat.subcategories.length > 0 ? (
+              cat.subcategories.map((sub, sIdx) => (
+                <NavLink
+                  key={sub.slug || sIdx}
+                  to={`/category/${cat.categorySlug}/${sub.slug}`}
+                  className="drawer-subcat-link"
+                  onClick={() => setShowMobileMenu(false)}
+                >
+                  {sub.name}
+                </NavLink>
+              ))
+            ) : (
+              <div className="px-3 py-2 text-muted small">
+                No sub-categories available
+              </div>
+            )}
+
+            <NavLink
+              to={`/category/${cat.categorySlug}`}
+              className="drawer-subcat-viewall"
+              onClick={() => setShowMobileMenu(false)}
+            >
+              View All {cat.title} →
+            </NavLink>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const isHomePage = location.pathname === "/";
-
-  // ======================================================
-  // JSX
-  // ======================================================
 
   return (
     <header
@@ -760,55 +850,6 @@ const Header = () => {
         isHomePage ? "is-home-overlay" : ""
       } ${isScrolled ? "is-scrolled" : ""}`}
     >
-      {/* TOP ANNOUNCEMENT / TRUST BAR */}
-      {/* <div className="native-top-bar">
-        <Container className="native-top-bar-container">
-          <div className="native-trust-badges">
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon leaf-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-              <span>Free Shipping on orders above ₹999</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              <span>Shiprocket Secure Payments</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                <path d="M3 21v-5h5" />
-              </svg>
-              <span>Easy Returns</span>
-            </span>
-          </div>
-        </Container>
-      </div> */}
-
       {/* MAIN HEADER */}
       <div className="native-main-header">
         <Container className="native-main-header-container">
@@ -1070,8 +1111,6 @@ const Header = () => {
       {/* DESKTOP CATEGORY NAVIGATION */}
       <nav className="native-category-nav d-none d-lg-block">
         <Container className="native-category-nav-container">
-         
-
           {/* CATEGORY LINKS */}
           <div className="native-nav-categories-list">
             {loadingCategories ? (
@@ -1146,7 +1185,7 @@ const Header = () => {
             )}
           </div>
 
-           {/* ALL CATEGORIES */}
+          {/* ALL CATEGORIES */}
           <div
             className="native-all-categories-wrapper"
             onMouseEnter={() => handleDropdownEnter("all")}
@@ -1313,18 +1352,9 @@ const Header = () => {
             )}
           </div>
 
-          {/* CATEGORY ACCORDION */}
+          {/* MOBILE CATEGORY ACCORDION: SIX VISIBLE + ALL CATEGORIES */}
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
-
-            {/* <NavLink
-              to="/category/All"
-              className="drawer-cat-link all-products"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>All Products</span>
-              <FiChevronRight />
-            </NavLink> */}
 
             {loadingCategories ? (
               <div className="px-3 py-3 text-muted small">
@@ -1335,102 +1365,49 @@ const Header = () => {
                 No categories available
               </div>
             ) : (
-              allCategoryList.map((cat, idx) => {
-                const isExpanded = mobileExpandedCat === idx;
-                return (
-                  <div
-                    key={cat.categorySlug}
-                    className="drawer-cat-accordion-group"
-                  >
-                    <div className="drawer-cat-accordion-header">
-                      <NavLink
-                        to={`/category/${cat.categorySlug}`}
-                        className="drawer-cat-title-link"
-                        onClick={() => setShowMobileMenu(false)}
-                      >
-                        {cat.title}
-                      </NavLink>
-                      <button
-                        type="button"
-                        className="drawer-cat-toggle-btn"
-                        onClick={() => {
-                          setMobileExpandedCat(isExpanded ? null : idx);
-                          if (!isExpanded) {
-                            fetchSubCategoriesForCategory(
-                              cat.title,
-                              cat.backendName,
-                            );
-                          }
-                        }}
-                      >
-                        <FiChevronDown
-                          className={`drawer-chevron ${isExpanded ? "rotated" : ""}`}
-                        />
-                      </button>
-                    </div>
+              <>
+                {/* Same first six categories as the desktop header */}
+                {visibleMobileCategories.map((cat, idx) =>
+                  renderMobileCategory(cat, idx),
+                )}
 
-                    {isExpanded && (
-                      <div className="drawer-subcat-list">
-                        {cat.loading ? (
-                          <div className="px-3 py-2 text-muted small">
-                            Loading subcategories...
-                          </div>
-                        ) : cat.subcategories.length > 0 ? (
-                          cat.subcategories.map((sub, sIdx) => (
-                            <NavLink
-                              key={sIdx}
-                              to={`/category/${cat.categorySlug}/${sub.slug}`}
-                              className="drawer-subcat-link"
-                              onClick={() => setShowMobileMenu(false)}
-                            >
-                              {sub.name}
-                            </NavLink>
-                          ))
-                        ) : (
-                          <div className="px-3 py-2 text-muted small">
-                            No sub-categories available
-                          </div>
+                {/* All remaining active categories */}
+                {remainingMobileCategories.length > 0 && (
+                  <div className="drawer-all-categories-wrapper">
+                    <button
+                      type="button"
+                      className="drawer-all-categories-btn"
+                      onClick={() => {
+                        setShowAllMobileCategories((prev) => !prev);
+                        setMobileExpandedCat(null);
+                      }}
+                      aria-expanded={showAllMobileCategories}
+                    >
+                      <span>All Categories</span>
+                      <FiChevronDown
+                        className={`drawer-chevron ${
+                          showAllMobileCategories ? "rotated" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {showAllMobileCategories && (
+                      <div className="drawer-all-categories-list">
+                        {remainingMobileCategories.map((cat, idx) =>
+                          renderMobileCategory(cat, idx + 6),
                         )}
-                        <NavLink
-                          to={`/category/${cat.categorySlug}`}
-                          className="drawer-subcat-viewall"
-                          onClick={() => setShowMobileMenu(false)}
-                        >
-                          View All {cat.title} →
-                        </NavLink>
                       </div>
                     )}
                   </div>
-                );
-              })
+                )}
+              </>
             )}
           </div>
 
           {/* QUICK LINKS */}
           <div className="native-drawer-footer-links">
-            <NavLink
-              to="/wishlist"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <HiOutlineHeart />
-              <span>Wishlist ({wishlistCount})</span>
-            </NavLink>
-            <NavLink
-              to="/sell"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <FiShoppingBag />
-              <span>Sell With Us</span>
-            </NavLink>
-            {/* <NavLink
-              to="/aboutus"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>About Us</span>
-            </NavLink> */}
+            {/* ❌ REMOVED: Wishlist Link was here */}
+
             {isLoggedIn && (
               <button
                 type="button"

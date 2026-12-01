@@ -13,7 +13,7 @@ import "./bestseller.css";
 
 const dummyProducts = [
   {
-    _id: "product-1",
+    _id: "6a899c8e37fe351d4e2ca84b",
     name: "Chilli Guava",
     company: "Nuravia",
     price: 200,
@@ -21,10 +21,10 @@ const dummyProducts = [
     rating: 4.8,
     reviewCount: 124,
     image:
-      "https://images.unsplash.com/photo-1583391733956-6c78276477e5?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1787403406727-807792525.png",
   },
   {
-    _id: "product-2",
+    _id: "6ab101b7d3d6364b2ced71d6",
     name: "Iced Café Latte Soy Wax Candle",
     company: "Azanora Living",
     price: 899,
@@ -32,10 +32,10 @@ const dummyProducts = [
     rating: 4.9,
     reviewCount: 86,
     image:
-      "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1789985207164-277918270.jpeg",
   },
   {
-    _id: "product-3",
+    _id: "6ab0efe0d3d6364b2ced7056",
     name: "Evil Eye Clock",
     company: "Art By Heart",
     price: 3000,
@@ -43,10 +43,10 @@ const dummyProducts = [
     rating: 4.7,
     reviewCount: 92,
     image:
-      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1790777448374-677779035.png",
   },
   {
-    _id: "product-4",
+    _id: "6abcca842d66d6567f76f24d",
     name: "Rainbow Amoeba",
     company: "Rug Your Floors",
     price: 15000,
@@ -54,10 +54,10 @@ const dummyProducts = [
     rating: 4.8,
     reviewCount: 67,
     image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1790757508250-912967821.jpg",
   },
   {
-    _id: "product-5",
+    _id: "6a97f4fbc260d6507f6b2776",
     name: "The Low Span",
     company: "Koraluxury",
     price: 7000,
@@ -65,10 +65,10 @@ const dummyProducts = [
     rating: 4.9,
     reviewCount: 156,
     image:
-      "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1788343547955-36587814.webp",
   },
   {
-    _id: "product-6",
+    _id: "6a9e72a6175dd06e76f939e0",
     name: "Millet Matters Instant Pancake Mix – Vanilla Chocochip – Jowar + Foxtail Millet",
     company: "Beauty & Wellness",
     price: 399,
@@ -76,7 +76,7 @@ const dummyProducts = [
     rating: 4.6,
     reviewCount: 48,
     image:
-      "https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=600&auto=format&fit=crop&q=85",
+      "https://api-vendor.native91.com/uploads/1789571208019-982307615.jpg",
   },
 ];
 

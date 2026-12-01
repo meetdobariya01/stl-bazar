@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useParams, useNavigate, NavLink } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import {
   Container,
   Row,
@@ -49,12 +49,72 @@ const formatImagePath = (image) => {
   return `${VENDOR_BEND_URL}${imgPath}`;
 };
 
-// ✅ Helper function to clean subcategory strings
 const cleanSubcategoryName = (name) => {
   if (!name) return "";
   return String(name)
-    .replace(/[\\[\]"']/g, "") // Remove backslashes, brackets, and quotes
+    .replace(/[\\[\]"']/g, "")
     .trim();
+};
+
+// 🎯 FIXED: Removed "/public" from all image paths
+const CATEGORY_HERO_DATA = {
+  "beauty & wellness": {
+    copy: "Thoughtful care from Indian brands, chosen to make everyday rituals feel a little more special.",
+    desktopImg: "/images/beauty-personal-care-desktop.webp",
+    mobileImg: "/images/beauty-personal-care-mobile.webp",
+  },
+  "organic food & healthy snacks": {
+    copy: "Discover feel-good pantry favourites and nourishing snacks made by India’s independent food brands.",
+    desktopImg: "/images/organic-food-healthy-snacks-desktop.webp",
+    mobileImg: "/images/organic-food-healthy-snacks-mobile.webp",
+  },
+  "jewellery & accessories": {
+    copy: "Find distinctive pieces that bring Indian artistry and personal style into every day.",
+    desktopImg: "/images/jewellery-accessories-desktop.webp",
+    mobileImg: "/images/jewellery-accessories-mobile.webp",
+  },
+  "gifts & hampers": {
+    copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
+    desktopImg: "/images/gifts-hampers-desktop.webp ",
+    mobileImg: "/images/gifts-hampers-mobile.webp",
+  },
+  "handmade home decor": {
+    copy: "Bring character home with handcrafted details and distinctive finds from Indian makers.",
+    desktopImg: "/images/home-decor-handmade-living-desktop.webp",
+    mobileImg: "/images/home-decor-handmade-living-mobile.webp",
+  },
+  "ethnic fashion": {
+    copy: "Celebrate Indian textiles, craftsmanship and contemporary style in pieces made to be treasured.",
+    desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
+    mobileImg: "/images/ethnic-wear-fashion-mobile.webp",
+  },
+  "sustainable living": {
+    copy: "Explore practical, considered alternatives for everyday routines from brands creating with care.",
+    desktopImg: "/images/sustainable-living-desktop.webp",
+    mobileImg: "/images/sustainable-living-mobile.webp",
+  },
+  "kids fashion & toys": {
+    copy: "Discover playful clothing and thoughtful toys made for little personalities and big imaginations.",
+    desktopImg: "/images/kids-fashion-toys-desktop.webp",
+    mobileImg: "/images/kids-fashion-toys-mobile.webp",
+  },
+  "pet care": {
+    copy: "Find caring essentials and charming accessories to make life with your pet even better.",
+    desktopImg: "/images/pet-care-accessories-desktop.webp",
+    mobileImg: "/images/pet-care-accessories-mobile.webp",
+  },
+  "desk essentials": {
+    copy: "Make space for ideas with beautiful, useful desk essentials from independent Indian brands.",
+    desktopImg: "/images/stationery-desk-essentials-desktop.webp",
+    mobileImg: "/images/stationery-desk-essentials-mobile.webp",
+  },
+};
+
+// 🎯 FIXED: Removed "/public" from fallback image paths
+const DEFAULT_HERO_DATA = {
+  copy: "Discover a thoughtfully curated collection of beautiful pieces to style your space and make it truly yours.",
+  desktopImg: "/images/default-category-desktop.webp",
+  mobileImg: "/images/default-category-mobile.webp",
 };
 
 const CategoryProducts = () => {
@@ -285,7 +345,6 @@ const CategoryProducts = () => {
               )}/subcategories`,
             );
             if (subRes.data && subRes.data.subCategories) {
-              // ✅ Clean the subcategories immediately when fetching
               const cleanedSubs = subRes.data.subCategories
                 .map(cleanSubcategoryName)
                 .filter(Boolean);
@@ -517,7 +576,6 @@ const CategoryProducts = () => {
   };
 
   const handleSubCategoryToggle = (subCategory) => {
-    // ✅ Clean the subcategory name before checking state
     const cleanSub = cleanSubcategoryName(subCategory);
 
     let newSubs;
@@ -568,7 +626,6 @@ const CategoryProducts = () => {
   const sortedProducts = getSortedProducts();
   const checkIsInWishlist = (productId) => isInWishlist(productId);
 
-  // ✅ Updated to remove duplicates using Set()
   const getCategorySubCategories = () => {
     let rawSubs = [];
 
@@ -582,7 +639,6 @@ const CategoryProducts = () => {
       rawSubs = allSubCategories[decodedCategory] || [];
     }
 
-    // Clean and deduplicate
     const uniqueCleanedSubs = [
       ...new Set(rawSubs.map(cleanSubcategoryName).filter(Boolean)),
     ];
@@ -590,6 +646,13 @@ const CategoryProducts = () => {
   };
 
   const categorySubCategories = getCategorySubCategories();
+
+  const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
+  const isSpecificCategory = !decodedSubCategory && activeCategoryKey !== "all";
+  
+  const currentHeroData = isSpecificCategory && CATEGORY_HERO_DATA[activeCategoryKey]
+    ? CATEGORY_HERO_DATA[activeCategoryKey]
+    : DEFAULT_HERO_DATA;
 
   if (resolvingNames || loading) {
     return (
@@ -617,9 +680,14 @@ const CategoryProducts = () => {
         {/* DESKTOP HERO */}
         <div className="beauty-hero-desktop">
           <img
-            src="/images/10-stationery-desk-essentials-desktop.png"
-            alt="Natural beauty and personal care collection"
+            src={currentHeroData.desktopImg}
+            alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
             className="beauty-hero-image"
+            onError={(e) => {
+              // Fallback in case the specific image is missing
+              e.target.onerror = null;
+              e.target.src = "/images/placeholder.png"; 
+            }}
           />
 
           <Container className="beauty-hero-container">
@@ -629,10 +697,7 @@ const CategoryProducts = () => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, ease: "easeOut" }}
             >
-              <h1>
-                Celebrate Indian textiles, craftsmanship and contemporary style
-                in pieces made to be treasured.
-              </h1>
+              <h1>{currentHeroData.copy}</h1>
             </motion.div>
           </Container>
         </div>
@@ -640,9 +705,14 @@ const CategoryProducts = () => {
         {/* MOBILE HERO */}
         <div className="beauty-hero-mobile">
           <img
-            src="/images/10-stationery-desk-essentials-mobile.png"
-            alt="Natural skincare collection"
+            src={currentHeroData.mobileImg}
+            alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
             className="beauty-hero-image"
+            onError={(e) => {
+              // Fallback in case the specific image is missing
+              e.target.onerror = null;
+              e.target.src = "/images/placeholder.png"; 
+            }}
           />
 
           <div className="beauty-mobile-content">
@@ -651,10 +721,7 @@ const CategoryProducts = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <h1>
-                Celebrate Indian textiles, craftsmanship and contemporary style
-                in pieces made to be treasured. .
-              </h1>
+              <h1>{currentHeroData.copy}</h1>
             </motion.div>
           </div>
         </div>
@@ -686,9 +753,6 @@ const CategoryProducts = () => {
                     <span>{decodedSubCategory}</span>
                   </p>
                 )}
-                <p className="hero-subtitle">
-                  Beautiful pieces to style your space and make it truly yours.
-                </p>
                 <p className="product-count">
                   {filteredProducts.length} Products
                 </p>

@@ -48,7 +48,6 @@ const getImageUrl = (logo) => {
     else if (logo.url && typeof logo.url === "string") logo = logo.url;
     else return null;
   }
-
   if (Array.isArray(logo)) logo = logo[0];
   if (!logo || typeof logo !== "string") return null;
 
@@ -95,34 +94,43 @@ const sanitizeSubCategory = (raw) => {
   return s;
 };
 
+// ✅ 3. Helper: Extract all sub-categories from a product (ONLY DEFINED ONCE)
 const getProductSubCategories = (product) => {
   const allSubs = [];
+  
   if (product.subCategory) allSubs.push(product.subCategory);
   if (product.subcategory) allSubs.push(product.subcategory);
-  if (Array.isArray(product.subCategories))
-    allSubs.push(...product.subCategories);
-  if (Array.isArray(product.subcategories))
-    allSubs.push(...product.subcategories);
-
-  if (
-    product.categorySubcategoryMap &&
-    typeof product.categorySubcategoryMap === "object"
-  ) {
-    Object.values(product.categorySubcategoryMap).forEach((arr) => {
-      if (Array.isArray(arr)) allSubs.push(...arr);
+  
+  if (Array.isArray(product.subCategories)) {
+    product.subCategories.forEach(s => allSubs.push(s));
+  }
+  
+  if (Array.isArray(product.subcategories)) {
+    product.subcategories.forEach(s => allSubs.push(s));
+  }
+  
+  if (product.categorySubcategoryMap && typeof product.categorySubcategoryMap === "object") {
+    Object.values(product.categorySubcategoryMap).forEach(arr => {
+      if (Array.isArray(arr)) {
+        arr.forEach(s => allSubs.push(s));
+      }
     });
   }
-  return [
-    ...new Set(allSubs.map((s) => sanitizeSubCategory(s)).filter(Boolean)),
-  ];
+  
+  // Clean strings, remove brackets/quotes, and return unique values
+  return [...new Set(
+    allSubs
+      .filter(Boolean)
+      .map(s => sanitizeSubCategory(s))
+      .filter(Boolean)
+  )];
 };
 
-// ✅ 3. COMPANY LOGO COMPONENT (WITH AUTO-SWITCH FALLBACK)
+// ✅ 4. COMPANY LOGO COMPONENT (WITH AUTO-SWITCH FALLBACK)
 const CompanyLogo = ({ logoUrl, companyName }) => {
   const [hasError, setHasError] = useState(false);
   const [fallbackUrl, setFallbackUrl] = useState(null);
 
-  // જો લોગો ના હોય અથવા બંને સર્વર ફેલ થાય તો "A" દેખાડો
   if (!logoUrl || hasError) {
     return (
       <div
@@ -152,7 +160,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
         className="company-logo-grid d-block mx-auto"
         style={{ maxHeight: "120px", objectFit: "contain" }}
         onError={() => {
-          // જો એડમિન URL ફેલ થાય, તો વેન્ડર URL ટ્રાય કરો
+     
           if (!fallbackUrl && logoUrl.includes("api-admin.native91.com")) {
             const vendorUrl = logoUrl.replace(
               "api-admin.native91.com",
@@ -160,7 +168,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
             );
             setFallbackUrl(vendorUrl);
           } else {
-            // જો વેન્ડર પણ ફેલ થાય, તો ફોલબેક ("A") દેખાડો
+         
             setHasError(true);
           }
         }}
@@ -204,6 +212,8 @@ const Grid = () => {
   const [selectedRating, setSelectedRating] = useState(0);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
+  
+  // ✅ These states are now only declared ONCE
   const [selectedSubCategories, setSelectedSubCategories] = useState([]);
   const [selectedPriceRange, setSelectedPriceRange] = useState("");
   const [allSubCategories, setAllSubCategories] = useState([]);
@@ -258,7 +268,6 @@ const Grid = () => {
         if (cancelled) return;
 
         if (matched) {
-          // 🚨 FORCE ADMIN URL IF VENDOR IS RETURNED
           let logoStr = matched.logo;
           if (
             logoStr &&
@@ -469,29 +478,22 @@ const Grid = () => {
     setSelectedPriceRange("");
   };
 
-  const handleCategoryChange = (category) =>
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category],
-    );
-  const handleMaterialChange = (material) =>
-    setSelectedMaterials((prev) =>
-      prev.includes(material)
-        ? prev.filter((m) => m !== material)
-        : [...prev, material],
-    );
-  const handleBrandChange = (brand) =>
-    setSelectedBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand],
-    );
-  const handleSubCategoryToggle = (subCategory) =>
+  const handleCategoryChange = (category) => setSelectedCategories((prev) => prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]);
+  const handleMaterialChange = (material) => setSelectedMaterials((prev) => prev.includes(material) ? prev.filter((m) => m !== material) : [...prev, material]);
+  const handleBrandChange = (brand) => setSelectedBrands((prev) => prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]);
+  
+  // ✅ These handlers are now only declared ONCE
+  const handleSubCategoryToggle = (subCategory) => {
     setSelectedSubCategories((prev) =>
       prev.includes(subCategory)
         ? prev.filter((s) => s !== subCategory)
         : [...prev, subCategory],
     );
-  const handleAllSubCategoriesToggle = () => setSelectedSubCategories([]);
+  };
+
+  const handleAllSubCategoriesToggle = () => {
+    setSelectedSubCategories([]);
+  };
 
   const getSortedProducts = () => {
     let sorted = [...filteredProducts];
@@ -714,6 +716,7 @@ const Grid = () => {
               </div>
             </Col>
 
+            {/* ✅ UPDATED: Mobile Filters Drawer with Sub-Categories + Price Range */}
             {showMobileFilters && (
               <div
                 className="mobile-filters-overlay"
@@ -734,6 +737,7 @@ const Grid = () => {
                     </Button>
                   </div>
                   <div className="drawer-body">
+                    {/* Categories */}
                     <div className="filter-group">
                       <h6>Categories</h6>
                       {categories.map((cat) => (
@@ -796,6 +800,34 @@ const Grid = () => {
                         onChange={() => setSelectedPriceRange("")}
                       />
                     </div>
+
+                    {/* ✅ NEW: Sub-Categories */}
+                    {allSubCategories.length > 0 && (
+                      <div className="filter-group">
+                        <h6>
+                          <FaSitemap className="me-1" /> Sub-Categories
+                        </h6>
+                        <div className="sub-category-filter-list">
+                          <Form.Check
+                            type="checkbox"
+                            label="All Sub-Categories"
+                            checked={selectedSubCategories.length === 0}
+                            onChange={handleAllSubCategoriesToggle}
+                          />
+                          {allSubCategories.map((sub, index) => (
+                            <Form.Check
+                              key={index}
+                              type="checkbox"
+                              label={sub}
+                              checked={selectedSubCategories.includes(sub)}
+                              onChange={() => handleSubCategoryToggle(sub)}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ✅ NEW: Price Range (Radio) */}
                     <div className="filter-group">
                       <h6>Custom Price</h6>
                       <div className="price-inputs">
@@ -894,18 +926,11 @@ const Grid = () => {
                                 alt={item.name || "Product"}
                                 onError={(e) => {
                                   const currentSrc = e.currentTarget.src;
-                                  // જો એડમિન URL ફેલ થાય, તો વેન્ડર ટ્રાય કરો
-                                  if (
-                                    currentSrc.includes(
-                                      "api-admin.native91.com",
-                                    )
-                                  ) {
-                                    e.currentTarget.src = currentSrc.replace(
-                                      "api-admin.native91.com",
-                                      "api-vendor.native91.com",
-                                    );
+                             
+                                  if (currentSrc.includes("api-admin.native91.com")) {
+                                    e.currentTarget.src = currentSrc.replace("api-admin.native91.com", "api-vendor.native91.com");
                                   } else {
-                                    // જો વેન્ડર પણ ફેલ થાય તો પ્લેસહોલ્ડર
+                                
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src =
                                       "/images/placeholder.png";
