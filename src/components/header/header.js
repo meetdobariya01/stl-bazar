@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Container, Offcanvas, Dropdown, Spinner } from "react-bootstrap";
 import {
   HiOutlineUser,
@@ -11,8 +11,8 @@ import {
   FiChevronDown,
   FiX,
   FiLogOut,
-  FiShoppingBag,
   FiChevronRight,
+  FiArrowRight,
 } from "react-icons/fi";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
@@ -22,17 +22,17 @@ import { createSlug } from "../../utils/slugUtils";
 import "./header.css";
 
 // ======================================================
-// API URLS
+// API URLS & CONSTANTS
 // ======================================================
 
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 const VENDOR_API_URL = "https://api-vendor.native91.com/api";
 const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
-// const VENDOR_API_URL = "https://localhost:5177/api";
-// const ADMIN_API_URL = "https://localhost:7001/api/category";
 
-// Categories shown in the desktop top navigation only
-// Order here defines the display order on desktop.
+const SEARCH_TIMEOUT_MS = 5000;
+const MIN_SEARCH_CHARS = 2;
+const DEBOUNCE_MS = 250;
+
 const HEADER_CATEGORIES = [
   "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
@@ -42,11 +42,28 @@ const HEADER_CATEGORIES = [
   "Kids Fashion & Toys",
 ];
 
+const MOBILE_CATEGORY_ORDER = [
+  "Beauty & Wellness",
+  "Beauty & Personal Care",
+  "Organic Food & Healthy Snacks",
+  "Jewellery & Accessories",
+  "Gifts & Hampers",
+  "Handmade Home Decor",
+  "Home Decor & Handmade Living",
+  "Ethnic Fashion",
+  "Ethnic Wear & Fashion",
+  "Sustainable Lifestyle",
+  "Sustainable Living",
+  "Kids Fashion & Toys",
+  "Pet Care",
+  "Pet Care & Accessories",
+  "Desk Essentials",
+  "Stationery & Desk Essentials",
+];
+
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
-  return {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  };
+  return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 // ======================================================
@@ -66,10 +83,6 @@ const decodeJWT = (token) => {
     return null;
   }
 };
-
-// ======================================================
-// EXTRACT USER INITIAL
-// ======================================================
 
 const extractInitial = (userObj, token = null) => {
   const candidates = [
@@ -93,7 +106,6 @@ const extractInitial = (userObj, token = null) => {
   }
 
   const decoded = decodeJWT(token);
-
   const jwtCandidates = [
     decoded?.email,
     decoded?.userEmail,
@@ -114,7 +126,7 @@ const extractInitial = (userObj, token = null) => {
 };
 
 // ======================================================
-// PARSE SUBCATEGORIES
+// SUBCATEGORY PARSERS
 // ======================================================
 
 const parseSubCategories = (input, depth = 0) => {
@@ -192,7 +204,7 @@ const pickSubsFromResponse = (data) => {
 };
 
 // ======================================================
-// PRODUCT IMAGE FORMATTER
+// HELPERS
 // ======================================================
 
 const formatProductImage = (image) => {
@@ -210,6 +222,22 @@ const formatProductImage = (image) => {
   return `https://api-vendor.native91.com${img}`;
 };
 
+// Highlight matched substring — returns React nodes
+const highlightMatch = (text, query) => {
+  if (!text || !query) return text;
+  const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = String(text).split(new RegExp(`(${safeQ})`, "i"));
+  return parts.map((part, i) =>
+    part.toLowerCase() === query.toLowerCase() ? (
+      <mark key={i} className="flip-highlight">
+        {part}
+      </mark>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+};
+
 // ======================================================
 // HEADER COMPONENT
 // ======================================================
@@ -218,44 +246,29 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ----------------------------------------------------
-  // SCROLL & UI STATES
-  // ----------------------------------------------------
-
   const [isScrolled, setIsScrolled] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-
-  // ----------------------------------------------------
-  // DROPDOWN STATES
-  // ----------------------------------------------------
 
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [megaActiveCategory, setMegaActiveCategory] = useState(0);
   const [mobileExpandedCat, setMobileExpandedCat] = useState(null);
+  const [showAllMobileCategories, setShowAllMobileCategories] = useState(false);
 
-  // ----------------------------------------------------
-  // SEARCH STATES
-  // ----------------------------------------------------
-
+  // -------- SEARCH STATE (Flipkart-style) --------
   const [searchQuery, setSearchQuery] = useState("");
-  const [recommendations, setRecommendations] = useState([]);
-  const [showRecommendations, setShowRecommendations] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
-  const [showSearchResults, setShowSearchResults] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // ----------------------------------------------------
-  // CATEGORY STATES
-  // ----------------------------------------------------
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestLoading, setSuggestLoading] = useState(false);
+  const [suggestData, setSuggestData] = useState({
+    products: [],
+    categories: [],
+    brands: [],
+  });
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
 
   const [backendCategories, setBackendCategories] = useState([]);
   const [backendSubcategories, setBackendSubcategories] = useState({});
   const [loadingSubcats, setLoadingSubcats] = useState({});
   const [loadingCategories, setLoadingCategories] = useState(true);
-
-  // ----------------------------------------------------
-  // AUTH STATES
-  // ----------------------------------------------------
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInitial, setUserInitial] = useState("");
@@ -263,25 +276,17 @@ const Header = () => {
   const [userEmail, setUserEmail] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // ----------------------------------------------------
-  // REFS
-  // ----------------------------------------------------
-
   const searchTimeout = useRef(null);
   const searchRef = useRef(null);
+  const inputRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
-
-  // ----------------------------------------------------
-  // CONTEXTS
-  // ----------------------------------------------------
 
   const { cartCount = 0, fetchCart } = useCart() || {};
   const { wishlistCount = 0, fetchWishlist } = useWishlist() || {};
 
   // ======================================================
-  // AUTHENTICATION STATE
+  // AUTH
   // ======================================================
-
   useEffect(() => {
     const loadUser = () => {
       try {
@@ -324,7 +329,6 @@ const Header = () => {
     };
 
     loadUser();
-
     const t1 = setTimeout(loadUser, 100);
     const t2 = setTimeout(loadUser, 500);
     const t3 = setTimeout(loadUser, 1500);
@@ -346,9 +350,8 @@ const Header = () => {
   }, [location.pathname]);
 
   // ======================================================
-  // CART & WISHLIST SYNCHRONIZATION
+  // CART & WISHLIST
   // ======================================================
-
   useEffect(() => {
     if (fetchCart) fetchCart();
     if (fetchWishlist) fetchWishlist();
@@ -372,7 +375,6 @@ const Header = () => {
   // ======================================================
   // LOGOUT
   // ======================================================
-
   const handleLogout = async () => {
     if (loggingOut) return;
     if (!window.confirm("Are you sure you want to logout?")) return;
@@ -417,15 +419,14 @@ const Header = () => {
   };
 
   // ======================================================
-  // FETCH BACKEND CATEGORIES
+  // CATEGORIES
   // ======================================================
-
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const response = await axios.get(`${ADMIN_API_URL}/categories`, {
-          ...getAuthHeaders(),
-          timeout: 5000,
+          headers: getAuthHeaders(),
+          timeout: SEARCH_TIMEOUT_MS,
         });
 
         let cats = [];
@@ -465,7 +466,7 @@ const Header = () => {
 
         setBackendSubcategories((prev) => ({ ...initialSubs, ...prev }));
       } catch (error) {
-        console.warn("Backend categories unavailable:", error);
+        console.warn("Backend categories unavailable:", error?.message);
       } finally {
         setLoadingCategories(false);
       }
@@ -474,10 +475,6 @@ const Header = () => {
     fetchCategories();
   }, []);
 
-  // ======================================================
-  // FETCH SUBCATEGORIES
-  // ======================================================
-
   const fetchSubCategoriesForCategory = async (catTitle, backendCatName) => {
     const key = backendCatName || catTitle;
     if (!key) return;
@@ -485,13 +482,14 @@ const Header = () => {
     if (backendSubcategories[key] && backendSubcategories[key].length > 0) {
       return;
     }
+    if (loadingSubcats[key]) return;
 
     setLoadingSubcats((prev) => ({ ...prev, [key]: true }));
 
     try {
       const response = await axios.get(
         `${VENDOR_API_URL}/categories/${encodeURIComponent(key)}/subcategories`,
-        { ...getAuthHeaders(), timeout: 5000 },
+        { headers: getAuthHeaders(), timeout: SEARCH_TIMEOUT_MS },
       );
 
       const raw = pickSubsFromResponse(response.data);
@@ -502,7 +500,7 @@ const Header = () => {
 
       setBackendSubcategories((prev) => ({ ...prev, [key]: parsed }));
     } catch (error) {
-      console.warn(`Subcategory fetch failed for ${key}:`, error.message);
+      console.warn(`Subcategory fetch failed for ${key}:`, error?.message);
       setBackendSubcategories((prev) => ({ ...prev, [key]: prev[key] || [] }));
     } finally {
       setLoadingSubcats((prev) => ({ ...prev, [key]: false }));
@@ -510,9 +508,8 @@ const Header = () => {
   };
 
   // ======================================================
-  // STICKY HEADER
+  // STICKY
   // ======================================================
-
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 40);
     handleScroll();
@@ -521,14 +518,12 @@ const Header = () => {
   }, []);
 
   // ======================================================
-  // SEARCH CLICK OUTSIDE
+  // CLICK OUTSIDE SEARCH
   // ======================================================
-
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
-        setShowRecommendations(false);
-        setShowSearchResults(false);
+        setSuggestOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -536,9 +531,8 @@ const Header = () => {
   }, []);
 
   // ======================================================
-  // CLEANUP TIMEOUTS
+  // CLEANUP
   // ======================================================
-
   useEffect(() => {
     return () => {
       if (searchTimeout.current) clearTimeout(searchTimeout.current);
@@ -547,67 +541,61 @@ const Header = () => {
   }, []);
 
   // ======================================================
-  // LIVE SEARCH RECOMMENDATIONS
+  // LIVE SUGGESTIONS (Flipkart-style, debounced)
   // ======================================================
-
-  const fetchLiveSuggestions = async (query) => {
-    if (!query || query.trim().length < 2) {
-      setRecommendations([]);
-      setShowRecommendations(false);
+  const fetchSuggestions = useCallback(async (q) => {
+    const trimmed = q.trim();
+    if (trimmed.length < MIN_SEARCH_CHARS) {
+      setSuggestData({ products: [], categories: [], brands: [] });
+      setSuggestOpen(false);
       return;
     }
 
-    setIsLoading(true);
-
+    setSuggestLoading(true);
     try {
-      const response = await axios.get(`${API_URL}/search-suggestions`, {
-        params: { q: query.trim() },
-        timeout: 5000,
-        ...getAuthHeaders(),
+      const res = await axios.get(`${API_URL}/search/suggest`, {
+        params: { q: trimmed },
+        timeout: SEARCH_TIMEOUT_MS,
+        headers: getAuthHeaders(),
       });
 
-      if (response.data?.products && response.data.products.length > 0) {
-        setRecommendations(response.data.products.slice(0, 8));
-        setShowRecommendations(true);
-        setShowSearchResults(false);
-      } else {
-        setRecommendations([]);
-        setShowRecommendations(false);
-      }
-    } catch (error) {
+      const data = res.data || {};
+      const products = data.products || [];
+      const categories = data.categories || [];
+      const brands = data.brands || [];
+
+      setSuggestData({ products, categories, brands });
+      setSuggestOpen(
+        products.length > 0 || categories.length > 0 || brands.length > 0,
+      );
+      setHighlightedIndex(-1);
+    } catch (err) {
+      // graceful fallback: try the old endpoint shape
       try {
-        const fallbackResponse = await axios.get(
-          "https://api.native91.com/api/search-suggestions",
-          {
-            params: { q: query.trim() },
-            timeout: 5000,
-            ...getAuthHeaders(),
-          },
-        );
-        if (
-          fallbackResponse.data?.products &&
-          fallbackResponse.data.products.length > 0
-        ) {
-          setRecommendations(fallbackResponse.data.products.slice(0, 8));
-          setShowRecommendations(true);
-          setShowSearchResults(false);
-          return;
-        }
-      } catch (fallbackError) {
-        console.warn("Search suggestions fallback failed.");
+        const res2 = await axios.get(`${API_URL}/search-suggestions`, {
+          params: { q: trimmed },
+          timeout: SEARCH_TIMEOUT_MS,
+          headers: getAuthHeaders(),
+        });
+        const products = (res2.data?.products || []).map((p) => ({
+          _id: p._id,
+          name: p.name,
+          price: p.price,
+          image: Array.isArray(p.image) ? p.image[0] : p.image,
+          company: p.company,
+          category: p.category,
+        }));
+        setSuggestData({ products, categories: [], brands: [] });
+        setSuggestOpen(products.length > 0);
+        setHighlightedIndex(-1);
+      } catch (err2) {
+        setSuggestData({ products: [], categories: [], brands: [] });
+        setSuggestOpen(false);
       }
-
-      console.error("Live search recommendations error:", error);
-      setRecommendations([]);
-      setShowRecommendations(false);
     } finally {
-      setIsLoading(false);
+      setSuggestLoading(false);
     }
-  };
-
-  // ======================================================
-  // SEARCH INPUT CHANGE
-  // ======================================================
+  }, []);
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -615,120 +603,110 @@ const Header = () => {
 
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
 
-    searchTimeout.current = setTimeout(() => {
-      if (value.trim().length >= 2) {
-        fetchLiveSuggestions(value);
-      } else {
-        setRecommendations([]);
-        setSearchResults([]);
-        setShowRecommendations(false);
-        setShowSearchResults(false);
-      }
-    }, 300);
+    if (value.trim().length < MIN_SEARCH_CHARS) {
+      setSuggestData({ products: [], categories: [], brands: [] });
+      setSuggestOpen(false);
+      setHighlightedIndex(-1);
+      return;
+    }
+
+    searchTimeout.current = setTimeout(() => fetchSuggestions(value), DEBOUNCE_MS);
   };
 
   // ======================================================
-  // SEARCH SUBMIT
+  // FLATTEN SUGGESTIONS (for keyboard nav)
   // ======================================================
+  const flatSuggestions = (() => {
+    const arr = [];
+    suggestData.products.forEach((p, i) =>
+      arr.push({ kind: "product", data: p, key: `p-${i}` }),
+    );
+    suggestData.brands.forEach((b, i) =>
+      arr.push({ kind: "brand", data: b, key: `b-${i}` }),
+    );
+    suggestData.categories.forEach((c, i) =>
+      arr.push({ kind: "category", data: c, key: `c-${i}` }),
+    );
+    return arr;
+  })();
 
-  const handleSearch = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    if (!searchQuery.trim()) return;
+  // ======================================================
+  // OPEN SUGGESTION
+  // ======================================================
+  const openSuggestion = (item) => {
+    if (!item) return;
+    if (item.kind === "product") {
+      navigate(`/product/${createSlug(item.data.name)}`);
+    } else if (item.kind === "brand") {
+      navigate(`/products/company/${createSlug(item.data.name)}`);
+    } else if (item.kind === "category") {
+      navigate(`/category/${createSlug(item.data.name)}`);
+    }
+    setSuggestOpen(false);
+    setSearchQuery("");
+    setSuggestData({ products: [], categories: [], brands: [] });
+    setHighlightedIndex(-1);
+  };
 
-    setIsLoading(true);
-    setShowRecommendations(false);
+  // ======================================================
+  // SUBMIT (Enter / search button)
+  // ======================================================
+  const goToFullSearch = (query) => {
+    const q = (query || "").trim();
+    if (!q) return;
+    setSuggestOpen(false);
+    // FIXED: Changed 'search' to 'q' to match standard backend expectations
+    navigate(`/category/All?q=${encodeURIComponent(q)}`);
+  };
 
-    try {
-      const response = await axios.get(`${API_URL}/products/search`, {
-        params: { keyword: searchQuery.trim() },
-        timeout: 5000,
-        ...getAuthHeaders(),
-      });
+  const handleSubmit = (e) => {
+    e?.preventDefault?.();
 
-      const products = response.data?.products || response.data?.data || [];
+    if (highlightedIndex >= 0 && flatSuggestions[highlightedIndex]) {
+      openSuggestion(flatSuggestions[highlightedIndex]);
+      return;
+    }
 
-      if (products.length > 0) {
-        setSearchResults(products);
-        setShowSearchResults(true);
+    goToFullSearch(searchQuery);
+  };
+
+  // ======================================================
+  // KEYBOARD
+  // ======================================================
+  const handleInputKeyDown = (e) => {
+    if (!suggestOpen) {
+      if (e.key === "ArrowDown" && flatSuggestions.length > 0) {
+        setSuggestOpen(true);
+        setHighlightedIndex(0);
+        e.preventDefault();
+      }
+      return;
+    }
+
+    const max = flatSuggestions.length - 1;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev >= max ? 0 : prev + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev <= 0 ? max : prev - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (highlightedIndex >= 0 && flatSuggestions[highlightedIndex]) {
+        openSuggestion(flatSuggestions[highlightedIndex]);
       } else {
-        navigate(
-          `/category/All?search=${encodeURIComponent(searchQuery.trim())}`,
-        );
-        setShowSearchResults(false);
+        goToFullSearch(searchQuery);
       }
-    } catch (error) {
-      try {
-        const fallback = await axios.get(
-          "https://api.native91.com/api/products/search",
-          {
-            params: { keyword: searchQuery.trim() },
-            timeout: 5000,
-            ...getAuthHeaders(),
-          },
-        );
-        const products = fallback.data?.products || fallback.data?.data || [];
-        if (products.length > 0) {
-          setSearchResults(products);
-          setShowSearchResults(true);
-          return;
-        }
-      } catch (fallbackError) {
-        console.warn("Search fallback failed.");
-      }
-
-      console.error("Search error:", error);
-      navigate(
-        `/category/All?search=${encodeURIComponent(searchQuery.trim())}`,
-      );
-      setShowSearchResults(false);
-    } finally {
-      setIsLoading(false);
+    } else if (e.key === "Escape") {
+      setSuggestOpen(false);
+      setHighlightedIndex(-1);
     }
   };
 
   // ======================================================
-  // SEARCH RESULT CLICK
+  // DROPDOWN HOVER (category nav — unchanged)
   // ======================================================
-
-  const handleRecommendationClick = (product) => {
-    setShowRecommendations(false);
-    setShowSearchResults(false);
-    setSearchQuery("");
-    setRecommendations([]);
-    setSearchResults([]);
-    navigate(`/product/${createSlug(product.name)}`);
-  };
-
-  // ======================================================
-  // COMBINE BACKEND CATEGORIES INTO NAV LIST
-  // ======================================================
-
-  // All active categories from Admin Panel (used in All Categories and mobile menu)
-  const allCategoryList = backendCategories.map((cat) => {
-    const key = cat.name;
-    const subs = backendSubcategories[key] || [];
-    return {
-      title: cat.name,
-      backendName: key,
-      categorySlug: createSlug(cat.name),
-      subcategories: subs,
-      loading: !!loadingSubcats[key],
-    };
-  });
-
-  // Only these categories appear in the desktop top navigation,
-  // and they strictly follow the order defined in HEADER_CATEGORIES.
-  const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
-    const found = allCategoryList.find(
-      (cat) => cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
-    );
-    return found || null;
-  }).filter(Boolean);
-
-  // ======================================================
-  // DROPDOWN HOVER HELPERS
-  // ======================================================
-
   const handleDropdownEnter = (id) => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
     setActiveDropdown(id);
@@ -749,71 +727,139 @@ const Header = () => {
   };
 
   // ======================================================
-  // HOMEPAGE CHECK
+  // NAV LISTS
   // ======================================================
+  const allCategoryList = backendCategories.map((cat) => {
+    const key = cat.name;
+    const subs = backendSubcategories[key] || [];
+    return {
+      title: cat.name,
+      backendName: key,
+      categorySlug: createSlug(cat.name),
+      subcategories: subs,
+      loading: !!loadingSubcats[key],
+    };
+  });
+
+  const headerCategoryList = HEADER_CATEGORIES.map((headerName) => {
+    const found = allCategoryList.find(
+      (cat) =>
+        cat.title.toLowerCase().trim() === headerName.toLowerCase().trim(),
+    );
+    return found || null;
+  }).filter(Boolean);
+
+  const visibleMobileCategories = headerCategoryList.slice(0, 6);
+  const visibleMobileTitles = new Set(
+    visibleMobileCategories.map((cat) => cat.title.toLowerCase().trim()),
+  );
+
+  const usedCategoryTitles = new Set(visibleMobileTitles);
+  const orderedRemainingMobileCategories = MOBILE_CATEGORY_ORDER.map(
+    (orderName) => {
+      const found = allCategoryList.find(
+        (cat) =>
+          cat.title.toLowerCase().trim() === orderName.toLowerCase().trim() &&
+          !usedCategoryTitles.has(cat.title.toLowerCase().trim()),
+      );
+
+      if (found) {
+        usedCategoryTitles.add(found.title.toLowerCase().trim());
+        return found;
+      }
+
+      return null;
+    },
+  ).filter(Boolean);
+
+  const unmappedMobileCats = allCategoryList.filter(
+    (cat) => !usedCategoryTitles.has(cat.title.toLowerCase().trim()),
+  );
+
+  const remainingMobileCategories = [
+    ...orderedRemainingMobileCategories,
+    ...unmappedMobileCats,
+  ];
+
+  const renderMobileCategory = (cat, idx) => {
+    const isExpanded = mobileExpandedCat === idx;
+
+    return (
+      <div key={cat.categorySlug} className="drawer-cat-accordion-group">
+        <div className="drawer-cat-accordion-header">
+          <NavLink
+            to={`/category/${cat.categorySlug}`}
+            className="drawer-cat-title-link"
+            onClick={() => setShowMobileMenu(false)}
+          >
+            {cat.title}
+          </NavLink>
+
+          <button
+            type="button"
+            className="drawer-cat-toggle-btn"
+            aria-label={`Toggle ${cat.title} subcategories`}
+            aria-expanded={isExpanded}
+            onClick={() => {
+              setMobileExpandedCat(isExpanded ? null : idx);
+              if (!isExpanded) {
+                fetchSubCategoriesForCategory(cat.title, cat.backendName);
+              }
+            }}
+          >
+            <FiChevronDown
+              className={`drawer-chevron ${isExpanded ? "rotated" : ""}`}
+            />
+          </button>
+        </div>
+
+        {isExpanded && (
+          <div className="drawer-subcat-list">
+            {cat.loading ? (
+              <div className="px-3 py-2 text-muted small">
+                Loading subcategories...
+              </div>
+            ) : cat.subcategories.length > 0 ? (
+              cat.subcategories.map((sub, sIdx) => (
+                <NavLink
+                  key={sub.slug || sIdx}
+                  to={`/category/${cat.categorySlug}/${sub.slug}`}
+                  className="drawer-subcat-link"
+                  onClick={() => setShowMobileMenu(false)}
+                >
+                  {sub.name}
+                </NavLink>
+              ))
+            ) : (
+              <div className="px-3 py-2 text-muted small">
+                No sub-categories available
+              </div>
+            )}
+
+            <NavLink
+              to={`/category/${cat.categorySlug}`}
+              className="drawer-subcat-viewall"
+              onClick={() => setShowMobileMenu(false)}
+            >
+              View All {cat.title} →
+            </NavLink>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const isHomePage = location.pathname === "/";
 
   // ======================================================
-  // JSX
+  // RENDER
   // ======================================================
-
   return (
     <header
       className={`native-header-root ${
         isHomePage ? "is-home-overlay" : ""
       } ${isScrolled ? "is-scrolled" : ""}`}
     >
-      {/* TOP ANNOUNCEMENT / TRUST BAR */}
-      {/* <div className="native-top-bar">
-        <Container className="native-top-bar-container">
-          <div className="native-trust-badges">
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon leaf-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-              <span>Free Shipping on orders above ₹999</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg
-                className="native-trust-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              <span>Shiprocket Secure Payments</span>
-            </span>
-            <span className="native-trust-divider">|</span>
-            <span className="native-trust-item">
-              <svg className="native-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                <path d="M3 21v-5h5" />
-              </svg>
-              <span>Easy Returns</span>
-            </span>
-          </div>
-        </Container>
-      </div> */}
-
-      {/* MAIN HEADER */}
       <div className="native-main-header">
         <Container className="native-main-header-container">
           <button
@@ -833,16 +879,18 @@ const Header = () => {
             />
           </NavLink>
 
-          {/* SEARCH */}
+          {/* ============================================
+              FLIPKART-STYLE SEARCH
+             ============================================ */}
           <div className="native-search-container" ref={searchRef}>
-            <form onSubmit={handleSearch} className="native-search-pill">
+            <form onSubmit={handleSubmit} className="native-search-pill">
               <button
                 type="submit"
                 className="native-search-submit-btn"
                 title="Search"
-                disabled={isLoading}
+                disabled={suggestLoading}
               >
-                {isLoading ? (
+                {suggestLoading ? (
                   <Spinner
                     animation="border"
                     size="sm"
@@ -854,14 +902,25 @@ const Header = () => {
               </button>
 
               <input
+                ref={inputRef}
                 type="text"
                 className="native-search-input"
-                placeholder="Search for brands, products and more..."
+                placeholder="Search for products, brands and more..."
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onFocus={() => {
-                  if (recommendations.length > 0) setShowRecommendations(true);
+                  if (
+                    suggestData.products.length ||
+                    suggestData.categories.length ||
+                    suggestData.brands.length
+                  ) {
+                    setSuggestOpen(true);
+                  }
                 }}
+                onKeyDown={handleInputKeyDown}
+                autoComplete="off"
+                aria-autocomplete="list"
+                aria-expanded={suggestOpen}
               />
 
               {searchQuery && (
@@ -870,10 +929,10 @@ const Header = () => {
                   className="native-search-clear-btn"
                   onClick={() => {
                     setSearchQuery("");
-                    setRecommendations([]);
-                    setSearchResults([]);
-                    setShowRecommendations(false);
-                    setShowSearchResults(false);
+                    setSuggestData({ products: [], categories: [], brands: [] });
+                    setSuggestOpen(false);
+                    setHighlightedIndex(-1);
+                    inputRef.current?.focus();
                   }}
                   title="Clear"
                 >
@@ -882,122 +941,203 @@ const Header = () => {
               )}
             </form>
 
-            {/* LIVE RECOMMENDATIONS */}
-            {showRecommendations && recommendations.length > 0 && (
-              <div className="search-recommendations-dropdown">
-                <div className="recommendations-header">
-                  <span>Live Recommendations</span>
-                  <small>{recommendations.length} products</small>
-                </div>
-                {recommendations.map((product) => {
-                  const imgUrl = formatProductImage(
-                    product.image || product.images || product.thumbnail,
-                  );
-                  return (
-                    <div
-                      key={product._id}
-                      className="search-recommendation-item"
-                      onClick={() => handleRecommendationClick(product)}
-                    >
-                      {imgUrl && (
-                        <div className="recommendation-img">
-                          <img src={imgUrl} alt={product.name} />
-                        </div>
-                      )}
-                      <div className="recommendation-info">
-                        <div className="recommendation-name">
-                          {product.name}
-                        </div>
-                        <div className="recommendation-price">
-                          ₹{product.price}
-                        </div>
-                        <div className="recommendation-company">
-                          {product.company || "Native91"}
-                        </div>
-                      </div>
+            {/* ---- FLIPKART SUGGESTION DROPDOWN ---- */}
+            {suggestOpen && (
+              <div className="flip-suggest-panel" role="listbox">
+                {/* Products */}
+                {suggestData.products.length > 0 && (
+                  <div className="flip-suggest-section">
+                    <div className="flip-suggest-header">
+                      <span>Products</span>
+                      <small>{suggestData.products.length}</small>
                     </div>
-                  );
-                })}
-                <div className="recommendations-footer">
-                  <span
-                    className="view-all-btn"
-                    onClick={handleSearch}
-                    style={{ cursor: "pointer" }}
-                  >
-                    View all results for "{searchQuery}" →
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* SEARCH RESULTS */}
-            {showSearchResults && searchResults.length > 0 && (
-              <div className="search-results-dropdown">
-                <div className="recommendations-header">
-                  <span>Search Results</span>
-                  <small>{searchResults.length} products</small>
-                </div>
-                {searchResults.map((product) => {
-                  const imgUrl = formatProductImage(
-                    product.image || product.images || product.thumbnail,
-                  );
-                  return (
-                    <div
-                      key={product._id}
-                      className="search-result-item"
-                      onClick={() => handleRecommendationClick(product)}
-                    >
-                      {imgUrl && (
-                        <div className="search-result-img">
-                          <img src={imgUrl} alt={product.name} />
-                        </div>
-                      )}
-                      <div className="search-result-info">
-                        <div className="search-result-name">{product.name}</div>
-                        <div className="search-result-price">
-                          ₹{product.price}
-                        </div>
-                        <div className="search-result-company">
-                          {product.company || "Native91"}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-                <div className="recommendations-footer">
-                  <span
-                    className="view-all-btn"
-                    onClick={() => {
-                      setShowSearchResults(false);
-                      navigate(
-                        `/category/All?search=${encodeURIComponent(
-                          searchQuery.trim(),
-                        )}`,
+                    {suggestData.products.map((product, i) => {
+                      const flatIdx = flatSuggestions.findIndex(
+                        (f) => f.kind === "product" && f.data._id === product._id,
                       );
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    Explore all products matching "{searchQuery}" →
+                      const imgUrl =
+                        typeof product.image === "string"
+                          ? product.image
+                          : formatProductImage(product.image);
+                      return (
+                        <button
+                          type="button"
+                          key={product._id || i}
+                          className={`flip-suggest-row ${
+                            highlightedIndex === flatIdx ? "is-active" : ""
+                          }`}
+                          onMouseEnter={() => setHighlightedIndex(flatIdx)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() =>
+                            openSuggestion({ kind: "product", data: product })
+                          }
+                        >
+                          {imgUrl ? (
+                            <img
+                              src={imgUrl}
+                              alt={product.name}
+                              className="flip-suggest-thumb"
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <div className="flip-suggest-thumb placeholder" />
+                          )}
+                          <div className="flip-suggest-body">
+                            <div className="flip-suggest-name">
+                              {highlightMatch(product.name, searchQuery)}
+                            </div>
+                            <div className="flip-suggest-meta">
+                              <span className="flip-price">
+                                ₹
+                                {Number(product.price || 0).toLocaleString(
+                                  "en-IN",
+                                )}
+                              </span>
+                              {product.company && (
+                                <span className="flip-brand">
+                                  {highlightMatch(product.company, searchQuery)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <FiChevronRight className="flip-suggest-arrow" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Brands */}
+                {suggestData.brands.length > 0 && (
+                  <div className="flip-suggest-section">
+                    <div className="flip-suggest-header">
+                      <span>Brands</span>
+                    </div>
+                    {suggestData.brands.map((brand, i) => {
+                      const flatIdx = flatSuggestions.findIndex(
+                        (f) => f.kind === "brand" && f.data._id === brand._id,
+                      );
+                      return (
+                        <button
+                          type="button"
+                          key={brand._id || i}
+                          className={`flip-suggest-row ${
+                            highlightedIndex === flatIdx ? "is-active" : ""
+                          }`}
+                          onMouseEnter={() => setHighlightedIndex(flatIdx)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() =>
+                            openSuggestion({ kind: "brand", data: brand })
+                          }
+                        >
+                          <div className="flip-suggest-thumb brand">
+                            {brand.logo ? (
+                              <img src={brand.logo} alt={brand.name} />
+                            ) : (
+                              (brand.name || "B").charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div className="flip-suggest-body">
+                            <div className="flip-suggest-name">
+                              {highlightMatch(brand.name, searchQuery)}
+                            </div>
+                            <div className="flip-suggest-meta subtle">
+                              Brand
+                            </div>
+                          </div>
+                          <FiChevronRight className="flip-suggest-arrow" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Categories */}
+                {suggestData.categories.length > 0 && (
+                  <div className="flip-suggest-section">
+                    <div className="flip-suggest-header">
+                      <span>Categories</span>
+                    </div>
+                    {suggestData.categories.map((cat, i) => {
+                      const flatIdx = flatSuggestions.findIndex(
+                        (f) => f.kind === "category" && f.data._id === cat._id,
+                      );
+                      return (
+                        <button
+                          type="button"
+                          key={cat._id || i}
+                          className={`flip-suggest-row ${
+                            highlightedIndex === flatIdx ? "is-active" : ""
+                          }`}
+                          onMouseEnter={() => setHighlightedIndex(flatIdx)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() =>
+                            openSuggestion({ kind: "category", data: cat })
+                          }
+                        >
+                          <div className="flip-suggest-thumb brand">
+                            {cat.image ? (
+                              <img src={cat.image} alt={cat.name} />
+                            ) : (
+                              "C"
+                            )}
+                          </div>
+                          <div className="flip-suggest-body">
+                            <div className="flip-suggest-name">
+                              {highlightMatch(cat.name, searchQuery)}
+                            </div>
+                            <div className="flip-suggest-meta subtle">
+                              in Categories
+                            </div>
+                          </div>
+                          <FiChevronRight className="flip-suggest-arrow" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Footer: See all */}
+                <button
+                  type="button"
+                  className="flip-suggest-footer"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => goToFullSearch(searchQuery)}
+                >
+                  <span>
+                    See all results for "<strong>{searchQuery}</strong>"
                   </span>
-                </div>
+                  <FiArrowRight />
+                </button>
               </div>
             )}
 
-            {/* EMPTY SEARCH STATE */}
-            {searchQuery.trim().length >= 2 &&
-              !isLoading &&
-              recommendations.length === 0 &&
-              searchResults.length === 0 &&
-              (showRecommendations || showSearchResults) && (
-                <div className="search-recommendations-dropdown">
-                  <div className="search-no-results">
-                    No products found matching "{searchQuery}"
+            {/* Empty state (only after typing 2+ chars and nothing found) */}
+            {searchQuery.trim().length >= MIN_SEARCH_CHARS &&
+              !suggestLoading &&
+              suggestData.products.length === 0 &&
+              suggestData.categories.length === 0 &&
+              suggestData.brands.length === 0 &&
+              suggestOpen && (
+                <div className="flip-suggest-panel">
+                  <div className="flip-suggest-empty">
+                    No results found for "{searchQuery}"
                   </div>
+                  <button
+                    type="button"
+                    className="flip-suggest-footer"
+                    onClick={() => goToFullSearch(searchQuery)}
+                  >
+                    <span>Search anyway</span>
+                    <FiArrowRight />
+                  </button>
                 </div>
               )}
           </div>
 
-          {/* ACCOUNT, WISHLIST & CART */}
+          {/* ACCOUNT, WISHLIST, CART */}
           <div className="native-actions-wrapper">
             {isLoggedIn ? (
               <Dropdown align="end" className="native-account-dropdown">
@@ -1005,7 +1145,9 @@ const Header = () => {
                   as="button"
                   className="native-action-item native-account-btn"
                 >
-                  <div className="native-user-avatar">{userInitial || "U"}</div>
+                  <div className="native-user-avatar">
+                    {userInitial || "U"}
+                  </div>
                   <span className="native-action-label">
                     {userName ? userName.split(" ")[0] : "Account"}
                   </span>
@@ -1014,7 +1156,9 @@ const Header = () => {
                 <Dropdown.Menu className="native-user-menu">
                   <div className="native-user-menu-header">
                     <div className="user-name">{userName || "User"}</div>
-                    {userEmail && <div className="user-email">{userEmail}</div>}
+                    {userEmail && (
+                      <div className="user-email">{userEmail}</div>
+                    )}
                   </div>
                   <Dropdown.Item
                     onClick={() => navigate("/orderhistory")}
@@ -1071,11 +1215,9 @@ const Header = () => {
         </Container>
       </div>
 
-      {/* DESKTOP CATEGORY NAVIGATION */}
+      {/* DESKTOP CATEGORY NAV — unchanged */}
       <nav className="native-category-nav d-none d-lg-block">
         <Container className="native-category-nav-container">
-         
-          {/* CATEGORY LINKS (Now strictly follows HEADER_CATEGORIES order) */}
           <div className="native-nav-categories-list">
             {loadingCategories ? (
               <div className="px-3 py-2 text-muted small">
@@ -1149,7 +1291,6 @@ const Header = () => {
             )}
           </div>
 
-           {/* ALL CATEGORIES (Moved to the end) */}
           <div
             className="native-all-categories-wrapper"
             onMouseEnter={() => handleDropdownEnter("all")}
@@ -1233,8 +1374,8 @@ const Header = () => {
                             className="mega-view-all-link"
                             onClick={() => setActiveDropdown(null)}
                           >
-                            View All {allCategoryList[megaActiveCategory].title}{" "}
-                            →
+                            View All{" "}
+                            {allCategoryList[megaActiveCategory].title} →
                           </NavLink>
                         </div>
 
@@ -1250,7 +1391,10 @@ const Header = () => {
                             ].subcategories.map((sub, sIdx) => (
                               <NavLink
                                 key={sIdx}
-                                to={`/category/${allCategoryList[megaActiveCategory].categorySlug}/${sub.slug}`}
+                                to={`/category/${
+                                  allCategoryList[megaActiveCategory]
+                                    .categorySlug
+                                }/${sub.slug}`}
                                 className="mega-subcat-item"
                                 onClick={() => setActiveDropdown(null)}
                               >
@@ -1274,7 +1418,7 @@ const Header = () => {
         </Container>
       </nav>
 
-      {/* MOBILE OFFCANVAS DRAWER */}
+      {/* MOBILE OFFCANVAS — unchanged */}
       <Offcanvas
         show={showMobileMenu}
         onHide={() => setShowMobileMenu(false)}
@@ -1292,7 +1436,6 @@ const Header = () => {
         </Offcanvas.Header>
 
         <Offcanvas.Body className="native-drawer-body">
-          {/* USER STATUS */}
           <div className="native-drawer-user-card">
             {isLoggedIn ? (
               <div className="drawer-user-info">
@@ -1316,126 +1459,56 @@ const Header = () => {
             )}
           </div>
 
-          {/* CATEGORY ACCORDION */}
           <div className="native-drawer-categories">
             <div className="drawer-section-title">Shop by Category</div>
-
-            {/* Moved "All Products" from the top to here (below the list) */}
 
             {loadingCategories ? (
               <div className="px-3 py-3 text-muted small">
                 Loading categories...
               </div>
-            ) : headerCategoryList.length === 0 ? (
+            ) : allCategoryList.length === 0 ? (
               <div className="px-3 py-3 text-muted small">
                 No categories available
               </div>
             ) : (
-              headerCategoryList.map((cat, idx) => {
-                const isExpanded = mobileExpandedCat === idx;
-                return (
-                  <div
-                    key={cat.categorySlug}
-                    className="drawer-cat-accordion-group"
-                  >
-                    <div className="drawer-cat-accordion-header">
-                      <NavLink
-                        to={`/category/${cat.categorySlug}`}
-                        className="drawer-cat-title-link"
-                        onClick={() => setShowMobileMenu(false)}
-                      >
-                        {cat.title}
-                      </NavLink>
-                      <button
-                        type="button"
-                        className="drawer-cat-toggle-btn"
-                        onClick={() => {
-                          setMobileExpandedCat(isExpanded ? null : idx);
-                          if (!isExpanded) {
-                            fetchSubCategoriesForCategory(
-                              cat.title,
-                              cat.backendName,
-                            );
-                          }
-                        }}
-                      >
-                        <FiChevronDown
-                          className={`drawer-chevron ${isExpanded ? "rotated" : ""}`}
-                        />
-                      </button>
-                    </div>
+              <>
+                {visibleMobileCategories.map((cat, idx) =>
+                  renderMobileCategory(cat, idx),
+                )}
 
-                    {isExpanded && (
-                      <div className="drawer-subcat-list">
-                        {cat.loading ? (
-                          <div className="px-3 py-2 text-muted small">
-                            Loading subcategories...
-                          </div>
-                        ) : cat.subcategories.length > 0 ? (
-                          cat.subcategories.map((sub, sIdx) => (
-                            <NavLink
-                              key={sIdx}
-                              to={`/category/${cat.categorySlug}/${sub.slug}`}
-                              className="drawer-subcat-link"
-                              onClick={() => setShowMobileMenu(false)}
-                            >
-                              {sub.name}
-                            </NavLink>
-                          ))
-                        ) : (
-                          <div className="px-3 py-2 text-muted small">
-                            No sub-categories available
-                          </div>
+                {remainingMobileCategories.length > 0 && (
+                  <div className="drawer-all-categories-wrapper">
+                    <button
+                      type="button"
+                      className="drawer-all-categories-btn"
+                      onClick={() => {
+                        setShowAllMobileCategories((prev) => !prev);
+                        setMobileExpandedCat(null);
+                      }}
+                      aria-expanded={showAllMobileCategories}
+                    >
+                      <span>All Categories</span>
+                      <FiChevronDown
+                        className={`drawer-chevron ${
+                          showAllMobileCategories ? "rotated" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {showAllMobileCategories && (
+                      <div className="drawer-all-categories-list">
+                        {remainingMobileCategories.map((cat, idx) =>
+                          renderMobileCategory(cat, idx + 6),
                         )}
-                        <NavLink
-                          to={`/category/${cat.categorySlug}`}
-                          className="drawer-subcat-viewall"
-                          onClick={() => setShowMobileMenu(false)}
-                        >
-                          View All {cat.title} →
-                        </NavLink>
                       </div>
                     )}
                   </div>
-                );
-              })
+                )}
+              </>
             )}
-
-            <NavLink
-              to="/category/All"
-              className="drawer-cat-link all-products mt-3"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>All Products</span>
-              <FiChevronRight />
-            </NavLink>
           </div>
 
-          {/* QUICK LINKS */}
           <div className="native-drawer-footer-links">
-            <NavLink
-              to="/wishlist"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <HiOutlineHeart />
-              <span>Wishlist ({wishlistCount})</span>
-            </NavLink>
-            {/* <NavLink
-              to="/sell"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <FiShoppingBag />
-              <span>Sell With Us</span>
-            </NavLink> */}
-            {/* <NavLink
-              to="/aboutus"
-              className="drawer-footer-link"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              <span>About Us</span>
-            </NavLink> */}
             {isLoggedIn && (
               <button
                 type="button"

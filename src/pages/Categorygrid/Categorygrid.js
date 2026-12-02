@@ -1,3 +1,5 @@
+
+
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import {
@@ -34,15 +36,25 @@ const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
 const ADMIN_CATEGORY_API = "https://api-admin.native91.com/api/category";
 
+// Inline SVG placeholder (never fails, works offline)
+const PLACEHOLDER_IMG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
+      <rect width="100%" height="100%" fill="#f5f1ea"/>
+      <text x="50%" y="50%" font-family="serif" font-size="28" fill="#b8a98c" text-anchor="middle" dominant-baseline="middle">Native91</text>
+    </svg>`
+  );
+
 const formatImagePath = (image) => {
-  if (!image) return "/images/placeholder.png";
+  if (!image) return PLACEHOLDER_IMG;
   let imgPath = image;
   if (Array.isArray(image)) {
-    if (image.length === 0) return "/images/placeholder.png";
+    if (image.length === 0) return PLACEHOLDER_IMG;
     imgPath = image[0];
   }
-  if (typeof imgPath !== "string") return "/images/placeholder.png";
-  if (imgPath.trim() === "") return "/images/placeholder.png";
+  if (typeof imgPath !== "string") return PLACEHOLDER_IMG;
+  if (imgPath.trim() === "") return PLACEHOLDER_IMG;
   if (imgPath.startsWith("http")) return imgPath;
   if (imgPath.startsWith("/uploads")) return `${VENDOR_BEND_URL}${imgPath}`;
   if (imgPath.startsWith("/images")) return imgPath;
@@ -56,7 +68,7 @@ const cleanSubcategoryName = (name) => {
     .trim();
 };
 
-// 🎯 FIXED: Removed "/public" from all image paths
+// ✅ Trimmed trailing spaces from paths
 const CATEGORY_HERO_DATA = {
   "beauty & wellness": {
     copy: "Thoughtful care from Indian brands, chosen to make everyday rituals feel a little more special.",
@@ -64,7 +76,7 @@ const CATEGORY_HERO_DATA = {
     mobileImg: "/images/beauty-personal-care-mobile.webp",
   },
   "organic food & healthy snacks": {
-    copy: "Discover feel-good pantry favourites and nourishing snacks made by India’s independent food brands.",
+    copy: "Discover feel-good pantry favourites and nourishing snacks made by India's independent food brands.",
     desktopImg: "/images/organic-food-healthy-snacks-desktop.webp",
     mobileImg: "/images/organic-food-healthy-snacks-mobile.webp",
   },
@@ -75,7 +87,7 @@ const CATEGORY_HERO_DATA = {
   },
   "gifts & hampers": {
     copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
-    desktopImg: "/images/gifts-hampers-desktop.webp ",
+    desktopImg: "/images/gifts-hampers-desktop.webp", // ✅ removed trailing space
     mobileImg: "/images/gifts-hampers-mobile.webp",
   },
   "handmade home decor": {
@@ -110,7 +122,6 @@ const CATEGORY_HERO_DATA = {
   },
 };
 
-// 🎯 FIXED: Removed "/public" from fallback image paths
 const DEFAULT_HERO_DATA = {
   copy: "Discover a thoughtfully curated collection of beautiful pieces to style your space and make it truly yours.",
   desktopImg: "/images/default-category-desktop.webp",
@@ -118,10 +129,14 @@ const DEFAULT_HERO_DATA = {
 };
 
 const CategoryProducts = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation(); // 🆕 Added 'search' from useLocation
   const { categoryName: categorySlug, subCategoryName: subCategorySlug } =
     useParams();
   const navigate = useNavigate();
+
+  // 🆕 Extract Search Query from URL
+  const queryParams = new URLSearchParams(search);
+  const searchQuery = queryParams.get("q") || queryParams.get("search") || "";
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -186,7 +201,7 @@ const CategoryProducts = () => {
     setFilteredProducts([]);
     setLoading(true);
     setResolvingNames(true);
-  }, [categorySlug, subCategorySlug]);
+  }, [categorySlug, subCategorySlug, searchQuery]); // 🆕 Added searchQuery dependency
 
   useEffect(() => {
     const resolveSlugs = async () => {
@@ -263,6 +278,8 @@ const CategoryProducts = () => {
     resolveSlugs();
   }, [categorySlug, subCategorySlug]);
 
+  // 🆕 UPDATED FETCH LOGIC
+   // 🆕 UPDATED FETCH LOGIC
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -271,46 +288,57 @@ const CategoryProducts = () => {
 
     const fetchProducts = async () => {
       try {
-        let url = `${API_URL}/products`;
-        let response = await axios.get(url);
-        let allProducts = response.data || [];
+        const params = {};
 
-        if (decodedCategory !== "All") {
-          allProducts = allProducts.filter(
-            (p) =>
-              p.category &&
-              p.category.toLowerCase() === decodedCategory.toLowerCase(),
-          );
+        // 🆕 FIX 1: Only send category if it's NOT "All"
+        if (decodedCategory && decodedCategory !== "All") {
+          params.category = decodedCategory;
         }
 
+        // 🆕 FIX 2: Only send subcategory if it actually exists
+        if (decodedSubCategory) {
+          params.subcategory = decodedSubCategory;
+        }
+
+        // 🆕 FIX 3: Send Search Query as 'q'
+        if (searchQuery) {
+          params.q = searchQuery;
+        }
+
+        console.log("API Request Params:", params); // Check console to verify 'q' is sent
+
+        // Send params to backend
+        const response = await axios.get(`${API_URL}/products`, { params });
+        
+        let allProducts = response.data || [];
+        
+        // Fallback frontend filter for Subcategory (safety net)
         if (decodedSubCategory) {
           const targetSub = decodedSubCategory.toLowerCase().trim();
-
           allProducts = allProducts.filter((p) => {
             const allSubs = [];
             if (p.subCategory) allSubs.push(p.subCategory);
             if (p.subcategory) allSubs.push(p.subcategory);
-            if (Array.isArray(p.subCategories))
-              allSubs.push(...p.subCategories);
-            if (Array.isArray(p.subcategories))
-              allSubs.push(...p.subcategories);
-
-            if (
-              p.categorySubcategoryMap &&
-              typeof p.categorySubcategoryMap === "object"
-            ) {
+            if (Array.isArray(p.subCategories)) allSubs.push(...p.subCategories);
+            if (Array.isArray(p.subcategories)) allSubs.push(...p.subcategories);
+            if (p.categorySubcategoryMap && typeof p.categorySubcategoryMap === "object") {
               Object.values(p.categorySubcategoryMap).forEach((arr) => {
                 if (Array.isArray(arr)) allSubs.push(...arr);
               });
             }
-
-            const cleanSubs = allSubs
-              .filter(Boolean)
-              .map((s) => cleanSubcategoryName(s).toLowerCase())
-              .filter(Boolean);
-
+            const cleanSubs = allSubs.filter(Boolean).map((s) => cleanSubcategoryName(s).toLowerCase()).filter(Boolean);
             return cleanSubs.includes(targetSub);
           });
+        }
+
+        // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
+        if (searchQuery) {
+             const lowerQ = searchQuery.toLowerCase();
+             allProducts = allProducts.filter(p => 
+                 (p.name && p.name.toLowerCase().includes(lowerQ)) || 
+                 (p.company && p.company.toLowerCase().includes(lowerQ)) ||
+                 (p.category && p.category.toLowerCase().includes(lowerQ))
+             );
         }
 
         setProducts(allProducts);
@@ -326,7 +354,7 @@ const CategoryProducts = () => {
     };
 
     fetchProducts();
-  }, [decodedCategory, decodedSubCategory, resolvingNames, fetchWishlist]);
+  }, [decodedCategory, decodedSubCategory, resolvingNames, fetchWishlist, searchQuery]);
 
   useEffect(() => {
     const fetchCategoriesAndSubs = async () => {
@@ -618,7 +646,7 @@ const CategoryProducts = () => {
     if (decodedCategory && decodedCategory !== "All") {
       navigate(`/category/${createSlug(decodedCategory)}`);
     } else {
-      navigate(`/product`);
+      navigate("/product");
     }
     setShowMobileFilters(false);
   };
@@ -647,12 +675,20 @@ const CategoryProducts = () => {
 
   const categorySubCategories = getCategorySubCategories();
 
+  // ✅ FIX #1: show the category hero even on subcategory pages
   const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
-  const isSpecificCategory = !decodedSubCategory && activeCategoryKey !== "all";
-  
-  const currentHeroData = isSpecificCategory && CATEGORY_HERO_DATA[activeCategoryKey]
-    ? CATEGORY_HERO_DATA[activeCategoryKey]
-    : DEFAULT_HERO_DATA;
+  const isSpecificCategory = activeCategoryKey !== "all";
+
+  const currentHeroData =
+    isSpecificCategory && CATEGORY_HERO_DATA[activeCategoryKey]
+      ? CATEGORY_HERO_DATA[activeCategoryKey]
+      : DEFAULT_HERO_DATA;
+
+  // ✅ FIX #3: single reusable onError handler for hero images
+  const handleHeroError = (e) => {
+    e.target.onerror = null;
+    e.target.src = PLACEHOLDER_IMG;
+  };
 
   if (resolvingNames || loading) {
     return (
@@ -681,13 +717,13 @@ const CategoryProducts = () => {
         <div className="beauty-hero-desktop">
           <img
             src={currentHeroData.desktopImg}
-            alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
+            alt={
+              decodedCategory !== "All"
+                ? decodedCategory
+                : "Category Collection"
+            }
             className="beauty-hero-image"
-            onError={(e) => {
-              // Fallback in case the specific image is missing
-              e.target.onerror = null;
-              e.target.src = "/images/placeholder.png"; 
-            }}
+            onError={handleHeroError}
           />
 
           <Container className="beauty-hero-container">
@@ -706,13 +742,13 @@ const CategoryProducts = () => {
         <div className="beauty-hero-mobile">
           <img
             src={currentHeroData.mobileImg}
-            alt={decodedCategory !== "All" ? decodedCategory : "Category Collection"}
+            alt={
+              decodedCategory !== "All"
+                ? decodedCategory
+                : "Category Collection"
+            }
             className="beauty-hero-image"
-            onError={(e) => {
-              // Fallback in case the specific image is missing
-              e.target.onerror = null;
-              e.target.src = "/images/placeholder.png"; 
-            }}
+            onError={handleHeroError}
           />
 
           <div className="beauty-mobile-content">
@@ -733,9 +769,11 @@ const CategoryProducts = () => {
             <Container>
               <div className="hero-content text-center">
                 <h1 className="hero-title funnel-sans">
-                  {decodedSubCategory || decodedCategory}
+                  {searchQuery
+                    ? `Search Results for "${searchQuery}"`
+                    : decodedSubCategory || decodedCategory}
                 </h1>
-                {decodedSubCategory && (
+                {decodedSubCategory && !searchQuery && (
                   <p className="hero-breadcrumb">
                     <span
                       onClick={() =>
@@ -929,7 +967,9 @@ const CategoryProducts = () => {
                 <div className="text-center py-5">
                   <h5>No products found</h5>
                   <p className="text-muted">
-                    {decodedSubCategory
+                    {searchQuery
+                      ? `No products found for "${searchQuery}"`
+                      : decodedSubCategory
                       ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
                       : `No products found in "${decodedCategory}"`}
                   </p>
@@ -984,7 +1024,7 @@ const CategoryProducts = () => {
                                 src={imageUrl}
                                 onError={(e) => {
                                   e.target.onerror = null;
-                                  e.target.src = "/images/placeholder.png";
+                                  e.target.src = PLACEHOLDER_IMG;
                                 }}
                               />
 
