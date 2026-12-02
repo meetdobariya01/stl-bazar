@@ -38,10 +38,10 @@ const NativeHero = () => {
             Stories from across India.
           </p>
 
-          <NavLink to="/category/All" className="home-hero-cta">
+         {/* <NavLink to="/category/All" className="home-hero-cta">
             <span>Explore the Collection</span>
             <span aria-hidden="true">→</span>
-          </NavLink>
+          </NavLink>*/}
         </div>
       </Container>
     </section>

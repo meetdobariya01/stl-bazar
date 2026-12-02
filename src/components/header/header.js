@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Container, Offcanvas, Dropdown, Spinner } from "react-bootstrap";
 import {
@@ -1317,14 +1318,14 @@ const Header = () => {
               >
                 <div className="mega-menu-inner">
                   <div className="mega-menu-categories-col">
-                    <NavLink
-                      to="/category/All"
+                    {/* <NavLink
+                      to=""
                       className="mega-cat-item is-all"
                       onClick={() => setActiveDropdown(null)}
                     >
                       <span>All Products</span>
                       <FiChevronRight className="mega-arrow" />
-                    </NavLink>
+                    </NavLink> */}
 
                     {loadingCategories ? (
                       <div className="px-3 py-3 text-muted small">
