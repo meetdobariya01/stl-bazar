@@ -55,7 +55,7 @@ const products = [
 
 const ReletedProduct = () => {
   return (
-    <section className="featured-products-section">
+    <section className="featured-products-section container">
       <div className="container-fluid px-3 px-lg-4">
         <h2 className="featured-products-heading funnel-sans container mb-4">
           Related Products

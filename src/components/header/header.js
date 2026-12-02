@@ -1213,7 +1213,7 @@ const Header = () => {
                 <div className="mega-menu-inner">
                   <div className="mega-menu-categories-col">
                     <NavLink
-                      to="/category/All"
+                      to=""
                       className="mega-cat-item is-all"
                       onClick={() => setActiveDropdown(null)}
                     >
