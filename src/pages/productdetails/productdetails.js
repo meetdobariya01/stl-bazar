@@ -1541,12 +1541,12 @@ const Productdetails = () => {
               >
                 Try Again
               </Button>
-              <Button
+              {/* <Button
                 variant="outline-success"
                 onClick={() => navigate("/category/All")}
               >
                 Browse All Products
-              </Button>
+              </Button> */}
             </div>
           </div>
         </div>
@@ -2398,9 +2398,9 @@ const Productdetails = () => {
                   </div>
                 )}
 
-                <p className="tax-text">
-                  Inclusive of all taxes | Free shipping on orders above ₹1499
-                </p>
+                {/* <p className="tax-text">
+                  Inclusive of all taxes | Free shipping on orders above ₹1499========
+                </p> */}
 
                 {/* COUPONS SECTION */}
                 {vendorCoupons.length > 0 && !couponLoading && (

@@ -6,45 +6,139 @@ import "./reletedproduct.css";
 const API_BASE =
   process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-// Normalize category and subcategory values
 const normalize = (value) =>
   String(value || "")
     .trim()
     .toLowerCase()
     .replace(/\s+/g, " ");
 
-// Create URL slug from product name
-const createSlug = (name) => {
-  return String(name || "")
+// Get products from API response
+const getProducts = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.products)) return data.products;
+  if (Array.isArray(data?.data?.products)) return data.data.products;
+  if (Array.isArray(data?.data)) return data.data;
+  return [];
+};
+
+// Get product name
+const getProductName = (product) =>
+  product?.name ||
+  product?.ProductName ||
+  product?.productName ||
+  "Product";
+
+// Generate URL slug from product name
+const createSlug = (name) =>
+  String(name || "")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-};
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
-// Get products from API response
-const getProducts = (data) => {
-  if (Array.isArray(data)) return data;
-
-  return data?.products || data?.data?.products || [];
-};
-
-// Get product name
-const getProductName = (product) => {
-  return product?.name || product?.ProductName || "Product";
-};
-
-// Generate product URL
+// Get actual product slug
 const getProductSlug = (product) => {
-  const productName = getProductName(product);
-
-  return (
+  const slug =
     product?._slug ||
     product?.slug ||
-    createSlug(productName) ||
-    product?._id
-  );
+    product?.productSlug;
+
+  if (slug) return String(slug).trim();
+
+  // Fallback to product name slug, NEVER MongoDB ID
+  return createSlug(getProductName(product));
+};
+
+// Get company/vendor identity
+const getCompanyId = (product) => {
+  const company =
+    product?.company ||
+    product?.vendor ||
+    product?.vendorId ||
+    product?.companyId ||
+    product?.brand;
+
+  if (!company) return "unknown";
+
+  if (typeof company === "object") {
+    return String(
+      company._id ||
+      company.id ||
+      company.name ||
+      company.companyName ||
+      "unknown"
+    ).toLowerCase();
+  }
+
+  return String(company).trim().toLowerCase();
+};
+
+// Prioritize different companies
+const getDifferentCompanyProducts = (products, limit = 6) => {
+  const selected = [];
+  const remaining = [];
+  const usedCompanies = new Set();
+
+  products.forEach((product) => {
+    const companyId = getCompanyId(product);
+
+    if (!usedCompanies.has(companyId)) {
+      usedCompanies.add(companyId);
+      selected.push(product);
+    } else {
+      remaining.push(product);
+    }
+  });
+
+  return [...selected, ...remaining].slice(0, limit);
+};
+
+// Get category names
+const getCategoryNames = (product) => {
+  const categories = [
+    product?.category,
+    ...(Array.isArray(product?.categories)
+      ? product.categories
+      : []),
+  ];
+
+  return categories
+    .flat()
+    .map((item) =>
+      normalize(
+        typeof item === "object"
+          ? item?.name || item?.categoryName
+          : item
+      )
+    )
+    .filter(Boolean);
+};
+
+// Get subcategory names
+const getSubcategoryNames = (product) => {
+  const subcategories = [
+    product?.subcategory,
+    product?.subCategory,
+    ...(Array.isArray(product?.subcategories)
+      ? product.subcategories
+      : []),
+    ...(Array.isArray(product?.subCategories)
+      ? product.subCategories
+      : []),
+  ];
+
+  return subcategories
+    .flat()
+    .map((item) =>
+      normalize(
+        typeof item === "object"
+          ? item?.name || item?.subcategoryName
+          : item
+      )
+    )
+    .filter(Boolean);
 };
 
 const ReletedProduct = ({
@@ -58,6 +152,7 @@ const ReletedProduct = ({
 
   const navigate = useNavigate();
 
+  // Fetch related products
   useEffect(() => {
     const controller = new AbortController();
 
@@ -111,50 +206,35 @@ const ReletedProduct = ({
             return false;
           }
 
-          const categories = [
-            product.category,
-            ...(Array.isArray(product.categories)
-              ? product.categories
-              : []),
-          ]
-            .flat()
-            .map(normalize);
+          // Products without names cannot be displayed
+          if (!getProductName(product)) return false;
 
-          return categories.includes(selectedCategory);
+          return getCategoryNames(product).includes(selectedCategory);
         });
 
         // Prefer same subcategory
         let finalProducts = categoryProducts;
 
         if (selectedSubcategory) {
-          const sameSubcategory = categoryProducts.filter((product) => {
-            const subcategories = [
-              product.subcategory,
-              product.subCategory,
-              ...(Array.isArray(product.subcategories)
-                ? product.subcategories
-                : []),
-              ...(Array.isArray(product.subCategories)
-                ? product.subCategories
-                : []),
-            ]
-              .flat()
-              .map(normalize);
-
-            return subcategories.includes(selectedSubcategory);
-          });
+          const sameSubcategory = categoryProducts.filter((product) =>
+            getSubcategoryNames(product).includes(selectedSubcategory)
+          );
 
           if (sameSubcategory.length > 0) {
             finalProducts = sameSubcategory;
           }
         }
 
-        console.log("Related category:", category);
-        console.log("API products:", allProducts.length);
-        console.log("Category products:", categoryProducts.length);
-        console.log("Final related products:", finalProducts.length);
+        // Prioritize different companies
+        const diversifiedProducts =
+          getDifferentCompanyProducts(finalProducts, 6);
 
-        setProducts(finalProducts.slice(0, 6));
+        console.log("Related category:", category);
+        console.log("Total API products:", allProducts.length);
+        console.log("Category products:", categoryProducts.length);
+        console.log("Related products:", diversifiedProducts);
+
+        setProducts(diversifiedProducts);
       } catch (err) {
         if (err.name !== "AbortError") {
           console.error("Related products error:", err);
@@ -172,11 +252,26 @@ const ReletedProduct = ({
     return () => controller.abort();
   }, [category, currentProductId, subcategory]);
 
-  // Navigate to product details using product name slug
+  // Navigate using SLUG ONLY
   const handleProductClick = (product) => {
     const slug = getProductSlug(product);
 
+    if (!slug) {
+      console.error("Product slug is missing:", product);
+      return;
+    }
+
+    console.log("Opening related product:", {
+      name: getProductName(product),
+      slug,
+    });
+
     navigate(`/product/${encodeURIComponent(slug)}`);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
   return (
@@ -206,12 +301,22 @@ const ReletedProduct = ({
               const price = Number(product.price || 0);
               const productName = getProductName(product);
 
+              const companyName =
+                typeof product.company === "object"
+                  ? product.company?.name ||
+                    product.company?.companyName ||
+                    "Native91"
+                  : product.company ||
+                    product.brand ||
+                    "Native91";
+
               return (
                 <div
                   className="featured-product-card"
                   key={product._id || index}
                   style={{ "--card-index": index }}
                 >
+
                   {/* Product Image */}
                   <div
                     className="featured-product-image"
@@ -219,7 +324,11 @@ const ReletedProduct = ({
                     role="button"
                     tabIndex={0}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter") {
+                      if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                      ) {
+                        event.preventDefault();
                         handleProductClick(product);
                       }
                     }}
@@ -237,7 +346,7 @@ const ReletedProduct = ({
                   <div className="featured-product-details">
 
                     <p className="featured-product-brand">
-                      {product.company || product.brand || "Native91"}
+                      {companyName}
                     </p>
 
                     <h5 className="featured-product-name">
@@ -254,6 +363,7 @@ const ReletedProduct = ({
                   <button
                     className="featured-product-button"
                     onClick={() => handleProductClick(product)}
+                    type="button"
                   >
                     Explore Product
                   </button>
