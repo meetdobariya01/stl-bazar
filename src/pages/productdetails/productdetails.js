@@ -41,8 +41,8 @@ import {
   FaSeedling,
   FaPalette,
   FaScroll,
-  FaVideo,   // ✅ NEW
-  FaPlay,    // ✅ NEW
+  FaVideo,
+  FaPlay,
 } from "react-icons/fa";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -801,6 +801,110 @@ const Productdetails = () => {
     [getVideoUrl],
   );
 
+  // useEffect(() => {
+  //   const fetchProduct = async () => {
+  //     if (!slug) return;
+  //     try {
+  //       setLoading(true);
+  //       setError(null);
+
+  //       const productName = decodeSlug(slug);
+  //       const response = await axios.get(`${API_URL}/products`);
+  //       if (!isMounted.current) return;
+
+  //       const products = response.data;
+  //       let foundProduct = null;
+
+  //       foundProduct = products.find(
+  //         (p) => p.name && p.name.toLowerCase() === productName.toLowerCase(),
+  //       );
+  //       if (!foundProduct) {
+  //         const productSlug = createSlug(productName);
+  //         foundProduct = products.find(
+  //           (p) => p.name && createSlug(p.name) === productSlug,
+  //         );
+  //       }
+  //       if (!foundProduct) {
+  //         const searchTerms = productName.toLowerCase().split(" ");
+  //         foundProduct = products.find((p) => {
+  //           if (!p.name) return false;
+  //           const nameLower = p.name.toLowerCase();
+  //           return searchTerms.some((term) => nameLower.includes(term));
+  //         });
+  //       }
+  //       if (!foundProduct && slug.length === 24) {
+  //         try {
+  //           const productResponse = await axios.get(
+  //             `${API_URL}/product/${slug}`,
+  //           );
+  //           if (productResponse.data) foundProduct = productResponse.data;
+  //         } catch (idErr) {
+  //           console.log("ID fallback failed");
+  //         }
+  //       }
+  //       if (!foundProduct)
+  //         throw new Error(`Product "${productName}" not found`);
+  //       if (!isMounted.current) return;
+
+  //       setProduct(foundProduct);
+  //       setStock(foundProduct.stock || 0);
+
+  //       // ✅ Load videos
+  //       const videoList = getAllVideosFromProduct(foundProduct);
+  //       setProductVideos(videoList);
+  //       setActiveVideo(videoList[0] || null);
+  //       setMediaMode("image");
+
+  //       setCustomFieldInput("");
+  //       setCustomFieldError("");
+
+  //       const normalizedVariants = normalizeVariants(foundProduct);
+  //       setVariants(normalizedVariants);
+
+  //       const allImages = getAllImagesFromProduct(foundProduct);
+  //       setProductImages(allImages);
+  //       setOriginalProductImages(allImages);
+  //       if (allImages.length > 0) {
+  //         setActiveImg(allImages[0]);
+  //         setCurrentImageIndex(0);
+  //       } else {
+  //         setActiveImg("/images/placeholder.png");
+  //       }
+
+  //       await fetchReviews(foundProduct._id);
+  //       const guestId = localStorage.getItem("guestId");
+  //       if (guestId) {
+  //         await fetchWishlist();
+  //         const inWishlist = await isInWishlist(foundProduct._id);
+  //         setIsInWishlistState(inWishlist);
+  //       }
+
+  //       const companyName =
+  //         foundProduct.company ||
+  //         foundProduct.vendor ||
+  //         foundProduct.vendorName;
+  //       if (companyName) await fetchBrandDetails(companyName);
+  //     } catch (err) {
+  //       console.error("Product fetch error:", err);
+  //       if (isMounted.current) {
+  //         setError(
+  //           err.response?.data?.message ||
+  //           err.message ||
+  //           "Failed to load product.",
+  //         );
+  //       }
+  //     } finally {
+  //       if (isMounted.current) setLoading(false);
+  //     }
+  //   };
+  //   fetchProduct();
+  // }, [
+  //   slug,
+  //   getAllImagesFromProduct,
+  //   getAllVideosFromProduct,
+  //   fetchWishlist,
+  //   fetchBrandDetails,
+  // ]);
   useEffect(() => {
     const fetchProduct = async () => {
       if (!slug) return;
@@ -808,42 +912,37 @@ const Productdetails = () => {
         setLoading(true);
         setError(null);
 
-        const productName = decodeSlug(slug);
-        const response = await axios.get(`${API_URL}/products`);
-        if (!isMounted.current) return;
-
-        const products = response.data;
         let foundProduct = null;
 
-        foundProduct = products.find(
-          (p) => p.name && p.name.toLowerCase() === productName.toLowerCase(),
-        );
-        if (!foundProduct) {
-          const productSlug = createSlug(productName);
-          foundProduct = products.find(
-            (p) => p.name && createSlug(p.name) === productSlug,
-          );
-        }
-        if (!foundProduct) {
-          const searchTerms = productName.toLowerCase().split(" ");
-          foundProduct = products.find((p) => {
-            if (!p.name) return false;
-            const nameLower = p.name.toLowerCase();
-            return searchTerms.some((term) => nameLower.includes(term));
-          });
-        }
-        if (!foundProduct && slug.length === 24) {
+        // 1. If the slug looks like a Mongo ID (24 chars), try direct fetch first
+        if (slug.length === 24) {
           try {
-            const productResponse = await axios.get(
-              `${API_URL}/product/${slug}`,
-            );
+            const productResponse = await axios.get(`${API_URL}/product/${slug}`);
             if (productResponse.data) foundProduct = productResponse.data;
           } catch (idErr) {
-            console.log("ID fallback failed");
+            console.log("ID fetch failed, trying all products...");
           }
         }
-        if (!foundProduct)
-          throw new Error(`Product "${productName}" not found`);
+
+        // 2. Fallback: Fetch all and match by slug/name (if direct ID fetch failed)
+        if (!foundProduct) {
+          const productName = decodeSlug(slug);
+          const response = await axios.get(`${API_URL}/products`);
+          if (!isMounted.current) return;
+
+          const products = response.data;
+          foundProduct = products.find(
+            (p) => p.name && p.name.toLowerCase() === productName.toLowerCase()
+          );
+          if (!foundProduct) {
+            const productSlug = createSlug(productName);
+            foundProduct = products.find(
+              (p) => p.name && createSlug(p.name) === productSlug
+            );
+          }
+        }
+
+        if (!foundProduct) throw new Error(`Product "${slug}" not found`);
         if (!isMounted.current) return;
 
         setProduct(foundProduct);
@@ -879,19 +978,13 @@ const Productdetails = () => {
           setIsInWishlistState(inWishlist);
         }
 
-        const companyName =
-          foundProduct.company ||
-          foundProduct.vendor ||
-          foundProduct.vendorName;
+        const companyName = foundProduct.company || foundProduct.vendor || foundProduct.vendorName;
         if (companyName) await fetchBrandDetails(companyName);
+        
       } catch (err) {
         console.error("Product fetch error:", err);
         if (isMounted.current) {
-          setError(
-            err.response?.data?.message ||
-            err.message ||
-            "Failed to load product.",
-          );
+          setError(err.response?.data?.message || err.message || "Failed to load product.");
         }
       } finally {
         if (isMounted.current) setLoading(false);
@@ -901,11 +994,10 @@ const Productdetails = () => {
   }, [
     slug,
     getAllImagesFromProduct,
-    getAllVideosFromProduct,   // ✅ NEW
+    getAllVideosFromProduct,
     fetchWishlist,
     fetchBrandDetails,
   ]);
-
   useEffect(() => {
     const checkWishlist = async () => {
       if (product?._id) {
@@ -1527,6 +1619,21 @@ const Productdetails = () => {
     }
   };
 
+  // ✅ CHANGE 1 — Resolve category/subcategory safely for Related Products band
+  const relatedCategory = (() => {
+    const c = product?.category;
+    if (Array.isArray(c) && c.length > 0) return c[0];
+    if (typeof c === "string" && c.trim()) return c.trim();
+    return "All";
+  })();
+
+  const relatedSubcategory = (() => {
+    const s = product?.subcategory || product?.subCategory;
+    if (Array.isArray(s) && s.length > 0) return s[0];
+    if (typeof s === "string" && s.trim()) return s.trim();
+    return undefined;
+  })();
+
   return (
     <>
       <Header />
@@ -1817,21 +1924,6 @@ const Productdetails = () => {
                     Write a Review
                   </Button>
                 </div>
-
-                {/* ✅ Watch video hint near price */}
-                {/* {productVideos.length > 0 && productVideos[0] && (
-                  <button
-                    type="button"
-                    className="btn btn-link p-0 small mb-1"
-                    onClick={() => {
-                      setMediaMode("video");
-                      setActiveVideo(productVideos[0]);
-                    }}
-                    style={{ textDecoration: "none" }}
-                  >
-                    <FaPlay className="me-1" /> Watch product video
-                  </button>
-                )} */}
 
                 <div className="price-box funnel-sans mt-3">
                   {discountedPrice ? (
@@ -2552,25 +2644,6 @@ const Productdetails = () => {
                   <strong>Dimensions:</strong> {dimensionsText}
                 </p>
               )}
-
-              {productVideos.length > 0 && productVideos[0] && (
-                <div className="mt-3">
-                  {/* <p className="fw-bold mb-2">
-                    <FaVideo className="me-2" /> Product Video
-                  </p>
-                  <video
-                    src={productVideos[0]}
-                    controls
-                    playsInline
-                    style={{
-                      width: "100%",
-                      maxWidth: 480,
-                      borderRadius: 10,
-                      background: "#000",
-                    }}
-                  /> */}
-                </div>
-              )}
             </details>
 
             {(product.size ||
@@ -3209,7 +3282,12 @@ const Productdetails = () => {
         )}
       </div>
 
-      <ReletedProduct />
+      {/* ✅ CHANGE 2 — Pass props to Related Products band */}
+      <ReletedProduct
+        category={relatedCategory}
+        subcategory={relatedSubcategory}
+        currentProductId={product._id}
+      />
 
       <Footer />
     </>
