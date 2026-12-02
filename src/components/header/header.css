@@ -1160,3 +1160,331 @@
 .native-header-root * {
   box-sizing: border-box;
 }
+
+/* ==========================================
+   ALL CATEGORIES - MEGA MENU ALIGNMENT FIX
+========================================== */
+
+.native-all-categories-wrapper {
+  position: relative !important;
+}
+
+.native-mega-menu {
+  position: absolute !important;
+
+  /* Align menu to the right edge of the button */
+  left: auto !important;
+  right: 0 !important;
+
+  top: calc(100% + 6px) !important;
+
+  /* Responsive box width */
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+
+  background: #fffdf9;
+  border: 1px solid #e8e0d4;
+  border-radius: 12px;
+
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.13);
+
+  z-index: 1100 !important;
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* Inner layout */
+.mega-menu-inner {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 380px;
+}
+
+/* Left category panel */
+.mega-menu-categories-col {
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 0;
+}
+
+.mega-menu-subcategories-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mega-subcat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.mega-cat-item,
+.mega-subcat-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   14. FINAL HEADER POSITION FIX
+   ========================================================================== */
+
+/* Do not use fixed positioning anywhere on the root header */
+.native-header-root,
+.native-header-root.is-home-overlay {
+  position: sticky !important;
+  top: 0 !important;
+}
+
+/* Preserve header flow and natural height */
+.native-header-root {
+  height: auto !important;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+/* Ensure content starts after header */
+.native-header-root + main,
+.native-header-root + .home-content,
+.native-header-root + .page-content {
+  position: relative;
+  margin-top: 0;
+}
+
+/* Keep dropdowns above page content */
+.native-header-root {
+  isolation: isolate;
+}
+/* ======================================================
+   MOBILE ALL CATEGORIES
+   Add this to your existing header.css
+   ====================================================== */
+
+.drawer-all-categories-wrapper {
+  width: 100%;
+  border-bottom: 1px solid #eae6df;
+}
+
+.drawer-all-categories-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 16px;
+  border: 0;
+  background: #f5f2ec;
+  color: #0d3b2e;
+  font-family: "Lexend", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.drawer-all-categories-btn:hover {
+  background: #eee9df;
+}
+
+.drawer-all-categories-list {
+  padding-left: 10px;
+  background: #fffdf9;
+}
+
+.drawer-all-categories-list .drawer-cat-accordion-group {
+  border-bottom: 1px solid #eeeae3;
+}
+
+.drawer-all-categories-list .drawer-cat-title-link {
+  font-size: 13px;
+}
+
+.drawer-chevron {
+  transition: transform 0.3s ease;
+}
+
+.drawer-chevron.rotated {
+  transform: rotate(180deg);
+}
+/* ============================================================
+   FLIPKART-STYLE SEARCH SUGGESTIONS
+   ============================================================ */
+
+.flip-suggest-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  z-index: 1050;
+  max-height: 78vh;
+  overflow-y: auto;
+  animation: flipPop 0.12s ease-out;
+}
+
+@keyframes flipPop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.flip-suggest-section + .flip-suggest-section {
+  border-top: 1px solid #f0f0f0;
+}
+
+.flip-suggest-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #878787;
+  background: #fafafa;
+}
+
+.flip-suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 14px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.flip-suggest-row.is-active,
+.flip-suggest-row:hover {
+  background: #f5f9ff;
+}
+
+.flip-suggest-thumb {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #f5f5f5;
+  border: 1px solid #eee;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #2874f0;
+}
+
+.flip-suggest-thumb.brand {
+  border-radius: 50%;
+  background: #f1f6ff;
+}
+
+.flip-suggest-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flip-suggest-thumb.placeholder {
+  background: linear-gradient(135deg, #eef1f6, #e6ecf6);
+}
+
+.flip-suggest-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.flip-suggest-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #212121;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+.flip-suggest-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: #878787;
+  margin-top: 2px;
+}
+
+.flip-suggest-meta .flip-price {
+  color: #212121;
+  font-weight: 600;
+}
+
+.flip-suggest-meta.subtle {
+  color: #999;
+  font-size: 11px;
+}
+
+.flip-suggest-arrow {
+  color: #b8b8b8;
+  flex-shrink: 0;
+}
+
+.flip-highlight {
+  background: transparent;
+  color: #2874f0;
+  font-weight: 700;
+  padding: 0;
+}
+
+.flip-suggest-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: #fafafa;
+  border: 0;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+  color: #2874f0;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.flip-suggest-footer:hover {
+  background: #f0f5ff;
+}
+
+.flip-suggest-footer strong {
+  font-weight: 700;
+}
+
+.flip-suggest-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #878787;
+  font-size: 14px;
+}
+
+/* Mobile tweaks */
+@media (max-width: 991.98px) {
+  .flip-suggest-panel {
+    left: -6px;
+    right: -6px;
+    border-radius: 6px;
+  }
+
+  .flip-suggest-name {
+    font-size: 13px;
+  }
+}
