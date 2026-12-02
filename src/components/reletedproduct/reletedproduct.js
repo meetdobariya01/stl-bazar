@@ -1,113 +1,237 @@
 
-import React from "react";
-import "./reletedproduct.css";
+  import React, { useEffect, useState } from "react";
+  import { useNavigate } from "react-router-dom";
+  import "./reletedproduct.css";
 
-const products = [
-  {
-    id: 1,
-    brand: "Nuravia",
-    name: "Chilli Guava",
-    price: "₹200",
-    image:
-      "https://images.unsplash.com/photo-1603909223429-69bb7101f420?w=600&auto=format&fit=crop",
-  },
-  {
-    id: 2,
-    brand: "Aznagora Living",
-    name: "Iced Café Latte Soy Wax Candle",
-    price: "₹899",
-    image:
-      "https://images.unsplash.com/photo-1603006905003-be475563bc59?w=600&auto=format&fit=crop",
-  },
-  {
-    id: 3,
-    brand: "Art By Heart",
-    name: "Evil Eye Clock",
-    price: "₹3,000",
-    image:
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&auto=format&fit=crop",
-  },
-  {
-    id: 4,
-    brand: "Rug Your Floors",
-    name: "Rainbow Amoeba",
-    price: "₹15,000",
-    image:
-      "https://images.unsplash.com/photo-1600166898405-da9535204843?w=600&auto=format&fit=crop",
-  },
-  {
-    id: 5,
-    brand: "Koraluxury",
-    name: "The Low Span",
-    price: "₹7,000",
-    image:
-      "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=600&auto=format&fit=crop",
-  },
-  {
-    id: 6,
-    brand: "The Home Studio",
-    name: "Modern Home Decor",
-    price: "₹4,500",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600&auto=format&fit=crop",
-  },
-];
+  const API_BASE =
+    process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-const ReletedProduct = () => {
-  return (
-    <section className="featured-products-section">
-      <div className="container-fluid px-3 px-lg-4">
-        <h2 className="featured-products-heading funnel-sans container mb-4">
-          Related Products
-        </h2>
+  const normalize = (value) =>
+    String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
 
-        <div className="featured-products-grid">
-          {products.map((product, index) => (
-            <div
-              className="featured-product-card"
-              key={product.id}
-              style={{ "--card-index": index }}
-            >
-              {/* Product Image */}
-              <div className="featured-product-image">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                />
+  const getProducts = (data) => {
+    if (Array.isArray(data)) return data;
+    return data?.products || data?.data?.products || [];
+  };
 
-                <div className="product-image-overlay"></div>
-              </div>
+  const ReletedProduct = ({
+    category,
+    currentProductId,
+    subcategory,
+  }) => {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
-              {/* Product Details */}
-              <div className="featured-product-details">
-                <p className="featured-product-brand">
-                  {product.brand}
-                </p>
+    const navigate = useNavigate();
 
-                <h5 className="featured-product-name">
-                  {product.name}
-                </h5>
+    useEffect(() => {
+      const controller = new AbortController();
 
-                <p className="featured-product-price">
-                  {product.price}
-                </p>
-              </div>
+      const fetchRelatedProducts = async () => {
+        try {
+          setLoading(true);
+          setError(null);
+          setProducts([]);
 
-              {/* Explore Button */}
-              <button
-                className="featured-product-button"
-                onClick={() => console.log("Explore:", product.name)}
-              >
-                Explore Product
-              </button>
+          const selectedCategory = normalize(category);
+          const selectedSubcategory = normalize(subcategory);
+
+          if (!selectedCategory || selectedCategory === "all") {
+            return;
+          }
+
+          let response = await fetch(
+            `${API_BASE}/products?category=${encodeURIComponent(category)}`,
+            { signal: controller.signal }
+          );
+
+          if (!response.ok) {
+            throw new Error("Products API failed");
+          }
+
+          let data = await response.json();
+          let allProducts = getProducts(data);
+
+          // Fallback category search
+          if (allProducts.length === 0) {
+            response = await fetch(
+              `${API_BASE}/products?q=${encodeURIComponent(category)}`,
+              { signal: controller.signal }
+            );
+
+            if (!response.ok) {
+              throw new Error("Category search failed");
+            }
+
+            data = await response.json();
+            allProducts = getProducts(data);
+          }
+
+          // Filter products by category
+          const categoryProducts = allProducts.filter((product) => {
+            if (
+              String(product._id) === String(currentProductId) ||
+              product.isActive === false ||
+              product.inStock === false
+            ) {
+              return false;
+            }
+
+            const categories = [
+              product.category,
+              ...(Array.isArray(product.categories)
+                ? product.categories
+                : []),
+            ]
+              .flat()
+              .map(normalize);
+
+            return categories.includes(selectedCategory);
+          });
+
+          // Prefer same subcategory
+          let finalProducts = categoryProducts;
+
+          if (selectedSubcategory) {
+            const sameSubcategory = categoryProducts.filter((product) => {
+              const subcategories = [
+                product.subcategory,
+                product.subCategory,
+                ...(Array.isArray(product.subcategories)
+                  ? product.subcategories
+                  : []),
+                ...(Array.isArray(product.subCategories)
+                  ? product.subCategories
+                  : []),
+              ]
+                .flat()
+                .map(normalize);
+
+              return subcategories.includes(selectedSubcategory);
+            });
+
+            if (sameSubcategory.length > 0) {
+              finalProducts = sameSubcategory;
+            }
+          }
+
+          console.log("Related category:", category);
+          console.log("API products:", allProducts.length);
+          console.log("Category products:", categoryProducts.length);
+          console.log("Final related products:", finalProducts.length);
+
+          setProducts(finalProducts.slice(0, 6));
+
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            console.error("Related products error:", err);
+            setError("Unable to load related products.");
+          }
+        } finally {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+          }
+        }
+      };
+
+      fetchRelatedProducts();
+
+      return () => controller.abort();
+    }, [category, currentProductId, subcategory]);
+
+    return (
+      <section className="featured-products-section">
+        <div className="container-fluid px-3 px-lg-4">
+
+          <h2 className="featured-products-heading funnel-sans container mb-4">
+            Related Products
+          </h2>
+
+          {loading && (
+            <p>Loading related products...</p>
+          )}
+
+          {error && !loading && (
+            <p>{error}</p>
+          )}
+
+          {!loading && !error && products.length === 0 && (
+            <p>No related products found.</p>
+          )}
+
+          {!loading && !error && products.length > 0 && (
+            <div className="featured-products-grid">
+
+              {products.map((product, index) => {
+                const image = Array.isArray(product.image)
+                  ? product.image[0]
+                  : product.image;
+
+                const price = Number(product.price || 0);
+
+                return (
+                  <div
+                    className="featured-product-card"
+                    key={product._id}
+                    style={{ "--card-index": index }}
+                  >
+                    {/* Product Image */}
+                    <div
+                      className="featured-product-image"
+                      onClick={() =>
+                        navigate(`/product/${product._id}`)
+                      }
+                    >
+                      <img
+                        src={image || "/images/placeholder.png"}
+                        alt={product.name || product.ProductName || "Product"}
+                        loading="lazy"
+                      />
+
+                      <div className="product-image-overlay"></div>
+                    </div>
+
+                    {/* Product Details */}
+                    <div className="featured-product-details">
+
+                      <p className="featured-product-brand">
+                        {product.company || product.brand || "Native91"}
+                      </p>
+
+                      <h5 className="featured-product-name">
+                        {product.name || product.ProductName}
+                      </h5>
+
+                      <p className="featured-product-price">
+                        ₹{price.toLocaleString("en-IN")}
+                      </p>
+
+                    </div>
+
+                    {/* Explore Button */}
+                    <button
+                      className="featured-product-button"
+                      onClick={() =>
+                        navigate(`/product/${product._id}`)
+                      }
+                    >
+                      Explore Product
+                    </button>
+
+                  </div>
+                );
+              })}
+
             </div>
-          ))}
+          )}
+
         </div>
+      </section>
+    );
+  };
 
-      </div>
-    </section>
-  );
-};
-
-export default ReletedProduct;
+  export default ReletedProduct;
