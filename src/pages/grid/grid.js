@@ -58,7 +58,7 @@ const getImageUrl = (logo) => {
     return `${VENDOR_BACKEND_URL}${s}`;
 
   return `${ADMIN_IMAGE_BASE}/uploads/${s}`;
-};
+};  
 
 // ✅ 2. PRODUCT URL RESOLVER (TRYS ADMIN FIRST)
 const getPrimaryImageUrl = (image) => {

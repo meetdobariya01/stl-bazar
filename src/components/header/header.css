@@ -1146,8 +1146,7 @@
    ========================================================================== */
 
 .native-header-root button:focus-visible,
-.native-header-root a:focus-visible,
-.native-header-root input:focus-visible {
+.native-header-root a:focus-visible {
   outline: 2px solid #0d3b2e;
   outline-offset: 3px;
 }

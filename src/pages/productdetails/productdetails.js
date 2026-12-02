@@ -52,6 +52,7 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import "./productdetails.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
+import ReletedProduct from "../../components/reletedproduct/reletedproduct";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
@@ -3207,6 +3208,8 @@ const Productdetails = () => {
           </button>
         )}
       </div>
+
+      <ReletedProduct />
 
       <Footer />
     </>
