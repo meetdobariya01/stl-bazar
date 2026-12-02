@@ -1,34 +1,25 @@
+/* Pricing Section */
 .pricing-section {
   background: #f8f6f2;
   overflow: hidden;
-  padding-top: 80px;
-  padding-bottom: 80px;
+  padding: 80px 0;
 }
 
 .pricing-title {
   font-size: 52px;
   font-weight: 700;
   text-align: center;
-  /* font-family: Georgia, serif; */
-}
-
-.pricing-subtitle {
-  text-align: center;
-  font-size: 20px;
-  color: #0f5132;
-  margin-top: 10px;
-  /* margin-bottom: 50px; */
 }
 
 .pricing-card {
-  background: white;
+  background: #fff;
+  border: 2px solid transparent;
   border-radius: 22px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+  height: 100%;
   padding: 40px 30px;
   position: relative;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
   transition: 0.4s;
-  height: 100%;
-  border: 2px solid transparent;
 }
 
 .featured-card-pricing {
@@ -43,7 +34,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: #0f5132;
-  color: white;
+  color: #fff;
   padding: 8px 22px;
   border-radius: 30px;
   font-size: 13px;
@@ -53,15 +44,14 @@
 .icon-circle {
   width: 50px;
   height: 50px;
+  margin: 0 auto 25px;
   border-radius: 50%;
   background: #0f5132;
   display: flex;
   justify-content: center;
   align-items: center;
-  color: white;
+  color: #fff;
   font-size: 28px;
-  margin: auto;
-  margin-bottom: 25px;
   box-shadow: 0 10px 25px rgba(24, 167, 123, 0.35);
 }
 
@@ -88,7 +78,6 @@
   font-size: 18px;
   color: #0f5132;
   font-weight: 600;
-  /* margin-bottom: 30px; */
 }
 
 .pricing-card ul {
@@ -106,22 +95,6 @@
 
 .pricing-card li svg {
   color: #0f5132;
-}
-
-.btn-plan {
-  width: 100%;
-  padding: 15px;
-  margin-top: 25px;
-  background: #0f5132;
-  border: none;
-  border-radius: 40px;
-  font-weight: 700;
-  color: white;
-  transition: 0.3s;
-}
-
-.btn-plan:hover {
-  background: #137a59;
 }
 
 .bottom-note {
@@ -153,10 +126,6 @@
     font-size: 38px;
   }
 
-  .pricing-subtitle {
-    font-size: 18px;
-  }
-
   .pricing-card {
     padding: 35px 25px;
   }
@@ -175,6 +144,8 @@
     flex-direction: column;
   }
 }
+
+/* Founding Brand Benefits */
 .benefits-section {
   padding: 80px 0;
 }
@@ -183,7 +154,6 @@
   border: 2px solid #b68b3f;
   border-radius: 22px;
   padding: 45px;
-  /* background: #082453; */
 }
 
 .benefits-heading {
@@ -206,7 +176,7 @@
 .heading-icon {
   width: 70px;
   height: 70px;
-  margin: auto;
+  margin: 0 auto 12px;
   border-radius: 50%;
   border: 2px solid #b68b3f;
   display: flex;
@@ -214,7 +184,6 @@
   justify-content: center;
   color: #b08d57;
   font-size: 30px;
-  margin-bottom: 12px;
 }
 
 .heading-center-pricing h2 {
@@ -225,7 +194,6 @@
 }
 
 .heading-center-pricing p {
-  /* color: #fff; */
   letter-spacing: 3px;
   margin: 0;
 }
@@ -270,8 +238,6 @@
   margin: 0;
 }
 
-/* Tablet */
-
 @media (max-width: 991px) {
   .benefits-wrapper {
     padding: 35px 25px;
@@ -289,8 +255,6 @@
     display: none;
   }
 }
-
-/* Mobile */
 
 @media (max-width: 767px) {
   .benefits-section {
@@ -346,176 +310,194 @@
     font-size: 14px;
   }
 }
-.how-section {
-  /* background: #faf7f2; */
-  padding: 80px 0;
+
+/* Native91 Journey Section */
+.native-journey-section {
+  width: 100%;
+  padding: 65px 0 70px;
+  font-family: "Lexend", sans-serif;
+  overflow: hidden;
 }
 
-.how-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
+.native-journey-heading {
+  margin-bottom: 65px;
 }
 
-.how-title h2 {
-  color: #b08d57;
-  font-size: 42px;
-  font-weight: 700;
+.native-journey-heading h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 500;
+  color: #101b17;
+  line-height: 1.2;
+  margin-bottom: 17px;
+}
+
+.native-journey-heading p {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  color: #222;
   margin: 0;
 }
 
-.line {
-  flex: 1;
-  height: 2px;
-  background: #c8a25d;
-  max-width: 280px;
+.native-journey-row {
+  margin: 0;
 }
 
-.work-card {
+.native-journey-column {
+  padding: 0 28px;
+}
+
+.native-journey-card {
+  min-height: 260px;
+  padding: 0 20px 15px 0;
   position: relative;
-  background: #fff;
-  border: 2px solid #b08d57;
-  border-radius: 22px;
-  padding: 60px 30px 35px;
   height: 100%;
-  transition: 0.35s;
 }
 
-.work-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
-}
-
-.badge-top {
+.native-journey-column:not(:last-child) .native-journey-card::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: -18px;
-  background: #b08d57;
-  color: #fff;
-  padding: 10px 35px;
-  border-radius: 10px;
-  font-weight: 700;
-  white-space: nowrap;
+  top: 8px;
+  right: 0;
+  height: 260px;
+  width: 1px;
+  background: #b69b60;
 }
 
-.card-content-price {
-  display: flex;
-  align-items: center;
-  gap: 30px;
+.native-journey-number {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 67px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #bca16b;
+  margin-bottom: 12px;
+  transition: transform 0.4s ease;
 }
 
-.card-icon {
-  font-size: 80px;
-  color: #b08d57;
-  min-width: 90px;
+.native-journey-card:hover .native-journey-number {
+  transform: translateY(-5px);
 }
 
-.card-content-price ul {
+.native-journey-card h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 39px;
+  font-weight: 500;
+  color: #101b17;
+  margin-bottom: 22px;
+  line-height: 1.2;
+}
+
+.native-journey-card p {
+  font-size: 17px;
+  font-weight: 400;
+  color: #242424;
+  line-height: 1.65;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  max-width: 320px;
 }
 
-.card-content-price li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 15px;
-  font-size: 20px;
-  color: #000;
-}
+@media (max-width: 1199px) {
+  .native-journey-column {
+    padding: 0 18px;
+  }
 
-.card-content-price li svg {
-  color: #b08d57;
-}
+  .native-journey-number {
+    font-size: 58px;
+  }
 
-.card-content-price p {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.5;
-  color: #000;
-}
+  .native-journey-card h3 {
+    font-size: 31px;
+  }
 
-.arrow-circle {
-  width: 90px;
-  height: 90px;
-  margin: auto;
-  border-radius: 50%;
-  background: #b08d57;
-  color: #d4aa63;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 38px;
-}
+  .native-journey-card p {
+    font-size: 15px;
+  }
 
-/* Tablet */
+  .native-journey-heading p {
+    letter-spacing: 3px;
+  }
+}
 
 @media (max-width: 991px) {
-  .card-content-price {
-    flex-direction: column;
-    text-align: center;
+  .native-journey-section {
+    padding: 55px 0;
   }
 
-  .card-content-price ul {
-    text-align: left;
+  .native-journey-heading {
+    margin-bottom: 50px;
   }
 
-  .card-content-price p {
-    font-size: 18px;
-    text-align: center;
+  .native-journey-column {
+    margin-bottom: 40px;
+    padding: 0 25px;
   }
 
-  .arrow-circle {
-    width: 70px;
-    height: 70px;
-    font-size: 28px;
-    margin: 30px auto;
-  }
-}
-
-/* Mobile */
-
-@media (max-width: 767px) {
-  .how-section {
-    padding: 60px 0;
+  .native-journey-card {
+    min-height: 220px;
   }
 
-  .how-title {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .line {
+  .native-journey-column:nth-child(2) .native-journey-card::after {
     display: none;
   }
 
-  .how-title h2 {
+  .native-journey-column:not(:last-child) .native-journey-card::after {
+    height: 210px;
+  }
+
+  .native-journey-card h3 {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 575px) {
+  .native-journey-section {
+    padding: 45px 0 25px;
+  }
+
+  .native-journey-heading {
+    margin-bottom: 40px;
+  }
+
+  .native-journey-heading h2 {
+    font-size: 35px;
+    margin-bottom: 14px;
+  }
+
+  .native-journey-heading p {
+    font-size: 10px;
+    letter-spacing: 2px;
+    line-height: 1.8;
+  }
+
+  .native-journey-column {
+    padding: 0 15px;
+    margin-bottom: 30px;
+  }
+
+  .native-journey-card {
+    min-height: auto;
+    padding: 0 0 25px;
+    border-bottom: 1px solid #e8e0d0;
+  }
+
+  .native-journey-column:not(:last-child) .native-journey-card::after {
+    display: none;
+  }
+
+  .native-journey-number {
+    font-size: 52px;
+    margin-bottom: 8px;
+  }
+
+  .native-journey-card h3 {
     font-size: 30px;
-    text-align: center;
+    margin-bottom: 12px;
   }
 
-  .work-card {
-    padding: 55px 20px 25px;
-  }
-
-  .badge-top {
+  .native-journey-card p {
     font-size: 14px;
-    padding: 8px 20px;
-  }
-
-  .card-icon {
-    font-size: 60px;
-    min-width: auto;
-  }
-
-  .card-content-price li {
-    font-size: 16px;
-  }
-
-  .card-content-price p {
-    font-size: 17px;
+    line-height: 1.7;
+    max-width: 100%;
   }
 }

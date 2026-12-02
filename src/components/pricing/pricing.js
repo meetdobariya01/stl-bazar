@@ -107,12 +107,35 @@ const plans = [
     ],
   },
 ];
-const leftFeatures = [
-  "Free onboarding",
-  "No monthly subscription",
-  "No commission",
-  "Full access to the platform",
+const journeySteps = [
+  {
+    number: "01.",
+    title: "Apply",
+    description: "Submit your brand details and tell us your story.",
+  },
+  {
+    number: "02.",
+    title: "Get Curated",
+    description: "Our team reviews your brand against our curation standards.",
+  },
+  {
+    number: "03.",
+    title: "Get Onboarded",
+    description:
+      "Complete documentation, set up your seller account and upload products.",
+  },
+  {
+    number: "04.",
+    title: "Go Live",
+    description: "Get your products approved and start selling on Native91.",
+  },
 ];
+// const leftFeatures = [
+//   "Free onboarding",
+//   "No monthly subscription",
+//   "No commission",
+//   "Full access to the platform",
+// ];
 const Pricing = () => {
   return (
     <div>
@@ -125,7 +148,7 @@ const Pricing = () => {
           >
             <h1 className="pricing-title funnel-sans">Seller Pricing Plans</h1>
 
-            <h3 className="pricing-subtitle">
+            {/* <h3 className="pricing-subtitle">
               Launch Offer:{" "}
               <span className="">
                 <b>SEP & OCT 2026</b>
@@ -134,7 +157,7 @@ const Pricing = () => {
             <h4 className="pricing-subtitle">
               Exclusive Founding Brand Offer: 100% Free in September &
               October
-            </h4>
+            </h4> */}
 
             {/* <p className="pricing-subtitle">Curated • Premium • Seller First</p> */}
           </motion.div>
@@ -245,85 +268,51 @@ const Pricing = () => {
         </Container>
       </section>
 
-      <section className="how-section lexend">
-        <Container>
-          {/* Heading */}
+      <section className="native-journey-section">
+        <div className="container-fluid px-4 px-lg-5">
+          {/* Section Heading */}
+          <motion.div
+            className="native-journey-heading text-center"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h2>Your Journey to Native91</h2>
 
-          <div className="how-title">
-            <span className="line"></span>
-            <h2>HOW IT WORKS</h2>
-            <span className="line"></span>
+            <p>
+              A SIMPLE, CURATED PROCESS TO BRING YOUR BRAND TO A WIDER AUDIENCE.
+            </p>
+          </motion.div>
+
+          {/* Journey Steps */}
+          <div className="row native-journey-row">
+            {journeySteps.map((step, index) => (
+              <motion.div
+                className="col-12 col-sm-6 col-lg-3 native-journey-column"
+                key={step.number}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.7,
+                  delay: index * 0.15,
+                }}
+              >
+                <div className="native-journey-card">
+                  <div className="native-journey-number">{step.number}</div>
+
+                  <h3>{step.title}</h3>
+
+                  <p>{step.description}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
-
-          <Row className="align-items-center mt-5">
-            {/* Left Card */}
-
-            <Col lg={5}>
-              <motion.div
-                className="work-card"
-                initial={{ x: -80, opacity: 0 }}
-                whileInView={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.7 }}
-                viewport={{ once: true }}
-              >
-                <div className="badge-top">SEP & OCT 2026</div>
-
-                <div className="card-content-price">
-                  <div className="card-icon">
-                    <FaGift />
-                  </div>
-
-                  <ul>
-                    {leftFeatures.map((item, index) => (
-                      <li key={index}>
-                        <FaCheck />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            </Col>
-
-            {/* Arrow */}
-
-            <Col lg={2} className="text-center my-4 my-lg-0">
-              <div className="arrow-circle d-none d-lg-flex">
-                <FaArrowRight />
-              </div>
-
-              <div className="arrow-circle d-flex d-lg-none">
-                <FaArrowDown />
-              </div>
-            </Col>
-
-            {/* Right Card */}
-
-            <Col lg={5}>
-              <motion.div
-                className="work-card"
-                initial={{ x: 80, opacity: 0 }}
-                whileInView={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.7 }}
-                viewport={{ once: true }}
-              >
-                <div className="badge-top">FROM 1 NOV 2026</div>
-
-                <div className="card-content-price">
-                  <div className="card-icon">
-                    <FaStore />
-                  </div>
-
-                  <p>
-                    Choose the plan that best fits your business and continue
-                    enjoying your Founding Brand benefits.
-                  </p>
-                </div>
-              </motion.div>
-            </Col>
-          </Row>
-        </Container>
+        </div>
       </section>
+
+     
     </div>
   );
 };

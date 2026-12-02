@@ -2612,7 +2612,7 @@ const Productdetails = () => {
                     <FaHeart /> <span>Handmade with love</span>
                   </div>
                   <div className="feature-item">
-                    <FaShieldAlt /> <span>Easy Returns</span>
+                    <FaShieldAlt /> <span>Easy Exchange</span>
                   </div>
                   <div className="feature-item">
                     <FaShoppingBag /> <span>Secure Checkout</span>
