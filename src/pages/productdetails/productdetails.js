@@ -1541,12 +1541,12 @@ const Productdetails = () => {
               >
                 Try Again
               </Button>
-              <Button
+              {/* <Button
                 variant="outline-success"
                 onClick={() => navigate("/category/All")}
               >
                 Browse All Products
-              </Button>
+              </Button> */}
             </div>
           </div>
         </div>
@@ -2612,7 +2612,7 @@ const Productdetails = () => {
                     <FaHeart /> <span>Handmade with love</span>
                   </div>
                   <div className="feature-item">
-                    <FaShieldAlt /> <span>Easy Returns</span>
+                    <FaShieldAlt /> <span>Easy Exchange</span>
                   </div>
                   <div className="feature-item">
                     <FaShoppingBag /> <span>Secure Checkout</span>
