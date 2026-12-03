@@ -405,12 +405,12 @@ const Aboutus = () => {
                 Request Brand Invitation
               </button>
 
-              <button
+             {/* <button
                 className="btn btn-outline-light"
                 onClick={() => navigate("/category/All")}
               >
                 Explore Collections
-              </button>
+              </button>*/}
             </div>
           </div>
         </motion.div>
