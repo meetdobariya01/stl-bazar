@@ -20,6 +20,7 @@ import {
   FaCheckCircle,
   FaQuestion,
   FaEnvelope,
+  FaArrowRight,
 } from "react-icons/fa";
 import axios from "axios";
 import Header from "../../components/header/header";
@@ -41,7 +42,6 @@ const PRODUCT_CATEGORIES = [
   "Kids Fashion & Toys",
   "Desk Essentials",
   "Ethnic Fashion",
-
 ];
 
 // ============================================================
@@ -62,6 +62,19 @@ const OTPVerification = ({
   const [resendCooldown, setResendCooldown] = useState(0);
   const [isResending, setIsResending] = useState(false);
   const inputRefs = useRef([]);
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      setTimeout(() => {
+        document.querySelector(hash)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
+    }
+  }, [pathname, hash]);
+
   // Start timer
   useEffect(() => {
     if (timeLeft > 0 && !success) {
@@ -308,6 +321,7 @@ const OTPVerification = ({
 const Sell = () => {
   const { pathname } = useLocation();
   const pricingRef = useRef(null);
+  const registrationRef = useRef(null);
   const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
@@ -697,7 +711,11 @@ const Sell = () => {
         />
       </section>
 
-      <section className="seller-register-section lexend">
+      <section
+        ref={registrationRef}
+        id="registration-form"
+        className="seller-register-section lexend"
+      >
         <Container>
           <div className="seller-wrapper">
             <Row className="g-0 align-items-center">
@@ -994,6 +1012,40 @@ const Sell = () => {
         <Pricing />
       </div>
 
+      <section className="interested-section">
+        <div className="container">
+          <div className="interested-content text-center">
+            <span className="interested-subtitle">LET'S MAKE IT SPECIAL</span>
+
+            <h2>
+              Discover Something
+              <span className="ms-2">Truly Meaningful.</span>
+            </h2>
+
+            <p>
+              Let us help you find the perfect piece. Share your interest with
+              us and we'll help you make it yours.
+            </p>
+
+            <button
+              type="button"
+              className="interested-btn"
+              onClick={() => {
+                registrationRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }}
+            >
+              I'm Interested
+              <FaArrowRight />
+            </button>
+            <div className="interested-decoration">
+              ✦ &nbsp; Crafted with elegance &nbsp; ✦
+            </div>
+          </div>
+        </div>
+      </section>
       <Footer />
     </div>
   );

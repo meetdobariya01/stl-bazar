@@ -1639,7 +1639,7 @@ const Productdetails = () => {
       <Header />
 
       <div className="product-details-page">
-        <Container className="py-5 lexend">
+        <Container className="pb-5 lexend">
           <Breadcrumb />
           <Row className="g-5 mt-3">
             {/* LEFT SIDE - IMAGE GALLERY + VIDEO */}
