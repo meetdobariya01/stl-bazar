@@ -1,38 +1,42 @@
+
 import React from "react";
 import { Container } from "react-bootstrap";
 import { NavLink, useNavigate } from "react-router-dom";
 import { createSlug } from "../../utils/slugUtils";
 import "./CuratedCollections.css";
+
 const CURATED_COLLECTIONS = [
   {
     title: "Christmas Gifting Edit",
     subtitle: "Thoughtful gifts, wrapped in magic",
     slug: "handmade-home-decor",
-     productName: "love-in-bloom",
-    image: "https://api-vendor.native91.com/uploads/1788249733591-595002567.jpeg",
+    productName: "love-in-bloom",
+    image:
+      "https://api-vendor.native91.com/uploads/1788249733591-595002567.jpeg",
   },
   {
     title: "Indian Wedding Edit",
     subtitle: "Standout style for every celebration.",
     slug: "ethnic-fashion",
-productName: "copper-gold-tissue-saree-with-stitched-full-sleeve-zardozi-work-blouse",
-    image: "https://api-vendor.native91.com/uploads/1791518976801-571499111.jpeg",
+    productName:
+      "copper-gold-tissue-saree-with-stitched-full-sleeve-zardozi-work-blouse",
+    image:
+      "https://api-vendor.native91.com/uploads/1791518976801-571499111.jpeg",
   },
   {
     title: "Winter Is Here",
     subtitle: "Cozy layers for cooler days.",
     slug: "ethnic-fashion",
-productName: "crimson-flora-suzani-jacket",
-    image: "https://api-vendor.native91.com/uploads/1790862439976-996185474.webp",
+    productName: "crimson-flora-suzani-jacket",
+    image:
+      "https://api-vendor.native91.com/uploads/1790862439976-996185474.webp",
   },
 ];
 
 const CuratedCollections = () => {
   const navigate = useNavigate();
 
-  const handleBuyNow = (e, productName) => {
-    e.stopPropagation();
-
+  const handleProductClick = (productName) => {
     navigate(`/product/${createSlug(productName)}`);
   };
 
@@ -41,9 +45,13 @@ const CuratedCollections = () => {
       <Container>
         <div className="home-split-layout">
           <div className="home-section-intro">
-            <span className="section-eyebrow">THE SEASONAL EDIT</span>
+            <span className="section-eyebrow">
+              THE SEASONAL EDIT
+            </span>
 
-            <h2 className="section-serif-heading">Celebrate the Season</h2>
+            <h2 className="section-serif-heading">
+              Celebrate the Season
+            </h2>
 
             <p className="section-intro-desc">
               Festive gatherings, winter escapes and wedding celebrations,
@@ -60,12 +68,13 @@ const CuratedCollections = () => {
               <div
                 key={col.title}
                 className="curated-edit-card"
-                onClick={() => navigate(`/category/${col.slug}`)}
+                onClick={() => handleProductClick(col.productName)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    navigate(`/category/${col.slug}`);
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleProductClick(col.productName);
                   }
                 }}
               >
@@ -86,7 +95,10 @@ const CuratedCollections = () => {
                   <button
                     type="button"
                     className="curated-edit-link"
-                    onClick={(e) => handleBuyNow(e, col.productName)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleProductClick(col.productName);
+                    }}
                   >
                     Buy Now →
                   </button>
