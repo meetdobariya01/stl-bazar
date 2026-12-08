@@ -1901,7 +1901,7 @@ const Productdetails = () => {
             </Col>
 
             {/* RIGHT SIDE - PRODUCT INFO */}
-            <Col lg={6}>
+            <Col lg={6} className="pdp-start">
               <div className="product-content">
                 <h1 className="funnel-sans">{String(product.name)}</h1>
                 <div
@@ -1918,7 +1918,7 @@ const Productdetails = () => {
                   </span>
                   <Button
                     variant="link"
-                    className="write-review-btn"
+                    className="write-review-btn h-auto"
                     onClick={() => setShowReviewModal(true)}
                   >
                     Write a Review
@@ -2631,7 +2631,7 @@ const Productdetails = () => {
                 className="product-description"
               />
               {sizeWeightInfo && sizeWeightInfo.length > 0 && (
-                <ul className="mt-2">
+                <ul className="mt-2 size-weight-list">
                   {sizeWeightInfo.map((info, idx) => (
                     <li key={idx}>{info}</li>
                   ))}
@@ -2657,18 +2657,18 @@ const Productdetails = () => {
                     <Row className="g-3">
                       {product.size && (
                         <Col xs={6} md={4}>
-                          <div className="spec-item p-2 bg-light rounded">
-                            <div className="small text-muted">Size</div>
-                            <div className="fw-bold">{product.size}</div>
+                          <div className="spec-item rounded d-flex align-items-center gap-2">
+                            <div className="fw-bold">Size</div>
+                            <div className="text-muted">{product.size}</div>
                           </div>
                         </Col>
                       )}
 
                       {product.weight > 0 && (
                         <Col xs={6} md={4}>
-                          <div className="spec-item p-2 bg-light rounded">
-                            <div className="small text-muted">Weight</div>
-                            <div className="fw-bold">
+                          <div className="spec-item rounded d-flex align-items-center gap-2">
+                            <div className="fw-bold ">Weight :</div>
+                            <div className=" text-muted">
                               {product.weight} {product.weightUnit || ""}
                             </div>
                           </div>
@@ -2677,27 +2677,27 @@ const Productdetails = () => {
 
                       {product.variant && (
                         <Col xs={6} md={4}>
-                          <div className="spec-item p-2 bg-light rounded">
-                            <div className="small text-muted">Variant</div>
-                            <div className="fw-bold">{product.variant}</div>
+                          <div className="spec-item rounded d-flex align-items-center gap-2">
+                            <div className="fw-bold">Variant :</div>
+                            <div className="text-muted">{product.variant}</div>
                           </div>
                         </Col>
                       )}
 
                       {product.sku && (
                         <Col xs={6} md={4}>
-                          <div className="spec-item p-2 bg-light rounded">
-                            <div className="small text-muted">SKU</div>
-                            <div className="fw-bold">{product.sku}</div>
+                          <div className="spec-item  rounded d-flex align-items-center gap-2">
+                            <div className="fw-bold">SKU :</div>
+                            <div className="text-muted">{product.sku}</div>
                           </div>
                         </Col>
                       )}
 
                       {showDimensions && (
                         <Col xs={12} md={8}>
-                          <div className="spec-item p-2 bg-light rounded">
-                            <div className="small text-muted">Dimensions</div>
-                            <div className="fw-bold">
+                          <div className="spec-item rounded d-flex align-items-center gap-2">
+                            <div className="fw-bold">Dimensions :</div>
+                            <div className="text-muted">
                               <FaRulerCombined className="me-1" />
                               {dimensionsText}
                             </div>
@@ -3022,6 +3022,7 @@ const Productdetails = () => {
               <Button
                 variant="outline-dark"
                 onClick={() => setShowReviewModal(true)}
+                className="h-auto"
               >
                 Write a Review
               </Button>

@@ -1029,7 +1029,7 @@ const Sell = () => {
 
             <button
               type="button"
-              className="interested-btn"
+              className="create-btn w-auto text-light px-3"
               onClick={() => {
                 registrationRef.current?.scrollIntoView({
                   behavior: "smooth",
@@ -1037,8 +1037,11 @@ const Sell = () => {
                 });
               }}
             >
-              I'm Interested
-              <FaArrowRight />
+              I'm Interested{" "}
+              <span className="ms-2">
+                {" "}
+                <FaArrowRight />
+              </span>{" "}
             </button>
             <div className="interested-decoration">
               ✦ &nbsp; Crafted with elegance &nbsp; ✦

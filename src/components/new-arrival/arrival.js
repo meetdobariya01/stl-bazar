@@ -349,7 +349,7 @@ const Arrival = () => {
       <Container fluid className="px-4">
         <div className="arrival-header-premium">
           <div className="header-left-premium">
-            <span className="badge-premium"> ✦ PREMIUM COLLECTION </span>
+            <span className="badge-premium"> PREMIUM COLLECTION </span>
             <h2 className="title-premium funnel-sans">
               <span className="gold-premium funnel-sans"> Luxury </span>
               Brands
