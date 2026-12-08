@@ -51,7 +51,7 @@ const plans = [
   {
     title: "STARTER",
     price: "₹499",
-    monthly: "Setup + Monthly",
+    monthly: "/ month",
     commission: "12% Commission",
     text: "Offer Valid Until - First 3 Months OR First 10 Orders Completed (whichever comes first)",
     text2: "After offer period ➨ 10% Commission on sales applies",

@@ -100,7 +100,7 @@ const CATEGORY_HERO_DATA = {
     desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
     mobileImg: "/images/ethnic-wear-fashion-mobile.webp",
   },
-  "sustainable living": {
+  "sustainable lifestyle": {
     copy: "Explore practical, considered alternatives for everyday routines from brands creating with care.",
     desktopImg: "/images/sustainable-living-desktop.webp",
     mobileImg: "/images/sustainable-living-mobile.webp",
