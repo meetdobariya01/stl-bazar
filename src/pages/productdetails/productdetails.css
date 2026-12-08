@@ -239,7 +239,6 @@
   margin-top: 70px;
 }
 
-
 .review-card {
   background: #fff;
   padding: 30px;
@@ -436,7 +435,6 @@
     box-shadow: 0 10px 25px #0f5132;
   }
 
-    
   /* Prevent content hiding behind sticky bar */
   .product-details-page {
     padding-bottom: 90px;
@@ -888,6 +886,23 @@
   .gallery-nav.next {
     right: 8px;
   }
+  .feature-item {
+    font-size: 12px;
+  }
+  .product-description, .spec-item, .vendor-delivery-time, .product-accordion p  {
+    font-size: 12px;
+  }
+  .specifications-content, .vendor-delivery-time, .product-accordion p{
+    margin: 0 !important;
+    padding: 10px  !important;
+  }
+  .size-weight-list {
+    font-size: 12px;
+    padding-left: 15px;
+  }
+  .pdp-start {
+    margin-top: 0px !important;
+  }
 }
 
 /* ================================
@@ -997,7 +1012,7 @@
     right: 12px;
     font-size: 34px;
   }
-} 
+}
 .main-image-box {
   width: 100%;
   height: 550px;
@@ -1080,7 +1095,7 @@
 }
 
 .product-description blockquote {
-  border-left: 4px solid #0D3B2E;
+  border-left: 4px solid #0d3b2e;
   padding: 10px 14px;
   margin: 12px 0;
   color: #555;
@@ -1113,15 +1128,21 @@
   margin-top: 1rem;
   margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #0D3B2E;
+  color: #0d3b2e;
 }
 
-.product-description h1 { font-size: 1.5rem; }
-.product-description h2 { font-size: 1.3rem; }
-.product-description h3 { font-size: 1.1rem; }
+.product-description h1 {
+  font-size: 1.5rem;
+}
+.product-description h2 {
+  font-size: 1.3rem;
+}
+.product-description h3 {
+  font-size: 1.1rem;
+}
 
 .product-description a {
-  color: #0D3B2E;
+  color: #0d3b2e;
   text-decoration: underline;
 }
 
