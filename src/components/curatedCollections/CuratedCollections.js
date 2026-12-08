@@ -40,10 +40,18 @@ const CuratedCollections = () => {
     navigate(`/product/${createSlug(productName)}`);
   };
 
+  const handleCardKeyDown = (e, slug) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      navigate(`/category/${slug}`);
+    }
+  };
+
   return (
     <section className="home-curated-section">
       <Container>
         <div className="home-split-layout">
+          {/* Left Introduction */}
           <div className="home-section-intro">
             <span className="section-eyebrow">
               THE SEASONAL EDIT
@@ -63,6 +71,7 @@ const CuratedCollections = () => {
             </NavLink>
           </div>
 
+          {/* Collection Cards */}
           <div className="curated-cards-grid">
             {CURATED_COLLECTIONS.map((col) => (
               <div

@@ -113,7 +113,7 @@
 
   .arch-categories-grid {
     gap: 14px;
-    padding: 4px 24px 8px;
+    padding: 4px 0px 8px;
     scroll-padding-inline: 24px;
   }
 }
