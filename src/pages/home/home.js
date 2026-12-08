@@ -21,7 +21,7 @@ import CTASection from "../../components/email/email";
 import NativeHero from "../../components/banner/banner";
 import OfferMarquee from "../../components/label/label";
 import CuratedCollections from "../../components/curatedCollections/CuratedCollections";
-import Native91HeroBanner from "../../components/Native91HeroBanner";
+import JewelleryCarousel from "../../components/banner/banner";
 const Home = () => {
   return (
     <div>
@@ -30,12 +30,12 @@ const Home = () => {
 
       {/* <Native91HeroBanner /> */}
       {/* <Mainnavbar />/ */}
-
+      <JewelleryCarousel />
       {/* <OfferMarquee /> */}
 
       {/* carousel */}
       {/* <Carouselhero /> */}
-      <NativeHero />
+      {/* <NativeHero /> */}
 
       {/* explore */}
       <Explore />

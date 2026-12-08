@@ -1,4 +1,4 @@
-.home-hero-section {
+/* .home-hero-section {
   position: relative;
   width: 100%;
   height: calc(56.25vw - 100px);
@@ -109,5 +109,348 @@
 @media (max-width: 576px) {
   .home-hero-title {
     font-size: 34px;
+  }
+} */
+
+/* Main Hero */
+.jewellery-hero {
+  width: 100%;
+  overflow: hidden;
+  background: #f4e4d3;
+}
+
+.jewellery-hero .carousel,
+.jewellery-hero .carousel-inner,
+.jewellery-hero .carousel-item {
+  width: 100%;
+}
+
+.jewellery-slide {
+  position: relative;
+  min-height: 560px;
+  height: 560px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Soft overlay */
+.jewellery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 226, 208, 0.96) 0%,
+    rgba(244, 226, 208, 0.9) 30%,
+    rgba(244, 226, 208, 0.45) 48%,
+    rgba(244, 226, 208, 0.02) 72%
+  );
+}
+
+.jewellery-container {
+  position: relative;
+  z-index: 2;
+}
+
+.jewellery-content {
+  max-width: 460px;
+  padding-bottom: 35px;
+  animation: jewelleryContent 0.9s ease both;
+}
+
+/* Subtitle */
+.jewellery-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #79644e;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 25px;
+}
+
+.jewellery-subtitle span {
+  display: inline-block;
+  height: 1px;
+  width: 33px;
+  background: #aa8757;
+}
+
+/* Heading */
+.jewellery-content h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #382519;
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -2px;
+  margin-bottom: 27px;
+}
+
+/* Description */
+.jewellery-content p {
+  color: #68594d;
+  font-size: 16px;
+  line-height: 1.85;
+  max-width: 420px;
+  margin-bottom: 36px;
+}
+
+/* Buttons */
+.jewellery-buttons {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.jewellery-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 53px;
+  padding: 0 28px;
+  background: #392517;
+  color: #fff;
+  border: 1px solid #392517;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.35s ease;
+}
+
+.jewellery-btn:hover {
+  background: #a17b49;
+  border-color: #a17b49;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.jewellery-link {
+  color: #392517;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #9c7951;
+  transition: all 0.3s ease;
+}
+
+.jewellery-link:hover {
+  color: #a17b49;
+  border-color: #a17b49;
+}
+
+/* Carousel arrows */
+.jewellery-hero .carousel-control-prev,
+.jewellery-hero .carousel-control-next {
+  top: auto;
+  bottom: 28px;
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+  border: 1px solid rgba(77, 56, 39, 0.35);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.jewellery-hero .carousel-control-prev {
+  left: max(calc((100% - 1190px) / 2), 25px);
+}
+
+.jewellery-hero .carousel-control-next {
+  left: max(calc((100% - 1190px) / 2 + 55px), 80px);
+  right: auto;
+}
+
+.jewellery-hero .carousel-control-prev:hover,
+.jewellery-hero .carousel-control-next:hover {
+  background: #392517;
+  border-color: #392517;
+}
+
+.jewellery-hero .carousel-control-prev-icon,
+.jewellery-hero .carousel-control-next-icon {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) saturate(100%) invert(18%);
+}
+
+.jewellery-hero .carousel-control-prev:hover .carousel-control-prev-icon,
+.jewellery-hero .carousel-control-next:hover .carousel-control-next-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* Indicators */
+.jewellery-hero .carousel-indicators {
+  justify-content: flex-start;
+  left: max(calc((100% - 1190px) / 2 + 125px), 125px);
+  right: auto;
+  bottom: 45px;
+  margin: 0;
+  gap: 8px;
+  width: auto;
+}
+
+.jewellery-hero .carousel-indicators [data-bs-target] {
+  width: 26px;
+  height: 2px;
+  border: 0;
+  margin: 0;
+  background: #9c8876;
+  opacity: 0.5;
+  transition: all 0.3s ease;
+}
+
+.jewellery-hero .carousel-indicators .active {
+  width: 26px;
+  background: #392517;
+  opacity: 1;
+}
+
+/* Content Animation */
+@keyframes jewelleryContent {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+  .jewellery-slide {
+    height: 600px;
+    min-height: 600px;
+    background-position: 58% center;
+  }
+
+  .jewellery-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(244, 226, 208, 0.97) 0%,
+      rgba(244, 226, 208, 0.88) 42%,
+      rgba(244, 226, 208, 0.25) 100%
+    );
+  }
+
+  .jewellery-content {
+    max-width: 420px;
+  }
+
+  .jewellery-content h1 {
+    font-size: 62px;
+  }
+
+  .jewellery-hero .carousel-control-prev {
+    left: 35px;
+  }
+
+  .jewellery-hero .carousel-control-next {
+    left: 90px;
+  }
+
+  .jewellery-hero .carousel-indicators {
+    left: 155px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .jewellery-slide {
+    height: 600px;
+    min-height: 600px;
+    align-items: flex-start;
+    padding-top: 100px;
+    background-position: 62% center;
+  }
+
+  .jewellery-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(244, 226, 208, 0.96) 0%,
+      rgba(244, 226, 208, 0.86) 65%,
+      rgba(244, 226, 208, 0.45) 100%
+    );
+  }
+
+  .jewellery-container {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .jewellery-content {
+    max-width: 100%;
+    padding-bottom: 0;
+  }
+
+  .jewellery-subtitle {
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  .jewellery-content h1 {
+    font-size: clamp(44px, 12vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+
+  .jewellery-content p {
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 340px;
+    margin-bottom: 25px;
+  }
+
+  .jewellery-buttons {
+    gap: 16px;
+  }
+
+  .jewellery-btn {
+    min-height: 47px;
+    padding: 0 19px;
+    font-size: 12px;
+  }
+
+  .jewellery-link {
+    font-size: 12px;
+  }
+
+  .jewellery-hero .carousel-control-prev,
+  .jewellery-hero .carousel-control-next {
+    bottom: 22px;
+    width: 39px;
+    height: 39px;
+  }
+
+  .jewellery-hero .carousel-control-prev {
+    left: 25px;
+  }
+
+  .jewellery-hero .carousel-control-next {
+    left: 74px;
+  }
+
+  .jewellery-hero .carousel-indicators {
+    left: 130px;
+    bottom: 39px;
+    gap: 5px;
+  }
+
+  .jewellery-hero .carousel-indicators [data-bs-target] {
+    width: 17px;
+  }
+
+  .jewellery-hero .carousel-indicators .active {
+    width: 23px;
   }
 }

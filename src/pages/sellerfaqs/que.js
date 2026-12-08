@@ -52,17 +52,7 @@ const faqData = [
         answer:
           "Founding Brands are the select group of brands joining Native91 during the launch phase. They have the opportunity to establish their presence early and participate in initial launch and discovery initiatives.",
       },
-      {
-        question: "What is the Founding Brand launch benefit?",
-        text: "free september october",
-        answer: (
-          <>
-            <strong>September and October are completely free</strong> for
-            Founding Brands as a special launch benefit. There is no platform
-            access fee during these two months.
-          </>
-        ),
-      },
+     
       {
         question:
           "Can I join if I already sell on my website or other marketplaces?",
@@ -81,19 +71,19 @@ const faqData = [
         question: "What is the commission structure?",
         text: "commission fee paid period",
         answer:
-          "September and October are free for Founding Brands from the platform access perspective. The applicable commission structure after the complimentary period will be communicated clearly before the paid period begins.",
+          "The applicable commission structure after the complimentary period will be communicated clearly before the paid period begins.",
       },
-      {
-        question: "Are there any upfront joining fees?",
-        text: "upfront joining fee cost",
-        answer:
-          "There is no upfront platform access fee during September and October for Founding Brands.",
-      },
+      // {
+      //   question: "Are there any upfront joining fees?",
+      //   text: "upfront joining fee cost",
+      //   answer:
+      //     "There is no upfront platform access fee during September and October for Founding Brands.",
+      // },
       {
         question: "Is joining Native91 a long-term commitment?",
         text: "commitment contract long term",
         answer:
-          "The Founding Brand programme is designed to let brands experience Native91 during the launch phase with September and October completely free. Commercial terms after the complimentary period will be shared clearly beforehand.",
+          "Commercial terms after the complimentary period will be shared clearly beforehand.",
       },
     ],
   },
@@ -310,7 +300,7 @@ const FoundingBrandFAQ = () => {
             <div className="native91-pills">
               <span className="native91-pill">September Launch</span>
               <span className="native91-pill">Founding Brands</span>
-              <span className="native91-pill">September + October Free</span>
+              {/* <span className="native91-pill">September + October Free</span> */}
             </div>
           </div>
         </header>
@@ -430,8 +420,7 @@ const FoundingBrandFAQ = () => {
 
                   <p>
                     We are currently onboarding a select group of Founding
-                    Brands ahead of our September launch. September and October
-                    are completely free for Founding Brands.
+                    Brands ahead of our September launch. 
                   </p>
 
                   <NavLink to="/sell" className="native91-btn">
