@@ -1,64 +1,140 @@
 import React, { useState, useRef, useEffect } from "react";
-import "./AIShoppingAssistant.css";
-import ProductCard from "./ProductCard.js";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  FaRobot,
+  FaXmark,
+  FaMinus,
+  FaArrowUp,
+  FaWandMagicSparkles,
+  FaGift,
+  FaLeaf,
+  FaHouse,
+  // FaBirthdayCake,
+} from "react-icons/fa6";
 
-const API_URL =
-  process.env.REACT_APP_API_URL|| "http://localhost:5000";
+import ProductCard from "./ProductCard.js";
+import "./AIShoppingAssistant.css";
+
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const suggestedPrompts = [
-  "Find an eco-friendly gift under ₹1,000",
-  "Show me handmade home decor",
-  "Suggest a thoughtful birthday gift",
-  "Find natural skincare products",
+  {
+    title: "Find an eco-friendly gift",
+    subtitle: "Discover sustainable gifts under ₹1,000",
+    icon: <FaLeaf />,
+  },
+  {
+    title: "Handmade home decor",
+    subtitle: "Explore unique artisan collections",
+    icon: <FaHouse />,
+  },
+  {
+    title: "Thoughtful birthday gifts",
+    subtitle: "Find something special for someone",
+    // icon: <FaBirthdayCake />,
+  },
+  {
+    title: "Natural skincare",
+    subtitle: "Discover products for everyday wellness",
+    icon: <FaGift />,
+  },
 ];
 
 function AIShoppingAssistant() {
+  const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
 
-  // Automatically scroll to the latest conversation.
+  // Scroll to latest message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }, [messages, loading]);
-// Replace your current handleSend function with this:
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "end",
+      });
+    }
+  }, [messages, loading, isOpen]);
+
+  // Focus input when chat opens
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 350);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  // Escape key closes the assistant
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  // Send message to backend
   const handleSend = async (text = input) => {
     const query = text.trim();
+
     if (!query || loading) return;
 
-    setMessages((prev) => [...prev, { role: "user", content: query }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "user",
+        content: query,
+      },
+    ]);
+
     setInput("");
     setLoading(true);
 
     try {
       const response = await fetch(`${API_URL}/assistant`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: query }), 
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: query,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || data.message || "Unable to process your shopping request.");
+        throw new Error(
+          data.error ||
+            data.message ||
+            "Unable to process your shopping request.",
+        );
       }
 
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: data.reply,
-          products: data.products || [], // ✅ Actually pass the products!
-          count: data.count || 0,        // ✅ Actually pass the count!
+          content: data.reply || "Here are some recommendations.",
+          products: Array.isArray(data.products) ? data.products : [],
+          count: data.count || 0,
         },
       ]);
-
     } catch (error) {
-      console.error("AI Shopping Frontend Error:", error);
+      console.error("Native91 AI Error:", error);
+
       setMessages((prev) => [
         ...prev,
         {
@@ -71,247 +147,289 @@ function AIShoppingAssistant() {
     }
   };
 
-//   const handleSend = async (text = input) => {
-//     const query = text.trim();
-
-//     if (!query || loading) return;
-
-//     setMessages((prev) => [...prev, { role: "user", content: query }]);
-//     setInput("");
-//     setLoading(true);
-
-//     try {
-//       // Make sure this URL matches where your Express app is running (9000)
-//       const response = await fetch(`${API_URL}/assistant`, {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({
-//           message: query, // ✅ FIX: Changed "query" to "message"
-//         }),
-//       });
-
-//       const data = await response.json();
-
-//       if (!response.ok || !data.success) {
-//         throw new Error(data.message || data.error || "Unable to process your shopping request.");
-//       }
-
-//       setMessages((prev) => [
-//         ...prev,
-//         {
-//           role: "assistant",
-//           content: data.reply, // ✅ FIX: Backend sends "reply", not "message"
-//           products: [], // This specific route returns text, not product objects
-//           count: 0,
-//         },
-//       ]);
-
-//     } catch (error) {
-//       console.error("AI Shopping Frontend Error:", error);
-//       setMessages((prev) => [
-//         ...prev,
-//         {
-//           role: "error",
-//           content: error.message || "Something went wrong. Please try again.",
-//         },
-//       ]);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
+  const handleClose = () => {
+    setIsOpen(false);
+  };
 
   return (
-    <div className="ai-assistant">
+    <>
+      {/* FLOATING AI BUTTON */}
 
-      {/* Header */}
-      <header className="ai-header">
+      <motion.button
+        type="button"
+        className={`ai-floating-button ${isOpen ? "ai-button-active" : ""}`}
+        onClick={() => setIsOpen((prev) => !prev)}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
+      >
+        <AnimatePresence mode="wait">
+          {isOpen ? (
+            <motion.span
+              key="close"
+              initial={{ rotate: -90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: 90, opacity: 0 }}
+            >
+              <FaXmark />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="robot"
+              initial={{ rotate: 90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: -90, opacity: 0 }}
+            >
+              <FaWandMagicSparkles />
+            </motion.span>
+          )}
+        </AnimatePresence>
 
-        <div className="ai-brand">
-          <span className="ai-logo">N</span>
+        {!isOpen && <span className="ai-floating-label">Ask Native91 </span>}
 
-          <div>
-            <h2>Native91 AI</h2>
-            <p>Your personal shopping assistant</p>
-          </div>
-        </div>
+        {!isOpen && <span className="ai-button-pulse"></span>}
+      </motion.button>
 
-        <span className="ai-status">
-          <span className="status-dot"></span>
-          AI Assistant
-        </span>
+      {/* CHAT WIDGET */}
 
-      </header>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="ai-widget-window lexend"
+            initial={{
+              opacity: 0,
+              y: 35,
+              scale: 0.92,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+            }}
+            exit={{
+              opacity: 0,
+              y: 25,
+              scale: 0.95,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 260,
+              damping: 25,
+            }}
+          >
+            {/* HEADER */}
 
-      {/* Chat Area */}
-      <main className="ai-chat-container">
+            <header className="ai-widget-header">
+              <div className="ai-widget-brand">
+                <div className="ai-widget-logo">
+                  <FaRobot />
+                </div>
 
-        {messages.length === 0 ? (
+                <div>
+                  <h3>Native91 AI</h3>
+                  <p>
+                    <span className="ai-online-dot"></span>
+                    Your personal shopping assistant
+                  </p>
+                </div>
+              </div>
 
-          <div className="ai-welcome">
-
-            <div className="welcome-icon">✦</div>
-
-            <h1>What are you looking for today?</h1>
-
-            <p>
-              Tell me what you need, and I'll help you discover
-              the right products from Native91.
-            </p>
-
-            <div className="suggested-prompts">
-
-              {suggestedPrompts.map((prompt, index) => (
-
+              <div className="ai-widget-actions">
                 <button
-                  key={index}
-                  onClick={() => handleSend(prompt)}
-                  disabled={loading}
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Minimize assistant"
+                  title="Minimize"
                 >
-                  {prompt}
+                  <FaMinus />
                 </button>
 
-              ))}
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close assistant"
+                  title="Close"
+                >
+                  <FaXmark />
+                </button>
+              </div>
+            </header>
 
-            </div>
+            {/* CHAT BODY */}
 
-          </div>
-
-        ) : (
-
-          <div className="ai-messages">
-
-            {messages.map((message, index) => (
-
-              <div
-                key={index}
-                className={`chat-message ${message.role}-message`}
-              >
-
-                {/* Customer Message */}
-                {message.role === "user" && (
-                  <div className="user-message">
-                    {message.content}
+            <main className="ai-widget-body">
+              {messages.length === 0 ? (
+                <motion.div
+                  className="ai-widget-welcome"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <div className="ai-welcome-animation">
+                    <div className="ai-welcome-glow"></div>
+                    <FaWandMagicSparkles />
                   </div>
-                )}
 
-                {/* AI Response */}
-                {message.role === "assistant" && (
+                  <h2>
+                    Hi! How can I
+                    <br />
+                    help you today?
+                  </h2>
 
-                  <div className="assistant-message">
+                  <p className="ai-welcome-description">
+                    Discover something special with Native91. Tell me what
+                    you're looking for!
+                  </p>
 
-                    <div className="assistant-response">
-                      {message.content}
+                  <div className="ai-featured-prompt">
+                    <div className="ai-featured-icon">
+                      <FaArrowUp />
                     </div>
 
-                    {message.count > 0 && (
-                      <p className="product-result-count">
-                        Found {message.count} relevant products
+                    <div>
+                      <h4>Help me find what I need</h4>
+                      <p>
+                        Tell me what you're trying to find and I'll help you
+                        discover the right products.
                       </p>
-                    )}
-
-                    {message.products.length > 0 ? (
-
-                      <div className="product-grid">
-
-                        {message.products.map((product) => (
-
-                          <ProductCard
-                            key={product.id}
-                            product={product}
-                          />
-
-                        ))}
-
-                      </div>
-
-                    ) : (
-
-                      <div className="no-products">
-                        I couldn't find matching products.
-                        Try changing your requirements or budget.
-                      </div>
-
-                    )}
-
+                    </div>
                   </div>
 
-                )}
+                  <div className="ai-suggestion-list">
+                    {suggestedPrompts.map((prompt, index) => (
+                      <motion.button
+                        type="button"
+                        key={prompt.title}
+                        className="ai-suggestion-item"
+                        onClick={() => handleSend(prompt.title)}
+                        disabled={loading}
+                        whileHover={{ x: 4 }}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          delay: index * 0.08,
+                        }}
+                      >
+                        {/* <span className="ai-suggestion-icon">
+                          {prompt.icon}
+                        </span> */}
 
-                {/* Error Message */}
-                {message.role === "error" && (
+                        <span className="ai-suggestion-text">
+                          <strong>{prompt.title}</strong>
+                          <small>{prompt.subtitle}</small>
+                        </span>
 
-                  <div className="ai-error">
-                    {message.content}
+                        <span className="ai-suggestion-arrow">
+                          <FaArrowUp />
+                        </span>
+                      </motion.button>
+                    ))}
                   </div>
+                </motion.div>
+              ) : (
+                <div className="ai-widget-messages">
+                  {messages.map((message, index) => (
+                    <motion.div
+                      key={index}
+                      className={`ai-chat-message ${message.role}-message`}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      {message.role === "user" && (
+                        <div className="ai-user-bubble">{message.content}</div>
+                      )}
 
-                )}
+                      {message.role === "assistant" && (
+                        <div className="ai-assistant-bubble">
+                          <div className="ai-assistant-avatar">
+                            <FaWandMagicSparkles />
+                          </div>
 
-              </div>
+                          <div className="ai-assistant-content">
+                            <div className="ai-assistant-response">
+                              {message.content}
+                            </div>
 
-            ))}
+                            {message.count > 0 && (
+                              <p className="ai-product-count">
+                                Found {message.count} relevant products
+                              </p>
+                            )}
 
-            {/* Loading Indicator */}
-            {loading && (
+                            {message.products?.length > 0 && (
+                              <div className="ai-product-grid">
+                                {message.products.map((product, i) => (
+                                  <ProductCard
+                                    key={product.id || i}
+                                    product={product}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
-              <div className="ai-loading">
+                      {message.role === "error" && (
+                        <div className="ai-error-message">
+                          {message.content}
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
 
-                <span className="ai-loading-dot"></span>
+                  {loading && (
+                    <div className="ai-typing">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                      <small>Native91 AI is thinking...</small>
+                    </div>
+                  )}
 
-                <span>
-                  Understanding your request and finding products...
-                </span>
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
+            </main>
 
-              </div>
+            {/* INPUT AREA */}
 
-            )}
+            <footer className="ai-widget-footer">
+              <form
+                className="ai-widget-input"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+              >
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Ask anything about Native91..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={loading}
+                  autoComplete="off"
+                />
 
-            <div ref={messagesEndRef} />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || loading}
+                  aria-label="Send message"
+                >
+                  <FaArrowUp />
+                </button>
+              </form>
 
-          </div>
-
+              <p className="ai-widget-disclaimer">
+                AI can make mistakes. Double-check product details.
+              </p>
+            </footer>
+          </motion.div>
         )}
-
-      </main>
-
-      {/* Input Area */}
-      <div className="ai-input-container">
-
-        <div className="ai-input-box">
-
-          <input
-            type="text"
-            placeholder="Ask me anything about products..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-            disabled={loading}
-          />
-
-          <button
-            className="send-button"
-            onClick={() => handleSend()}
-            disabled={!input.trim() || loading}
-          >
-            ↑
-          </button>
-
-        </div>
-
-        <p className="ai-disclaimer">
-          AI recommendations are based on Native91's product catalogue.
-        </p>
-
-      </div>
-
-    </div>
+      </AnimatePresence>
+    </>
   );
 }
 

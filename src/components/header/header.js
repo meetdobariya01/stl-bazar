@@ -1568,7 +1568,7 @@ const Header = () => {
       </Offcanvas>
 
       {/* 🆕 AI ASSISTANT FLOATING CHAT */}
-      <button
+      {/* <button
         type="button"
         className="ai-fab"
         onClick={() => setAiOpen((v) => !v)}
@@ -1576,7 +1576,7 @@ const Header = () => {
         title="Ask Native91 AI"
       >
         {aiOpen ? <FiX /> : "🤖"}
-      </button>
+      </button> */}
 
       {aiOpen && (
         <div className="ai-panel">
