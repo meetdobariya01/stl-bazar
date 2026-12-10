@@ -13,7 +13,14 @@ const StockService = require("../Comfig/stockService");
 const SellerDocument = require("../Models/SellerDocument");
 const Category = require("../Models/Category");
 const { GoogleGenAI } = require("@google/genai");
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: { timeout: 90000 },
+});
+
+const MODEL_NAME = "gemini-3.5-flash-lite"; // see note on model name below
+// --- Missing Helpers for AI Assistant ---
 const createSlugForAI = (name) => {
   if (!name) return "";
   return name
@@ -22,97 +29,129 @@ const createSlugForAI = (name) => {
     .replace(/^-+|-+$/g, "");
 };
 
-// Helper to format image URLs properly
 const getImageUrl = (img) => {
   if (!img) return "";
   const firstImg = Array.isArray(img) ? img[0] : img;
-  if (!firstImg) return "";
-  if (typeof firstImg !== "string") return "";
+  if (!firstImg || typeof firstImg !== "string") return "";
   if (firstImg.startsWith("http")) return firstImg;
-  return `http://localhost:5177${firstImg.startsWith("/") ? "" : "/"}${firstImg}`;
+  return `https://api-vendor.native91.com${firstImg.startsWith("/") ? "" : "/"}${firstImg}`;
 };
+// ----------------------------------------
+// --- Retry-wrapped Gemini call (same pattern as Product.js) ---
+// --- Retry-wrapped Gemini call using the Interactions API ---
+async function callGemini(prompt, config = {}) {
+  const MAX_ATTEMPTS = 3;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      console.log(`Gemini attempt ${attempt}/${MAX_ATTEMPTS}`);
+      
+      // ✅ Use the recommended Interactions API
+      const interaction = await ai.interactions.create({
+        model: MODEL_NAME, // Should be "gemini-3.5-flash-lite"
+        input: prompt,
+        // You can pass generation config like thinking_level here if needed
+      });
 
+      const reply = interaction.output_text;
+      if (!reply) throw new Error("Gemini returned an empty response.");
+      return reply;
+
+    } catch (error) {
+      const status = error.status || error.code;
+      console.error(`Gemini error attempt ${attempt}:`, status, error.message);
+      const retryable = [429, 500, 502, 503, 504];
+      if (!retryable.includes(status) || attempt === MAX_ATTEMPTS) throw error;
+      const delay = Math.min(2000 * 2 ** (attempt - 1) + Math.random() * 1000, 10000);
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+}
 router.post("/assistant", async (req, res) => {
   const { message } = req.body || {};
-
   if (!message || typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ success: false, error: "message is required" });
   }
 
   try {
     const searchTerm = message.trim().toLowerCase();
-    
-    // 1. Check if user is asking for "all" products or a general category
-    const isAskingForAll = searchTerm.includes("all product") || searchTerm.includes("all category") || searchTerm.includes("show product");
-    
+
+    const isAskingForAll =
+      searchTerm.includes("all product") ||
+      searchTerm.includes("all category") ||
+      searchTerm.includes("show product");
+
     let query = { isActive: true };
-    
     if (!isAskingForAll) {
-      // If they ask for something specific, search by name/category/company
-      const regex = new RegExp(searchTerm.split(" ").join("|"), "i");
+      const regex = new RegExp(searchTerm.split(/\s+/).join("|"), "i");
       query = {
         isActive: true,
-        $or: [
-          { name: regex }, 
-          { category: regex }, 
-          { company: regex }
-        ] 
+        $or: [{ name: regex }, { category: regex }, { company: regex }],
       };
     }
 
-    // 2. Fetch products
+    // 1. Fetch raw products from MongoDB
     const relatedProducts = await Product.find(query)
-      .select("name price category company images variants stockQuantity stockStatus subcategory subcategories shippingTime customShippingTime") 
+      .select(
+        "name price category company image images variants stockQuantity stockStatus averageRating"
+      )
       .limit(10)
       .lean();
 
-    // 3. Format products for the AI
+    // 2. Format products EXACTLY how React ProductCard expects them
+    const formattedProducts = relatedProducts.map((p) => {
+      const productName = p.name || p.ProductName || "Unnamed Product";
+      
+      return {
+        id: p._id.toString(), 
+        slug: createSlugForAI(productName), // ✅ ADDED SLUG HERE
+        name: productName,
+        price: p.price || (p.variants?.[0]?.price) || 0,
+        company: p.company || "Native91",
+        averageRating: p.averageRating || 0,
+        relevanceReason: "This product matches your search requirements.",
+        images: p.image && p.image.length > 0 ? p.image : [DEFAULT_IMAGE], 
+      };
+    });
+    // 3. Generate AI Text Response
     let dbContext = "";
-
     if (relatedProducts.length > 0) {
       dbContext += "\nHere are some relevant products currently in our store:\n";
       relatedProducts.forEach((p) => {
-        const productSlug = createSlugForAI(p.name);
-        const imageUrl = getImageUrl(p.images);
-        
-        // We instruct the AI exactly how to format the image and the link
-        dbContext += `- **${p.name}** | Price: ₹${p.price} | Category: ${p.category} | Image URL: ${imageUrl} | Link URL: /product/${productSlug}\n`;
+        dbContext += `- **${p.name}** | Price: ₹${p.price} | Category: ${p.category}\n`;
       });
     } else {
       dbContext = "No specific products matched this search in our database.";
     }
 
-    // 4. Fetch categories to give the AI context
-    const categories = await Category.find({ status: "active" }).select("name").limit(10).lean();
+    const categories = await Category.find({ status: "active" })
+      .select("name")
+      .limit(10)
+      .lean();
     let catContext = "\nAvailable Categories in store:\n";
-    categories.forEach(c => catContext += `- ${c.name}\n`);
+    categories.forEach((c) => (catContext += `- ${c.name}\n`));
 
-    // 5. Build the System Prompt
     const systemPrompt = `You are Native91's helpful shopping assistant.
 Answer questions about products, categories, orders, shipping, and returns clearly and briefly.
 
 RULES:
-1. When recommending products, ALWAYS include the product image using this exact Markdown format: ![Product Name](Image URL).
-2. ALWAYS include a link to the product using this exact Markdown format: [View Product](Link URL).
-3. If the user asks for "all products" or a specific category, list the products provided in the data below.
-4. Do not say "I cannot find" if the data below contains products. Use the data provided.
+1. If the user asks for "all products" or a specific category, list the products provided below.
+2. Do not say "I cannot find" if the data below contains products. Use the data provided.
+3. Do NOT output markdown image links. The frontend will handle displaying the product cards automatically.
 
 === STORE DATA ===
 ${catContext}
 ${dbContext}
 ==================`;
 
-    // 6. Call Gemini using the NEW Interactions API and model
-    const interaction = await ai.interactions.create({
-      model: "gemini-3.5-flash-lite", 
-      input: message, 
-      system_instruction: systemPrompt, // ✅ New API uses this top-level param
+    const reply = await callGemini(`${systemPrompt}\n\nUser: ${message}`);
+
+    // 4. Send BOTH the AI text AND the structured product data to frontend
+    res.json({ 
+      success: true, 
+      reply: reply,
+      products: formattedProducts,
+      count: formattedProducts.length 
     });
-
-    // 7. Extract and send the reply
-    const reply = interaction.output_text || "Sorry, I couldn't generate a reply.";
-    res.json({ success: true, reply });
-
   } catch (err) {
     console.error("❌ Gemini AI assistant error:", err?.message || err);
     res.status(500).json({
