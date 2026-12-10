@@ -21,26 +21,26 @@ import { FaXmark } from "react-icons/fa6";
 // 🌐 API URLs
 // ============================================================
 const API_URL =
-  process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+  process.env.REACT_APP_API_URL || "https://api.native91-qa.com/api";
 
 
 const ADMIN_IMAGE_BASE =
-  process.env.REACT_APP_ADMIN_API_URL || "https://api-admin.native91.com";
+  process.env.REACT_APP_ADMIN_API_URL || "https://api-admin-qa.native91.com";
 
 const VENDOR_BACKEND_URL =
-  process.env.REACT_APP_VENDOR_API_URL || "https://api-vendor.native91.com";
+  process.env.REACT_APP_VENDOR_API_URL || "https://api-vendor-qa.native91.com";
 
 // 🎯 Companies API — try multiple URLs
 const COMPANIES_API_CANDIDATES = [
   process.env.REACT_APP_ADMIN_API_URL
     ? `${process.env.REACT_APP_ADMIN_API_URL}/api/companies`
     : null,
-  "https://api-admin.native91.com/api/companies",
-  "https://api.native91.com/api/companies",
+  "https://api-admin-qa.native91.com/api/companies",
+  "https://api.native91-qa.com/api/companies",
   process.env.REACT_APP_API_URL
     ? `${process.env.REACT_APP_API_URL}/companies`
     : null,
-  "https://api-vendor.native91.com/api/companies",
+  "https://api-vendor-qa.native91.com/api/companies",
 ].filter(Boolean);
 
 const fadeLeft = {

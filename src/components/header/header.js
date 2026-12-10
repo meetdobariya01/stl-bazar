@@ -3203,8 +3203,8 @@ import "./header.css";
 // ======================================================
 
 const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
-const VENDOR_API_URL = "https://api-vendor.native91.com/api";
-const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
+const VENDOR_API_URL = "https://api-vendor-qa.native91.com/api";
+const ADMIN_API_URL = "https://api-admin-qa.native91.com/api/category";
 
 const SEARCH_TIMEOUT_MS = 5000;
 const MIN_SEARCH_CHARS = 2;

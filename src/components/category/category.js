@@ -9,7 +9,7 @@ import "./category.css";
 const API_URL =
   process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-const ADMIN_BACKEND_URL = "https://api-admin.native91.com";
+const ADMIN_BACKEND_URL = "https://api-admin-qa.native91.com";
 
 // Categories in the required display sequence
 const CATEGORY_ORDER = [

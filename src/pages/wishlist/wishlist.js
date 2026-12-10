@@ -17,7 +17,7 @@ import { useCart } from "../../context/CartContext";
 const API_URL =
   process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
+const VENDOR_BACKEND_URL = "https://api-vendor-qa.native91.com";
 
 // Format product image
 const formatImage = (image) => {

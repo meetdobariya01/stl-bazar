@@ -15,7 +15,7 @@ import Footer from "../../components/footer/footer";
 import { createSlug } from "../../utils/slugUtils"; // ✅ same helper used in header.js
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
-const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
+const VENDOR_BACKEND_URL = "https://api-vendor-qa.native91.com";
 
 const formatPrice = (price) => {
   if (!price && price !== 0) return "0.00";

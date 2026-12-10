@@ -34,11 +34,11 @@ app.use(cors({
     "http://localhost:3001",
     "http://localhost:3002",
     "https://www.native91.com",
-    "https://native91.com",
-    "https://vendor.native91.com",
-    "https://api-admin.native91.com",
-    "https://api-vendor.native91.com",
-    "https://admin.native91.com"
+    "https://qa.native91.com",
+    "https://admin-qa.native91.com",
+    "https://vendor-qa.native91.com",
+    "https://api-vendor-qa.native91.com",
+    "https://api-admin-qa.native91.com"
   ],
   credentials: true                                            // ✅ already present
 }));

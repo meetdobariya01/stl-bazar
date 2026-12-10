@@ -12,8 +12,8 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import "./navbar.css";
 
-const VENDOR_API_URL = "https://api-vendor.native91.com/api";
-const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
+const VENDOR_API_URL = "https://api-vendor-qa.native91.com/api";
+const ADMIN_API_URL = "https://api-admin-qa.native91.com/api/category";
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
