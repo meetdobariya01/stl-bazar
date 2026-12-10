@@ -9,7 +9,7 @@ function ProductCard({ product }) {
 
   const {
     id,
-    slug, // ✅ Added slug here
+    slug,
     name,
     price,
     company,
@@ -28,76 +28,87 @@ function ProductCard({ product }) {
   }
 
   const handleViewDetails = () => {
-    // ✅ Use slug if it exists, otherwise fallback to the MongoDB ID
+    // Navigate using the slug if it exists, otherwise use the ID
     const target = slug || id;
-    
     if (!target) return;
     navigate(`/product/${target}`);
   };
 
   return (
-    <article className="product-card">
+    <article className="product-card" style={{
+      display: "flex",
+      flexDirection: "column",
+      backgroundColor: "#fff",
+      borderRadius: "8px",
+      overflow: "hidden",
+      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+      height: "100%"
+    }}>
       {/* Product Image */}
-      <div className="product-image-container">
+      <div className="product-image-container" style={{ height: "180px", backgroundColor: "#f5f5f5" }}>
         <img
           src={imageUrl}
           alt={name || "Product"}
           className="product-image"
-          onError={(event) => {
-            event.currentTarget.src = FALLBACK_IMAGE;
-          }}
-          style={{ objectFit: "cover", width: "100%", height: "200px" }}
+          onError={(event) => { event.currentTarget.src = FALLBACK_IMAGE; }}
+          style={{ objectFit: "cover", width: "100%", height: "100%" }}
         />
       </div>
 
-      <div className="product-card-content">
-        {/* Brand and Product Name */}
+      <div className="product-card-content" style={{ padding: "15px", flexGrow: 1, display: "flex", flexDirection: "column" }}>
+        {/* Brand */}
         {company && (
-          <span className="product-company" style={{ fontSize: "12px", color: "#666" }}>
+          <span className="product-company" style={{ fontSize: "11px", textTransform: "uppercase", color: "#888", letterSpacing: "1px", fontWeight: "600" }}>
             {company}
           </span>
         )}
 
-        <h3 className="product-name" style={{ margin: "5px 0", fontSize: "16px" }}>
+        {/* Product Name */}
+        <h3 className="product-name" style={{ margin: "5px 0", fontSize: "16px", fontWeight: "600", color: "#333", flexGrow: 1 }}>
           {name}
         </h3>
 
         {/* Price */}
-        <div className="product-price" style={{ fontWeight: "bold", fontSize: "18px", color: "#222" }}>
-          {typeof price === "number"
-            ? `₹${price.toLocaleString("en-IN")}`
-            : "Price unavailable"}
+        <div className="product-price" style={{ fontWeight: "bold", fontSize: "18px", color: "#222", marginBottom: "8px" }}>
+          {typeof price === "number" ? `₹${price.toLocaleString("en-IN")}` : "Price unavailable"}
         </div>
 
         {/* Rating */}
         {typeof averageRating === "number" && averageRating > 0 && (
-          <div className="product-rating" style={{ color: "#f39c12", marginTop: "5px" }}>
+          <div className="product-rating" style={{ color: "#f39c12", marginBottom: "10px", fontSize: "14px" }}>
             ★ {averageRating.toFixed(1)}
           </div>
         )}
 
-        {/* AI Explanation */}
+        {/* AI Reason */}
         {relevanceReason && (
-          <div className="product-ai-reason" style={{ marginTop: "10px", fontSize: "13px", color: "#555" }}>
-            <span style={{ fontWeight: "bold", display: "block", marginBottom: "2px" }}>✦ Why this matches</span>
-            <p style={{ margin: 0 }}>{relevanceReason}</p>
+          <div className="product-ai-reason" style={{ 
+            backgroundColor: "#fdf8eb", 
+            borderLeft: "4px solid #f39c12", 
+            padding: "10px", 
+            borderRadius: "4px",
+            marginBottom: "15px" 
+          }}>
+            <span style={{ fontWeight: "bold", fontSize: "12px", color: "#b9770e", display: "block", marginBottom: "2px" }}>✦ Why this matches</span>
+            <p style={{ margin: 0, fontSize: "13px", color: "#666", fontStyle: "italic" }}>"{relevanceReason}"</p>
           </div>
         )}
 
-        {/* Navigation */}
+        {/* Button */}
         <button
           className="view-details-button"
           onClick={handleViewDetails}
           disabled={!slug && !id}
           style={{
-            marginTop: "15px",
             width: "100%",
-            padding: "8px",
+            padding: "10px",
             backgroundColor: "#2c3e50",
             color: "white",
             border: "none",
             borderRadius: "4px",
+            fontWeight: "600",
             cursor: (slug || id) ? "pointer" : "not-allowed",
+            transition: "background-color 0.2s"
           }}
         >
           View More Details →
