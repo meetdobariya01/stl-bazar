@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useDeferredValue } from "react";
 import { Container, Offcanvas, Dropdown, Spinner } from "react-bootstrap";
 import {
   HiOutlineUser,
@@ -17,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+import ReactMarkdown from "react-markdown"; // 🆕 IMPORTED REACT MARKDOWN
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { createSlug } from "../../utils/slugUtils";
@@ -32,7 +32,6 @@ const ADMIN_API_URL = "https://api-admin.native91.com/api/category";
 
 const SEARCH_TIMEOUT_MS = 5000;
 const MIN_SEARCH_CHARS = 2;
-const DEBOUNCE_MS = 250;
 
 const HEADER_CATEGORIES = [
   "Beauty & Wellness",
@@ -223,7 +222,6 @@ const formatProductImage = (image) => {
   return `https://api-vendor.native91.com${img}`;
 };
 
-// Highlight matched substring — returns React nodes
 const highlightMatch = (text, query) => {
   if (!text || !query) return text;
   const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -257,6 +255,8 @@ const Header = () => {
 
   // -------- SEARCH STATE (Flipkart-style) --------
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestData, setSuggestData] = useState({
@@ -277,7 +277,13 @@ const Header = () => {
   const [userEmail, setUserEmail] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const searchTimeout = useRef(null);
+  // 🆕 AI ASSISTANT STATE
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [aiMessages, setAiMessages] = useState([]); // [{role:'user'|'assistant', text}]
+  const [aiLoading, setAiLoading] = useState(false);
+  const aiScrollRef = useRef(null);
+
   const searchRef = useRef(null);
   const inputRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
@@ -372,6 +378,47 @@ const Header = () => {
       window.removeEventListener("wishlistUpdated", handleWishlistUpdate);
     };
   }, [fetchCart, fetchWishlist]);
+
+  // ======================================================
+  // AI: AUTO-SCROLL CHAT
+  // ======================================================
+  useEffect(() => {
+    if (aiScrollRef.current) {
+      aiScrollRef.current.scrollTop = aiScrollRef.current.scrollHeight;
+    }
+  }, [aiMessages, aiLoading, aiOpen]);
+
+  // ======================================================
+  // AI: SEND MESSAGE TO GEMINI (via backend)
+  // ======================================================
+  const sendAiMessage = async (e) => {
+    e?.preventDefault?.();
+    const text = aiInput.trim();
+    if (!text || aiLoading) return;
+
+    setAiMessages((prev) => [...prev, { role: "user", text }]);
+    setAiInput("");
+    setAiLoading(true);
+
+    try {
+      const res = await axios.post(`${API_URL}/assistant`, { message: text });
+      const reply =
+        res.data?.reply ||
+        "Sorry, I couldn't get an answer right now. Please try again.";
+      setAiMessages((prev) => [...prev, { role: "assistant", text: reply }]);
+    } catch (err) {
+      console.error("AI error:", err);
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: "⚠️ AI is unavailable right now. Please try again shortly.",
+        },
+      ]);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   // ======================================================
   // LOGOUT
@@ -536,13 +583,12 @@ const Header = () => {
   // ======================================================
   useEffect(() => {
     return () => {
-      if (searchTimeout.current) clearTimeout(searchTimeout.current);
       if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
     };
   }, []);
 
   // ======================================================
-  // LIVE SUGGESTIONS (Flipkart-style, debounced)
+  // LIVE SUGGESTIONS (Flipkart-style, deferred)
   // ======================================================
   const fetchSuggestions = useCallback(async (q) => {
     const trimmed = q.trim();
@@ -598,20 +644,23 @@ const Header = () => {
     }
   }, []);
 
+  // TRIGGER FETCH ON DEFERRED VALUE CHANGE
+  useEffect(() => {
+    if (deferredSearchQuery.trim().length >= MIN_SEARCH_CHARS) {
+      fetchSuggestions(deferredSearchQuery);
+    }
+  }, [deferredSearchQuery, fetchSuggestions]);
+
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearchQuery(value);
 
-    if (searchTimeout.current) clearTimeout(searchTimeout.current);
-
+    // If input is cleared or too short, close the dropdown immediately
     if (value.trim().length < MIN_SEARCH_CHARS) {
       setSuggestData({ products: [], categories: [], brands: [] });
       setSuggestOpen(false);
       setHighlightedIndex(-1);
-      return;
     }
-
-    searchTimeout.current = setTimeout(() => fetchSuggestions(value), DEBOUNCE_MS);
   };
 
   // ======================================================
@@ -656,7 +705,6 @@ const Header = () => {
     const q = (query || "").trim();
     if (!q) return;
     setSuggestOpen(false);
-    // FIXED: Changed 'search' to 'q' to match standard backend expectations
     navigate(`/category/All?q=${encodeURIComponent(q)}`);
   };
 
@@ -1216,7 +1264,7 @@ const Header = () => {
         </Container>
       </div>
 
-      {/* DESKTOP CATEGORY NAV — unchanged */}
+      {/* DESKTOP CATEGORY NAV */}
       <nav className="native-category-nav d-none d-lg-block">
         <Container className="native-category-nav-container">
           <div className="native-nav-categories-list">
@@ -1318,15 +1366,6 @@ const Header = () => {
               >
                 <div className="mega-menu-inner">
                   <div className="mega-menu-categories-col">
-                    {/* <NavLink
-                      to=""
-                      className="mega-cat-item is-all"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <span>All Products</span>
-                      <FiChevronRight className="mega-arrow" />
-                    </NavLink> */}
-
                     {loadingCategories ? (
                       <div className="px-3 py-3 text-muted small">
                         Loading categories...
@@ -1419,7 +1458,7 @@ const Header = () => {
         </Container>
       </nav>
 
-      {/* MOBILE OFFCANVAS — unchanged */}
+      {/* MOBILE OFFCANVAS */}
       <Offcanvas
         show={showMobileMenu}
         onHide={() => setShowMobileMenu(false)}
@@ -1527,6 +1566,72 @@ const Header = () => {
           </div>
         </Offcanvas.Body>
       </Offcanvas>
+
+      {/* 🆕 AI ASSISTANT FLOATING CHAT */}
+      <button
+        type="button"
+        className="ai-fab"
+        onClick={() => setAiOpen((v) => !v)}
+        aria-label="Open AI assistant"
+        title="Ask Native91 AI"
+      >
+        {aiOpen ? <FiX /> : "🤖"}
+      </button>
+
+      {aiOpen && (
+        <div className="ai-panel">
+          <div className="ai-panel-header">
+            <span>Native91 AI Assistant</span>
+            <button
+              type="button"
+              className="ai-panel-close"
+              onClick={() => setAiOpen(false)}
+              aria-label="Close"
+            >
+              <FiX />
+            </button>
+          </div>
+
+          <div className="ai-panel-body" ref={aiScrollRef}>
+            {aiMessages.length === 0 && (
+              <div className="ai-empty">
+                Hi 👋 Ask me anything — products, categories, shipping, returns.
+              </div>
+            )}
+            {aiMessages.map((m, i) => (
+              <div
+                key={i}
+                className={`ai-msg ${m.role === "user" ? "user" : "bot"}`}
+              >
+                {/* 🆕 USE REACT MARKDOWN FOR BOT TO RENDER IMAGES AND LINKS */}
+                {m.role === "user" ? (
+                  m.text
+                ) : (
+                  <ReactMarkdown>{m.text}</ReactMarkdown>
+                )}
+              </div>
+            ))}
+            {aiLoading && (
+              <div className="ai-msg bot typing">
+                <Spinner animation="border" size="sm" /> thinking...
+              </div>
+            )}
+          </div>
+
+          <form className="ai-panel-input" onSubmit={sendAiMessage}>
+            <input
+              type="text"
+              placeholder="Type your question..."
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              disabled={aiLoading}
+            />
+            <button type="submit" disabled={aiLoading || !aiInput.trim()}>
+              <FiArrowRight />
+            </button>
+          </form>
+        </div>
+      )}
     </header>
   );
 };

@@ -23,7 +23,7 @@ import { FaXmark } from "react-icons/fa6";
 const API_URL =
   process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
-// 🎯 IMAGE BASES — Admin FIRST (logo admin પર છે)
+
 const ADMIN_IMAGE_BASE =
   process.env.REACT_APP_ADMIN_API_URL || "https://api-admin.native91.com";
 

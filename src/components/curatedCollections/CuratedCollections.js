@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Container } from "react-bootstrap";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -35,8 +36,7 @@ const CURATED_COLLECTIONS = [
 const CuratedCollections = () => {
   const navigate = useNavigate();
 
-  const handleBuyNow = (e, productName) => {
-    e.stopPropagation();
+  const handleProductClick = (productName) => {
     navigate(`/product/${createSlug(productName)}`);
   };
 
@@ -53,9 +53,13 @@ const CuratedCollections = () => {
         <div className="home-split-layout">
           {/* Left Introduction */}
           <div className="home-section-intro">
-            <span className="section-eyebrow">THE SEASONAL EDIT</span>
+            <span className="section-eyebrow">
+              THE SEASONAL EDIT
+            </span>
 
-            <h2 className="section-serif-heading">Celebrate the Season</h2>
+            <h2 className="section-serif-heading">
+              Celebrate the Season
+            </h2>
 
             <p className="section-intro-desc">
               Festive gatherings, winter escapes and wedding celebrations,
@@ -73,11 +77,15 @@ const CuratedCollections = () => {
               <div
                 key={col.title}
                 className="curated-edit-card"
-                onClick={() => navigate(`/category/${col.slug}`)}
+                onClick={() => handleProductClick(col.productName)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => handleCardKeyDown(e, col.slug)}
-                aria-label={`Explore ${col.title}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleProductClick(col.productName);
+                  }
+                }}
               >
                 <img
                   src={col.image}
@@ -96,7 +104,10 @@ const CuratedCollections = () => {
                   <button
                     type="button"
                     className="curated-edit-link"
-                    onClick={(e) => handleBuyNow(e, col.productName)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleProductClick(col.productName);
+                    }}
                   >
                     Buy Now →
                   </button>

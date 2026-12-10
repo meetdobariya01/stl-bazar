@@ -32,7 +32,7 @@ const dummyProducts = [
     rating: 4.9,
     reviewCount: 86,
     image:
-      "https://api-vendor.native91.com/uploads/1789985207164-277918270.jpeg",
+      "https://api-vendor.native91.com/uploads/1789984996141-640089798.png",
   },
   {
     _id: "6ab0efe0d3d6364b2ced7056",

@@ -137,7 +137,7 @@ const formatSizeWeight = (product) => {
   if (product.weight && product.weight > 0) {
     parts.push(`Weight: ${product.weight}${product.weightUnit || ""}`);
   }
-  if (product.sku) parts.push(`SKU: ${product.sku}`);
+  // if (product.sku) parts.push(`SKU: ${product.sku}`);
   if (product.variant) parts.push(`Variant: ${product.variant}`);
   return parts.length > 0 ? parts : null;
 };
@@ -1231,7 +1231,7 @@ const Productdetails = () => {
         size: selectedVariant?.size || product.size || "",
         weight: product.weight || 0,
         weightUnit: product.weightUnit || "",
-        sku: product.sku || "",
+        // sku: product.sku || "",
         variant: product.variant || "",
         ingredients: product.ingredients || "",
         company: product.company || "N/A",
@@ -1318,7 +1318,7 @@ const Productdetails = () => {
         size: selectedVariant?.size || product.size || "",
         weight: product.weight || 0,
         weightUnit: product.weightUnit || "",
-        sku: product.sku || "",
+        // sku: product.sku || "",
         variant: product.variant || "",
         ingredients: product.ingredients || "",
         company: product.company || "N/A",
@@ -1395,7 +1395,7 @@ const Productdetails = () => {
               price: buyNowItem.price,
               quantity: buyNowItem.quantity,
               image: buyNowItem.image,
-              sku: buyNowItem.sku || "",
+              // sku: buyNowItem.sku || "",
               selectedColor: buyNowItem.selectedColor || "",
               selectedSize: buyNowItem.selectedSize || "",
               customFieldLabel: buyNowItem.customFieldLabel || null,
@@ -2648,7 +2648,7 @@ const Productdetails = () => {
 
             {(product.size ||
               product.weight > 0 ||
-              product.sku ||
+              // product.sku ||
               product.variant ||
               showDimensions) && (
                 <details open>
@@ -2684,14 +2684,14 @@ const Productdetails = () => {
                         </Col>
                       )}
 
-                      {product.sku && (
+                      {/* {product.sku && (
                         <Col xs={6} md={4}>
                           <div className="spec-item  rounded d-flex align-items-center gap-2">
                             <div className="fw-bold">SKU :</div>
                             <div className="text-muted">{product.sku}</div>
                           </div>
                         </Col>
-                      )}
+                      )} */}
 
                       {showDimensions && (
                         <Col xs={12} md={8}>
