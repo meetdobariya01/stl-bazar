@@ -40,7 +40,7 @@ app.use(cors({
     "https://api-vendor-qa.native91.com",
     "https://api-admin-qa.native91.com"
   ],
-  credentials: true                                            // ✅ already present
+  credentials: true                                            
 }));
 
 app.use(passport.initialize());

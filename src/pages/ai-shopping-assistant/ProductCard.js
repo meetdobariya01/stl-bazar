@@ -1,15 +1,29 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  FaStar,
+  FaArrowUpRightFromSquare,
+  FaWandMagicSparkles,
+  // FaCheckCircle,
+} from "react-icons/fa6";
 
-const IMAGE_BASE_URL = process.env.REACT_APP_NATIVE91_IMAGE_URL || "https://api-vendor.native91.com";
-const FALLBACK_IMAGE = "https://placehold.co/400x400?text=No+Image+Available";
+import "./ProductCard.css";
+
+const IMAGE_BASE_URL =
+  process.env.REACT_APP_NATIVE91_IMAGE_URL || "https://api-vendor.native91.com";
+
+const FALLBACK_IMAGE =
+  "https://placehold.co/500x500/f5f3ed/173d32?text=Native91";
 
 function ProductCard({ product }) {
   const navigate = useNavigate();
 
+  if (!product) return null;
+
   const {
     id,
-    slug, // ✅ Added slug here
+    slug,
     name,
     price,
     company,
@@ -18,92 +32,115 @@ function ProductCard({ product }) {
     images,
   } = product;
 
-  const imagePath = Array.isArray(images) ? images[0] : images;
+  const imagePath = Array.isArray(images)
+    ? images[0]
+    : typeof images === "string"
+      ? images
+      : "";
 
-  let imageUrl = FALLBACK_IMAGE;
-  if (imagePath && typeof imagePath === "string") {
-    imageUrl = imagePath.startsWith("http")
-      ? imagePath
-      : `${IMAGE_BASE_URL}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
-  }
+  const imageUrl =
+    imagePath && typeof imagePath === "string"
+      ? imagePath.startsWith("http")
+        ? imagePath
+        : `${IMAGE_BASE_URL}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`
+      : FALLBACK_IMAGE;
+
+  const formattedPrice =
+    typeof price === "number"
+      ? `₹${price.toLocaleString("en-IN")}`
+      : price
+        ? `₹${price}`
+        : "Price unavailable";
 
   const handleViewDetails = () => {
-    // ✅ Use slug if it exists, otherwise fallback to the MongoDB ID
     const target = slug || id;
-    
+
     if (!target) return;
+
     navigate(`/product/${target}`);
   };
 
   return (
-    <article className="product-card">
-      {/* Product Image */}
-      <div className="product-image-container">
+    <motion.article
+      className="native-ai-product-card"
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25 }}
+    >
+      {/* PRODUCT IMAGE */}
+
+      <div className="native-ai-product-image">
         <img
           src={imageUrl}
-          alt={name || "Product"}
-          className="product-image"
+          alt={name || "Native91 product"}
+          loading="lazy"
           onError={(event) => {
+            event.currentTarget.onerror = null;
             event.currentTarget.src = FALLBACK_IMAGE;
           }}
-          style={{ objectFit: "cover", width: "100%", height: "200px" }}
         />
-      </div>
 
-      <div className="product-card-content">
-        {/* Brand and Product Name */}
-        {company && (
-          <span className="product-company" style={{ fontSize: "12px", color: "#666" }}>
-            {company}
-          </span>
-        )}
+        {/* <div className="native-ai-product-badge">
+          <FaWandMagicSparkles />
+          AI PICK
+        </div> */}
 
-        <h3 className="product-name" style={{ margin: "5px 0", fontSize: "16px" }}>
-          {name}
-        </h3>
-
-        {/* Price */}
-        <div className="product-price" style={{ fontWeight: "bold", fontSize: "18px", color: "#222" }}>
-          {typeof price === "number"
-            ? `₹${price.toLocaleString("en-IN")}`
-            : "Price unavailable"}
-        </div>
-
-        {/* Rating */}
-        {typeof averageRating === "number" && averageRating > 0 && (
-          <div className="product-rating" style={{ color: "#f39c12", marginTop: "5px" }}>
-            ★ {averageRating.toFixed(1)}
-          </div>
-        )}
-
-        {/* AI Explanation */}
-        {relevanceReason && (
-          <div className="product-ai-reason" style={{ marginTop: "10px", fontSize: "13px", color: "#555" }}>
-            <span style={{ fontWeight: "bold", display: "block", marginBottom: "2px" }}>✦ Why this matches</span>
-            <p style={{ margin: 0 }}>{relevanceReason}</p>
-          </div>
-        )}
-
-        {/* Navigation */}
         <button
-          className="view-details-button"
+          type="button"
+          className="native-ai-image-action"
           onClick={handleViewDetails}
           disabled={!slug && !id}
-          style={{
-            marginTop: "15px",
-            width: "100%",
-            padding: "8px",
-            backgroundColor: "#2c3e50",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            cursor: (slug || id) ? "pointer" : "not-allowed",
-          }}
+          aria-label={`View ${name || "product"}`}
         >
-          View More Details →
+          <FaArrowUpRightFromSquare />
         </button>
       </div>
-    </article>
+
+      {/* PRODUCT DETAILS */}
+
+      <div className="native-ai-product-content">
+        {company && <span className="native-ai-product-brand">{company}</span>}
+
+        <h3 className="native-ai-product-name">{name || "Product"}</h3>
+
+        {/* PRICE AND RATING */}
+
+        <div className="native-ai-product-meta">
+          <strong className="native-ai-product-price">{formattedPrice}</strong>
+
+          {typeof averageRating === "number" && averageRating > 0 && (
+            <span className="native-ai-product-rating">
+              <FaStar />
+              {averageRating.toFixed(1)}
+            </span>
+          )}
+        </div>
+
+        {/* AI RECOMMENDATION */}
+
+        {relevanceReason && (
+          <div className="native-ai-recommendation">
+            <div className="native-ai-recommendation-heading">
+              {/* <FaCheckCircle /> */}
+              <span>Why AI recommends this</span>
+            </div>
+
+            <p>{relevanceReason}</p>
+          </div>
+        )}
+
+        {/* VIEW PRODUCT BUTTON */}
+
+        <button
+          type="button"
+          className="native-ai-view-button"
+          onClick={handleViewDetails}
+          disabled={!slug && !id}
+        >
+          View Product
+          <FaArrowUpRightFromSquare />
+        </button>
+      </div>
+    </motion.article>
   );
 }
 
