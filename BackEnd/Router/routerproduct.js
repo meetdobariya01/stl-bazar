@@ -34,7 +34,7 @@ const getImageUrl = (img) => {
   const firstImg = Array.isArray(img) ? img[0] : img;
   if (!firstImg || typeof firstImg !== "string") return "";
   if (firstImg.startsWith("http")) return firstImg;
-  return `http://localhost:5177${firstImg.startsWith("/") ? "" : "/"}${firstImg}`;
+  return `https://api-vendor.native91.com${firstImg.startsWith("/") ? "" : "/"}${firstImg}`;
 };
 // ----------------------------------------
 // --- Retry-wrapped Gemini call (same pattern as Product.js) ---
