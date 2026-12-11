@@ -185,7 +185,7 @@ function AIShoppingAssistant() {
           )}
         </AnimatePresence>
 
-        {!isOpen && <span className="ai-floating-label">Ask Native91 </span>}
+        {!isOpen && <span className="ai-floating-label">Ask Birdy </span>}
 
         {!isOpen && <span className="ai-button-pulse"></span>}
       </motion.button>

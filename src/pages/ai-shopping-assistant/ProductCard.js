@@ -79,10 +79,10 @@ function ProductCard({ product }) {
           }}
         />
 
-        {/* <div className="native-ai-product-badge">
+        <div className="native-ai-product-badge">
           <FaWandMagicSparkles />
           AI PICK
-        </div> */}
+        </div>
 
         <button
           type="button"

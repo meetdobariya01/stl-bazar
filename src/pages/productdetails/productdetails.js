@@ -2765,7 +2765,7 @@ const Productdetails = () => {
                     {hasIngredients && (
                       <div className="mb-3">
                         <h6 className="fw-bold">
-                          <FaUtensils className="me-2 text-primary" />
+                          {/* <FaUtensils className="me-2 text-primary" /> */}
                           Ingredients
                         </h6>
                         <p className="mb-0">{product.ingredients}</p>
