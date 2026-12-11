@@ -676,13 +676,13 @@ const Footer = () => {
       </footer>
 
       {/* WHATSAPP BUTTON */}
-      {/* <a
+      <a
         href="https://wa.me/919998323998?text=Hello%20Native91,%20I%20have%20a%20query%20about%20your%20products."
         target="_blank"
         className="whatsapp-btn"
       >
         <FaWhatsapp />
-      </a> */}
+      </a>
 
       {/* SELL WITH US MODAL */}
       <Modal
