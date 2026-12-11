@@ -1,4 +1,3 @@
-
 const dotenv = require("dotenv");
 dotenv.config();
 
@@ -30,9 +29,7 @@ app.use(cookieParser());                                       // 🆕 ADD — B
 
 app.use(cors({
   origin: [
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3002",
+	"http://localhost:3000",
     "https://www.native91.com",
     "https://native91.com",
     "https://vendor.native91.com",

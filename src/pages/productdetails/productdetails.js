@@ -1914,7 +1914,7 @@ const Productdetails = () => {
                 <div className="rating-row">
                   <div className="stars">{renderStars(averageRating)}</div>
                   <span className="ms-2">
-                    ({totalReviews} reviews)
+                    {averageRating.toFixed(1)} ({totalReviews} reviews)
                   </span>
                   <Button
                     variant="link"
@@ -2001,7 +2001,7 @@ const Productdetails = () => {
                   {isTogglingWishlist
                     ? "Processing..."
                     : isInWishlistState
-                      ? "Remove from Wishlist"
+                      ? "Go to Wishlist"
                       : "Add to Wishlist"}
                 </p>
 
