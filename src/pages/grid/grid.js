@@ -1,6 +1,7 @@
 // pages/Grid/Grid.js
+
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import {
   Container,
   Row,
@@ -23,7 +24,6 @@ import {
   FaMinus,
   FaSitemap,
 } from "react-icons/fa";
-import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import Header from "../../components/header/header";
@@ -32,14 +32,27 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { createSlug } from "../../utils/slugUtils";
 import "./grid.css";
-import Details from "../../components/details/details";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
+import JsonLd from "../../components/JsonLd";
+import { listingSchema } from "../../utils/schema";
+
 
 const API_URL = process.env.REACT_APP_API_URL;
 const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
 const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
 
-// ✅ 1. LOGO URL RESOLVER (TRYS ADMIN FIRST)
+// ✅ Convert text to clean lowercase slug
+const toSlug = (text) =>
+  (text || "")
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+// ✅ 1. LOGO URL RESOLVER (TRIES ADMIN FIRST)
 const getImageUrl = (logo) => {
   if (!logo) return null;
 
@@ -52,15 +65,20 @@ const getImageUrl = (logo) => {
   if (!logo || typeof logo !== "string") return null;
 
   let s = logo.trim();
-  if (s.startsWith("http://") || s.startsWith("https://")) return s;
+  if (s.startsWith("http://") || s.startsWith("https://")) {
+    if (s.includes("api-vendor.native91.com")) {
+      return s.replace("api-vendor.native91.com", "api-admin.native91.com");
+    }
+    return s;
+  }
   if (s.startsWith("/images")) return `${ADMIN_IMAGE_BASE}${s}`;
   if (s.startsWith("/uploads") || s.startsWith("/public"))
     return `${VENDOR_BACKEND_URL}${s}`;
 
   return `${ADMIN_IMAGE_BASE}/uploads/${s}`;
-};  
+};
 
-// ✅ 2. PRODUCT URL RESOLVER (TRYS ADMIN FIRST)
+// ✅ 2. PRODUCT URL RESOLVER (TRIES ADMIN FIRST)
 const getPrimaryImageUrl = (image) => {
   if (!image) return null;
 
@@ -94,39 +112,43 @@ const sanitizeSubCategory = (raw) => {
   return s;
 };
 
-// ✅ 3. Helper: Extract all sub-categories from a product (ONLY DEFINED ONCE)
+// ✅ 3. Helper: Extract all sub-categories from a product
 const getProductSubCategories = (product) => {
   const allSubs = [];
-  
+
   if (product.subCategory) allSubs.push(product.subCategory);
   if (product.subcategory) allSubs.push(product.subcategory);
-  
+
   if (Array.isArray(product.subCategories)) {
-    product.subCategories.forEach(s => allSubs.push(s));
+    product.subCategories.forEach((s) => allSubs.push(s));
   }
-  
+
   if (Array.isArray(product.subcategories)) {
-    product.subcategories.forEach(s => allSubs.push(s));
+    product.subcategories.forEach((s) => allSubs.push(s));
   }
-  
-  if (product.categorySubcategoryMap && typeof product.categorySubcategoryMap === "object") {
-    Object.values(product.categorySubcategoryMap).forEach(arr => {
+
+  if (
+    product.categorySubcategoryMap &&
+    typeof product.categorySubcategoryMap === "object"
+  ) {
+    Object.values(product.categorySubcategoryMap).forEach((arr) => {
       if (Array.isArray(arr)) {
-        arr.forEach(s => allSubs.push(s));
+        arr.forEach((s) => allSubs.push(s));
       }
     });
   }
-  
-  // Clean strings, remove brackets/quotes, and return unique values
-  return [...new Set(
-    allSubs
-      .filter(Boolean)
-      .map(s => sanitizeSubCategory(s))
-      .filter(Boolean)
-  )];
+
+  return [
+    ...new Set(
+      allSubs
+        .filter(Boolean)
+        .map((s) => sanitizeSubCategory(s))
+        .filter(Boolean)
+    ),
+  ];
 };
 
-// ✅ 4. COMPANY LOGO COMPONENT (WITH AUTO-SWITCH FALLBACK)
+// ✅ 4. COMPANY LOGO COMPONENT
 const CompanyLogo = ({ logoUrl, companyName }) => {
   const [hasError, setHasError] = useState(false);
   const [fallbackUrl, setFallbackUrl] = useState(null);
@@ -160,15 +182,13 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
         className="company-logo-grid d-block mx-auto"
         style={{ maxHeight: "120px", objectFit: "contain" }}
         onError={() => {
-     
           if (!fallbackUrl && logoUrl.includes("api-admin.native91.com")) {
             const vendorUrl = logoUrl.replace(
               "api-admin.native91.com",
-              "api-vendor.native91.com",
+              "api-vendor.native91.com"
             );
             setFallbackUrl(vendorUrl);
           } else {
-         
             setHasError(true);
           }
         }}
@@ -184,16 +204,25 @@ const Grid = () => {
   }, [pathname]);
 
   const { companyName } = useParams();
-  const decodedName = decodeURIComponent(companyName || "");
+  const rawParam = decodeURIComponent(companyName || "").trim();
+  const slugParam = toSlug(rawParam);
   const navigate = useNavigate();
+
+  // ✅ Redirect old URL (%20 / uppercase) to clean slug
+  useEffect(() => {
+    if (rawParam && rawParam !== slugParam) {
+      navigate(`/company/${slugParam}`, { replace: true });
+    }
+  }, [rawParam, slugParam, navigate]);
 
   const { setShowCart, fetchCart } = useCart();
   const { isInWishlist, toggleWishlist, fetchWishlist } = useWishlist();
 
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [resolvedCompanyName, setResolvedCompanyName] = useState(rawParam || "");
   const [companyInfo, setCompanyInfo] = useState({
-    name: decodedName || "",
+    name: rawParam || "",
     description: "",
     logo: null,
     loading: true,
@@ -212,8 +241,6 @@ const Grid = () => {
   const [selectedRating, setSelectedRating] = useState(0);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
-  
-  // ✅ These states are now only declared ONCE
   const [selectedSubCategories, setSelectedSubCategories] = useState([]);
   const [selectedPriceRange, setSelectedPriceRange] = useState("");
   const [allSubCategories, setAllSubCategories] = useState([]);
@@ -236,8 +263,9 @@ const Grid = () => {
     });
   };
 
+  // ✅ Resolve company from slug
   useEffect(() => {
-    if (!decodedName) {
+    if (!rawParam) {
       setCompanyInfo((prev) => ({ ...prev, loading: false }));
       return;
     }
@@ -260,14 +288,16 @@ const Grid = () => {
             companiesData = response.data.companies;
         }
 
-        const targetName = decodedName.trim().toLowerCase();
         const matched = companiesData.find(
-          (c) => (c.name || "").trim().toLowerCase() === targetName,
+          (c) => toSlug(c.name) === slugParam
         );
 
         if (cancelled) return;
 
         if (matched) {
+          const actualName = matched.name || rawParam;
+          setResolvedCompanyName(actualName);
+
           let logoStr = matched.logo;
           if (
             logoStr &&
@@ -276,34 +306,46 @@ const Grid = () => {
           ) {
             logoStr = logoStr.replace(
               "api-vendor.native91.com",
-              "api-admin.native91.com",
+              "api-admin.native91.com"
             );
           }
 
           setCompanyInfo({
-            name: matched.name || decodedName,
+            name: actualName,
             description:
               matched.description ||
-              `${matched.name} - Premium brand on Native91`,
+              `${actualName} - Premium brand on Native91`,
             logo: logoStr ? getImageUrl(logoStr) : null,
             loading: false,
           });
         } else {
+          // Fallback: turn slug into readable name
+          const readable = slugParam
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          setResolvedCompanyName(readable);
           setCompanyInfo({
-            name: decodedName,
-            description: `${decodedName} - Premium brand on Native91`,
+            name: readable,
+            description: `${readable} - Premium brand on Native91`,
             logo: null,
             loading: false,
           });
         }
       } catch (err) {
-        if (!cancelled)
+        if (!cancelled) {
+          const readable = slugParam
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          setResolvedCompanyName(readable);
           setCompanyInfo({
-            name: decodedName,
-            description: `${decodedName} - Premium brand on Native91`,
+            name: readable,
+            description: `${readable} - Premium brand on Native91`,
             logo: null,
             loading: false,
           });
+        }
       }
     };
 
@@ -311,59 +353,61 @@ const Grid = () => {
     return () => {
       cancelled = true;
     };
-  }, [decodedName]);
+  }, [rawParam, slugParam]);
 
+  // ✅ Fetch products using resolved company name
   useEffect(() => {
-    if (!decodedName) return;
+    if (!resolvedCompanyName) return;
     setLoading(true);
+
     axios
-      .get(`${API_URL}/products`, { params: { company: decodedName } })
+      .get(`${API_URL}/products`, {
+        params: { company: resolvedCompanyName },
+      })
       .then((res) => {
-        setProducts(res.data);
-        setFilteredProducts(res.data);
-        const uniqueCategories = [
-          ...new Set(res.data.map((p) => p.category).filter(Boolean)),
-        ];
-        const uniqueMaterials = [
-          ...new Set(res.data.map((p) => p.material).filter(Boolean)),
-        ];
-        const uniqueBrands = [
-          ...new Set(res.data.map((p) => p.brand).filter(Boolean)),
-        ];
+        const data = Array.isArray(res.data) ? res.data : [];
+        setProducts(data);
+        setFilteredProducts(data);
+
+        setCategories([...new Set(data.map((p) => p.category).filter(Boolean))]);
+        setMaterials([...new Set(data.map((p) => p.material).filter(Boolean))]);
+        setBrands([...new Set(data.map((p) => p.brand).filter(Boolean))]);
+
         const subSet = new Set();
-        res.data.forEach((p) => {
+        data.forEach((p) => {
           getProductSubCategories(p).forEach((s) => subSet.add(s));
         });
-        setCategories(uniqueCategories);
-        setMaterials(uniqueMaterials);
-        setBrands(uniqueBrands);
         setAllSubCategories(Array.from(subSet));
         fetchWishlist();
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
-  }, [decodedName, fetchWishlist]);
+  }, [resolvedCompanyName, fetchWishlist]);
 
+  // ✅ Apply filters
   useEffect(() => {
     let filtered = [...products];
+
     if (selectedCategories.length > 0)
       filtered = filtered.filter((p) =>
-        selectedCategories.includes(p.category),
+        selectedCategories.includes(p.category)
       );
     if (selectedMaterials.length > 0)
       filtered = filtered.filter((p) => selectedMaterials.includes(p.material));
     if (selectedBrands.length > 0)
       filtered = filtered.filter((p) => selectedBrands.includes(p.brand));
+
     if (selectedSubCategories.length > 0) {
       filtered = filtered.filter((p) => {
         const productSubs = getProductSubCategories(p).map((s) =>
-          s.toLowerCase(),
+          s.toLowerCase()
         );
         return selectedSubCategories.some((sel) =>
-          productSubs.includes(sel.toLowerCase()),
+          productSubs.includes(sel.toLowerCase())
         );
       });
     }
+
     if (selectedPriceRange) {
       switch (selectedPriceRange) {
         case "under-500":
@@ -373,10 +417,14 @@ const Grid = () => {
           filtered = filtered.filter((p) => p.price >= 500 && p.price <= 1000);
           break;
         case "1000-2000":
-          filtered = filtered.filter((p) => p.price >= 1000 && p.price <= 2000);
+          filtered = filtered.filter(
+            (p) => p.price >= 1000 && p.price <= 2000
+          );
           break;
         case "2000-5000":
-          filtered = filtered.filter((p) => p.price >= 2000 && p.price <= 5000);
+          filtered = filtered.filter(
+            (p) => p.price >= 2000 && p.price <= 5000
+          );
           break;
         case "above-5000":
           filtered = filtered.filter((p) => p.price > 5000);
@@ -390,10 +438,12 @@ const Grid = () => {
       if (priceMax)
         filtered = filtered.filter((p) => p.price <= Number(priceMax));
     }
+
     if (selectedRating > 0)
       filtered = filtered.filter(
-        (p) => (p.averageRating || 0) >= selectedRating,
+        (p) => (p.averageRating || 0) >= selectedRating
       );
+
     setFilteredProducts(filtered);
   }, [
     selectedCategories,
@@ -420,6 +470,7 @@ const Grid = () => {
     const requestedQty = getQty(item._id);
     if (Number(item.stock) < requestedQty)
       return alert(`Only ${item.stock} items available in stock.`);
+
     setIsAddingToCart((prev) => ({ ...prev, [item._id]: true }));
 
     try {
@@ -478,16 +529,28 @@ const Grid = () => {
     setSelectedPriceRange("");
   };
 
-  const handleCategoryChange = (category) => setSelectedCategories((prev) => prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]);
-  const handleMaterialChange = (material) => setSelectedMaterials((prev) => prev.includes(material) ? prev.filter((m) => m !== material) : [...prev, material]);
-  const handleBrandChange = (brand) => setSelectedBrands((prev) => prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]);
-  
-  // ✅ These handlers are now only declared ONCE
+  const handleCategoryChange = (category) =>
+    setSelectedCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((c) => c !== category)
+        : [...prev, category]
+    );
+  const handleMaterialChange = (material) =>
+    setSelectedMaterials((prev) =>
+      prev.includes(material)
+        ? prev.filter((m) => m !== material)
+        : [...prev, material]
+    );
+  const handleBrandChange = (brand) =>
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
+
   const handleSubCategoryToggle = (subCategory) => {
     setSelectedSubCategories((prev) =>
       prev.includes(subCategory)
         ? prev.filter((s) => s !== subCategory)
-        : [...prev, subCategory],
+        : [...prev, subCategory]
     );
   };
 
@@ -504,11 +567,11 @@ const Grid = () => {
         return sorted.sort((a, b) => b.price - a.price);
       case "newest":
         return sorted.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
       case "rating":
         return sorted.sort(
-          (a, b) => (b.averageRating || 0) - (a.averageRating || 0),
+          (a, b) => (b.averageRating || 0) - (a.averageRating || 0)
         );
       default:
         return sorted;
@@ -531,6 +594,44 @@ const Grid = () => {
   return (
     <>
       <Header />
+<JsonLd
+        id="ld-brand"
+        data={
+          !loading && !companyInfo.loading
+            ? {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: companyInfo.name,
+              description: companyInfo.description,
+              url: `https://native91.com/company/${encodeURIComponent(
+                companyInfo.name
+              )}`,
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: sortedProducts.map((item, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  item: {
+                    "@type": "Product",
+                    name: item.name,
+                    url: `https://native91.com/product/${createSlug(
+                      item.name
+                    )}`,
+                    ...(item.image
+                      ? {
+                        image: Array.isArray(item.image)
+                          ? item.image
+                          : [item.image],
+                      }
+                      : {}),
+                  },
+                })),
+              },
+            }
+            : null
+        }
+      />
+
       <Breadcrumb />
 
       <div className="product-background lexend px-3 py-5">
@@ -548,11 +649,13 @@ const Grid = () => {
                 />
               )}
               <h2 className="h4 m-3 funnel-sans">
-                {companyInfo.name || decodedName}
+                {companyInfo.name || resolvedCompanyName}
               </h2>
               <p className="text-muted mb-0 company-description-grid">
                 {companyInfo.description ||
-                  `Explore our collection of premium ${(companyInfo.name || decodedName).toLowerCase()} products.`}
+                  `Explore our collection of premium ${(
+                    companyInfo.name || resolvedCompanyName
+                  ).toLowerCase()} products.`}
               </p>
             </div>
           )}
@@ -605,118 +708,7 @@ const Grid = () => {
           </div>
 
           <Row className="g-4">
-            <Col lg={3} className="d-none">
-              <div className="filters-sidebar">
-                <div className="filter-header">
-                  <h5>Filter By</h5>
-                  <Button
-                    variant="link"
-                    onClick={clearFilters}
-                    className="clear-all-btn"
-                  >
-                    Clear All
-                  </Button>
-                </div>
-                {categories.length > 0 && (
-                  <div className="filter-group">
-                    <h6>Categories</h6>
-                    <div className="filter-options">
-                      {categories.map((cat) => (
-                        <Form.Check
-                          key={cat}
-                          type="checkbox"
-                          label={`${cat} (${products.filter((p) => p.category === cat).length})`}
-                          checked={selectedCategories.includes(cat)}
-                          onChange={() => handleCategoryChange(cat)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="filter-group">
-                  <h6>Price</h6>
-                  <div className="price-inputs">
-                    <Form.Control
-                      type="number"
-                      placeholder="Min"
-                      value={priceMin}
-                      onChange={(e) => setPriceMin(e.target.value)}
-                    />
-                    <span>to</span>
-                    <Form.Control
-                      type="number"
-                      placeholder="Max"
-                      value={priceMax}
-                      onChange={(e) => setPriceMax(e.target.value)}
-                    />
-                  </div>
-                </div>
-                {materials.length > 0 && (
-                  <div className="filter-group">
-                    <h6>Material</h6>
-                    <div className="filter-options">
-                      {materials.slice(0, 5).map((mat) => (
-                        <Form.Check
-                          key={mat}
-                          type="checkbox"
-                          label={`${mat} (${products.filter((p) => p.material === mat).length})`}
-                          checked={selectedMaterials.includes(mat)}
-                          onChange={() => handleMaterialChange(mat)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {brands.length > 0 && (
-                  <div className="filter-group">
-                    <h6>Brand</h6>
-                    <div className="filter-options">
-                      {brands.slice(0, 5).map((brand) => (
-                        <Form.Check
-                          key={brand}
-                          type="checkbox"
-                          label={`${brand} (${products.filter((p) => p.brand === brand).length})`}
-                          checked={selectedBrands.includes(brand)}
-                          onChange={() => handleBrandChange(brand)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="filter-group">
-                  <h6>Rating</h6>
-                  <div className="rating-options">
-                    {[4, 3, 2, 1].map((rating) => (
-                      <Form.Check
-                        key={rating}
-                        type="radio"
-                        name="rating"
-                        label={
-                          <span className="rating-label">
-                            {[...Array(5)].map((_, i) => (
-                              <FaStar
-                                key={i}
-                                color={i < rating ? "#ffc107" : "#e4e5e9"}
-                                size={14}
-                              />
-                            ))}
-                            <span>& up</span>
-                          </span>
-                        }
-                        checked={selectedRating === rating}
-                        onChange={() =>
-                          setSelectedRating(
-                            rating === selectedRating ? 0 : rating,
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Col>
-
-            {/* ✅ UPDATED: Mobile Filters Drawer with Sub-Categories + Price Range */}
+            {/* ✅ MOBILE FILTERS DRAWER (cleaned duplicates) */}
             {showMobileFilters && (
               <div
                 className="mobile-filters-overlay"
@@ -737,19 +729,21 @@ const Grid = () => {
                     </Button>
                   </div>
                   <div className="drawer-body">
-                    {/* Categories */}
-                    <div className="filter-group">
-                      <h6>Categories</h6>
-                      {categories.map((cat) => (
-                        <Form.Check
-                          key={cat}
-                          type="checkbox"
-                          label={cat}
-                          checked={selectedCategories.includes(cat)}
-                          onChange={() => handleCategoryChange(cat)}
-                        />
-                      ))}
-                    </div>
+                    {categories.length > 0 && (
+                      <div className="filter-group">
+                        <h6>Categories</h6>
+                        {categories.map((cat) => (
+                          <Form.Check
+                            key={cat}
+                            type="checkbox"
+                            label={cat}
+                            checked={selectedCategories.includes(cat)}
+                            onChange={() => handleCategoryChange(cat)}
+                          />
+                        ))}
+                      </div>
+                    )}
+
                     {allSubCategories.length > 0 && (
                       <div className="filter-group">
                         <h6>
@@ -774,6 +768,7 @@ const Grid = () => {
                         </div>
                       </div>
                     )}
+
                     <div className="filter-group">
                       <h6>Price Range</h6>
                       {[
@@ -801,33 +796,6 @@ const Grid = () => {
                       />
                     </div>
 
-                    {/* ✅ NEW: Sub-Categories */}
-                    {allSubCategories.length > 0 && (
-                      <div className="filter-group">
-                        <h6>
-                          <FaSitemap className="me-1" /> Sub-Categories
-                        </h6>
-                        <div className="sub-category-filter-list">
-                          <Form.Check
-                            type="checkbox"
-                            label="All Sub-Categories"
-                            checked={selectedSubCategories.length === 0}
-                            onChange={handleAllSubCategoriesToggle}
-                          />
-                          {allSubCategories.map((sub, index) => (
-                            <Form.Check
-                              key={index}
-                              type="checkbox"
-                              label={sub}
-                              checked={selectedSubCategories.includes(sub)}
-                              onChange={() => handleSubCategoryToggle(sub)}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ✅ NEW: Price Range (Radio) */}
                     <div className="filter-group">
                       <h6>Custom Price</h6>
                       <div className="price-inputs">
@@ -846,6 +814,7 @@ const Grid = () => {
                         />
                       </div>
                     </div>
+
                     <div className="filter-group">
                       <h6>Rating</h6>
                       {[4, 3, 2].map((r) => (
@@ -912,11 +881,11 @@ const Grid = () => {
                           transition={{ duration: 0.2 }}
                         >
                           <Card
-                            className=""
-                            onClick={() => navigate(`/product/${productSlug}`)}
+                            onClick={() =>
+                              navigate(`/product/${productSlug}`)
+                            }
                           >
                             <div className="product-image-wrapper">
-                              {/* PRODUCT IMAGE WITH AUTO-FALLBACK */}
                               <Card.Img
                                 className="product-card"
                                 src={
@@ -926,11 +895,16 @@ const Grid = () => {
                                 alt={item.name || "Product"}
                                 onError={(e) => {
                                   const currentSrc = e.currentTarget.src;
-                             
-                                  if (currentSrc.includes("api-admin.native91.com")) {
-                                    e.currentTarget.src = currentSrc.replace("api-admin.native91.com", "api-vendor.native91.com");
+                                  if (
+                                    currentSrc.includes(
+                                      "api-admin.native91.com"
+                                    )
+                                  ) {
+                                    e.currentTarget.src = currentSrc.replace(
+                                      "api-admin.native91.com",
+                                      "api-vendor.native91.com"
+                                    );
                                   } else {
-                                
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src =
                                       "/images/placeholder.png";
@@ -990,7 +964,8 @@ const Grid = () => {
                                   <FaStar
                                     key={i}
                                     color={
-                                      i < Math.round(item.averageRating || 0)
+                                      i <
+                                      Math.round(item.averageRating || 0)
                                         ? "#ffc107"
                                         : "#e4e5e9"
                                     }

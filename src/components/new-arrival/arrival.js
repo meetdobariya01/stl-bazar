@@ -11,6 +11,17 @@ const OLD_IMAGE_BASE_URL = "https://native91.com";
 const ADMIN_IMAGE_BASE_URL = "https://api-admin.native91.com";
 const VENDOR_IMAGE_BASE_URL = "https://api-vendor.native91.com";
 
+// ✅ Convert brand name to clean URL slug
+const toSlug = (text) =>
+  (text || "")
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const Arrival = () => {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,10 +52,9 @@ const Arrival = () => {
   /* ========================================= IMAGE HELPER (FORCE ADMIN URL) ========================================= */
   const getImageUrl = (logo) => {
     if (!logo) return null;
-    
+
     let image = Array.isArray(logo) ? logo[0] : logo;
-    
-    // Handle object format if present
+
     if (typeof image === "object" && image !== null) {
       if (image.image) image = image.image;
       else if (image.url) image = image.url;
@@ -54,7 +64,7 @@ const Arrival = () => {
 
     let s = image.trim();
 
-    // 🚨 FORCE VENDOR URL TO ADMIN URL
+    // Force vendor URL to admin URL
     if (s.includes("api-vendor.native91.com")) {
       const parts = s.split("/uploads/");
       if (parts.length > 1) {
@@ -70,55 +80,45 @@ const Arrival = () => {
     return `${ADMIN_IMAGE_BASE_URL}/uploads/${s}`;
   };
 
-  /* ========================================= FETCH ALL BRANDS (WITH PRODUCTS FILTER) ========================================= */
+  /* ========================================= FETCH ALL BRANDS ========================================= */
   const fetchAllBrands = async () => {
     try {
       setLoading(true);
 
-      // 1️⃣ બધી કંપનીઓ લાવો
       const companiesRes = await axios.get(`${API_URL}/companies`);
       const fetchedBrands = companiesRes.data.companies || [];
       console.log("✅ Brands fetched:", fetchedBrands.length);
 
-      // 2️⃣ બધા પ્રોડક્ટ્સ લાવો
       let allProducts = [];
       try {
         const productsRes = await axios.get(`${API_URL}/products`);
         allProducts = productsRes.data || [];
         console.log("✅ Products fetched:", allProducts.length);
       } catch (prodErr) {
-        console.warn(
-          "⚠️ Products fetch failed, showing all brands:",
-          prodErr.message
-        );
+        console.warn("⚠️ Products fetch failed, showing all brands:", prodErr.message);
       }
 
-      // 3️⃣ જે કંપનીઓમાં પ્રોડક્ટ છે તેમનું Set બનાવો (lowercase + trim)
       const companiesWithProducts = new Set(
         allProducts
           .map((p) => (p.company || "").trim().toLowerCase())
           .filter(Boolean)
       );
 
-      // 4️⃣ ફક્ત એવી કંપનીઓ રાખો જેમાં પ્રોડક્ટ છે
       const filteredBrands = fetchedBrands.filter((brand) => {
         const brandName = (brand.name || "").trim().toLowerCase();
         if (!brandName) return false;
-
-        // જો products API ફેલ થયું હોય, તો બધી બ્રાન્ડ દેખાડો
         if (allProducts.length === 0) return true;
-
         return companiesWithProducts.has(brandName);
       });
 
       console.log("✅ Brands with products:", filteredBrands.length);
 
-      // 5️⃣ ફોર્મેટ કરો
       const formattedBrands = filteredBrands.map((brand) => {
         const logoUrl = getImageUrl(brand.logo);
         return {
           id: brand._id,
           name: brand.name,
+          slug: toSlug(brand.name), // ✅ precomputed slug
           logo: logoUrl || null,
           hasValidLogo: !!logoUrl,
         };
@@ -134,32 +134,27 @@ const Arrival = () => {
   };
 
   /* ========================================= BRAND CLICK ========================================= */
-  const handleBrandClick = (brandName) => {
-    navigate(`/company/${encodeURIComponent(brandName)}`);
+  const handleBrandClick = (brand) => {
+    const slug = brand.slug || toSlug(brand.name);
+    navigate(`/company/${slug}`);
   };
 
   /* ========================================= GET LOOP WIDTH ========================================= */
   const getLoopWidth = () => {
-    if (!trackRef.current) {
-      return 0;
-    }
+    if (!trackRef.current) return 0;
     return trackRef.current.scrollWidth / 2;
   };
 
   /* ========================================= SET POSITION ========================================= */
   const applyPosition = () => {
-    if (!trackRef.current) {
-      return;
-    }
+    if (!trackRef.current) return;
     trackRef.current.style.transform = `translate3d(${positionRef.current}px, 0, 0)`;
   };
 
   /* ========================================= KEEP SLIDER IN INFINITE LOOP ========================================= */
   const normalizePosition = () => {
     const loopWidth = getLoopWidth();
-    if (!loopWidth) {
-      return;
-    }
+    if (!loopWidth) return;
     if (positionRef.current <= -loopWidth) {
       positionRef.current += loopWidth;
     }
@@ -170,9 +165,7 @@ const Arrival = () => {
 
   /* ========================================= MAIN ANIMATION ========================================= */
   useEffect(() => {
-    if (brands.length === 0) {
-      return;
-    }
+    if (brands.length === 0) return;
     lastTimeRef.current = performance.now();
 
     const animate = (currentTime) => {
@@ -190,7 +183,6 @@ const Arrival = () => {
       }
 
       const direction = mouseInsideRef.current ? directionRef.current : -1;
-
       positionRef.current += direction * speed * deltaTime;
 
       normalizePosition();
@@ -201,33 +193,25 @@ const Arrival = () => {
     animationRef.current = requestAnimationFrame(animate);
 
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
       lastTimeRef.current = null;
     };
   }, [brands]);
 
-  /* ========================================= MOUSE ENTER ========================================= */
+  /* ========================================= MOUSE HANDLERS ========================================= */
   const handleMouseEnter = (e) => {
     mouseInsideRef.current = true;
     lastMouseXRef.current = e.clientX;
     lastMouseTimeRef.current = performance.now();
     cursorSpeedRef.current = 0;
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-    }
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
   };
 
-  /* ========================================= MOUSE MOVE ========================================= */
   const handleMouseMove = (e) => {
     const currentX = e.clientX;
     const currentTime = performance.now();
 
-    if (
-      lastMouseXRef.current === null ||
-      lastMouseTimeRef.current === null
-    ) {
+    if (lastMouseXRef.current === null || lastMouseTimeRef.current === null) {
       lastMouseXRef.current = currentX;
       lastMouseTimeRef.current = currentTime;
       return;
@@ -237,12 +221,8 @@ const Arrival = () => {
     const time = currentTime - lastMouseTimeRef.current;
 
     if (Math.abs(distance) > 1 && time > 0) {
-      if (distance > 0) {
-        directionRef.current = 1;
-      }
-      if (distance < 0) {
-        directionRef.current = -1;
-      }
+      if (distance > 0) directionRef.current = 1;
+      if (distance < 0) directionRef.current = -1;
 
       const pixelsPerSecond = (Math.abs(distance) / time) * 1000;
       cursorSpeedRef.current = Math.min(
@@ -254,26 +234,20 @@ const Arrival = () => {
     lastMouseXRef.current = currentX;
     lastMouseTimeRef.current = currentTime;
 
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-    }
-
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     resetTimerRef.current = setTimeout(() => {
       directionRef.current = -1;
       cursorSpeedRef.current = 0;
     }, 300);
   };
 
-  /* ========================================= MOUSE LEAVE ========================================= */
   const handleMouseLeave = () => {
     mouseInsideRef.current = false;
     lastMouseXRef.current = null;
     lastMouseTimeRef.current = null;
     cursorSpeedRef.current = 0;
     directionRef.current = -1;
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-    }
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
   };
 
   /* ========================================= WINDOW RESIZE ========================================= */
@@ -283,20 +257,14 @@ const Arrival = () => {
       applyPosition();
     };
     window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, [brands]);
 
   /* ========================================= CLEANUP ========================================= */
   useEffect(() => {
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      if (resetTimerRef.current) {
-        clearTimeout(resetTimerRef.current);
-      }
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     };
   }, []);
 
@@ -311,7 +279,7 @@ const Arrival = () => {
               style={{ width: 36, height: 36 }}
               role="status"
             >
-              <span className="visually-hidden"> Loading... </span>
+              <span className="visually-hidden">Loading...</span>
             </div>
           </div>
         </Container>
@@ -328,11 +296,7 @@ const Arrival = () => {
             <p className="text-light" style={{ fontSize: 16 }}>
               No brands available
             </p>
-            <Button
-              variant="outline-light"
-              onClick={fetchAllBrands}
-              className="mt-3"
-            >
+            <Button variant="outline-light" onClick={fetchAllBrands} className="mt-3">
               Retry
             </Button>
           </div>
@@ -349,19 +313,15 @@ const Arrival = () => {
       <Container fluid className="px-4">
         <div className="arrival-header-premium">
           <div className="header-left-premium">
-            <span className="badge-premium"> PREMIUM COLLECTION </span>
+            <span className="badge-premium">PREMIUM COLLECTION</span>
             <h2 className="title-premium funnel-sans">
-              <span className="gold-premium funnel-sans"> Luxury </span>
-              Brands
+              <span className="gold-premium funnel-sans">Luxury</span> Brands
             </h2>
             <p className="subtitle-premium">
               Handpicked collections from distinguished artisans
             </p>
           </div>
-          <Button
-            className="view-premium"
-            onClick={() => navigate("/product")}
-          >
+          <Button className="view-premium" onClick={() => navigate("/product")}>
             View All <FaArrowRight size={13} />
           </Button>
         </div>
@@ -377,7 +337,7 @@ const Arrival = () => {
               <div className="brand-slide-item" key={`${brand.id}-${index}`}>
                 <div
                   className="brand-premium"
-                  onClick={() => handleBrandClick(brand.name)}
+                  onClick={() => handleBrandClick(brand)}
                 >
                   <div className="logo-premium">
                     {brand.hasValidLogo && brand.logo ? (
@@ -387,20 +347,16 @@ const Arrival = () => {
                         className="brand-logo-image"
                         onError={(e) => {
                           const currentSrc = e.currentTarget.src;
-                          // જો એડમિન URL ફેલ થાય, તો વેન્ડર ટ્રાય કરો
                           if (currentSrc.includes("api-admin.native91.com")) {
                             e.currentTarget.src = currentSrc.replace(
                               "api-admin.native91.com",
                               "api-vendor.native91.com"
                             );
                           } else {
-                            // જો વેન્ડર પણ ફેલ થાય તો ફોલબેક દેખાડો
                             e.currentTarget.style.display = "none";
                             const parent = e.currentTarget.parentElement;
                             const fallback = parent.querySelector(".brand-name-fallback");
-                            if (fallback) {
-                              fallback.style.display = "flex";
-                            }
+                            if (fallback) fallback.style.display = "flex";
                           }
                         }}
                       />
@@ -409,8 +365,7 @@ const Arrival = () => {
                     <div
                       className="brand-name-fallback"
                       style={{
-                        display:
-                          brand.hasValidLogo && brand.logo ? "none" : "flex",
+                        display: brand.hasValidLogo && brand.logo ? "none" : "flex",
                       }}
                     >
                       {brand.name}
@@ -418,13 +373,13 @@ const Arrival = () => {
                   </div>
 
                   <div className="info-premium text-center">
-                    <h6 className="name-premium"> {brand.name} </h6>
+                    <h6 className="name-premium">{brand.name}</h6>
                     <Button
                       variant="link"
                       className="shop-premium"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleBrandClick(brand.name);
+                        handleBrandClick(brand);
                       }}
                     >
                       Explore

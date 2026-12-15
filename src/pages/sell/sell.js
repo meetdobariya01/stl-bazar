@@ -291,7 +291,7 @@ const OTPVerification = ({
         {loading ? (
           <Spinner size="sm" animation="border" />
         ) : (
-          "Verify Phone Number"
+          "Verify Email"
         )}
       </Button>
 

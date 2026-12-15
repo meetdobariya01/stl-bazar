@@ -37,6 +37,7 @@ import OAuthSuccess from "./pages/login/OAuthSuccess";
 import NotFound from "./pages/error/error";
 import Careers from "./pages/careers/careers";
 import FoundingBrandFAQ from "./pages/sellerfaqs/que";
+import AIShoppingAssistant from "./pages/ai-shopping-assistant/AIShoppingAssistant";
 // 🆕 ADDED: This MUST be after all imports
 axios.defaults.withCredentials = true;
 
@@ -73,6 +74,7 @@ root.render(
           <Route path="/orderhistory" element={<Orderhistory />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/faqseller" element={<FoundingBrandFAQ />} />
+          <Route path ="/ai-shopping-assistant" element={<AIShoppingAssistant />} />
          <Route path="*" element={<NotFound />} />
         </Routes>
         <Cookies />

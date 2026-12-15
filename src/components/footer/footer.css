@@ -143,8 +143,8 @@
 /* WHATSAPP BUTTON */
 .whatsapp-btn {
   position: fixed;
-  bottom: 22px;
-  right: 22px;
+  bottom: 29px;
+  left: 25px;
   background: #25d366;
   width: 52px;
   height: 52px;
@@ -203,6 +203,13 @@
       no-repeat;
 
     pointer-events: none;
+  }
+  .whatsapp-btn {
+    bottom: 22px;
+    left: 17px;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
   }
 }
 
@@ -277,7 +284,7 @@
   text-decoration: none;
   color: #000;
   transition: all 0.3s ease;
- /*  font-weight: 500; */
+  /*  font-weight: 500; */
 }
 
 .footer-links a:hover {

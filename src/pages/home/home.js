@@ -22,12 +22,15 @@ import NativeHero from "../../components/banner/banner";
 import OfferMarquee from "../../components/label/label";
 import CuratedCollections from "../../components/curatedCollections/CuratedCollections";
 import JewelleryCarousel from "../../components/banner/banner";
+import JsonLd from "../../components/JsonLd";
+import { organizationSchema } from "../../utils/schema";
+
 const Home = () => {
   return (
     <div>
       {/* header */}
       <Header />
-
+<JsonLd id="organization" data={organizationSchema()} />
       {/* <Native91HeroBanner /> */}
       {/* <Mainnavbar />/ */}
       <JewelleryCarousel />

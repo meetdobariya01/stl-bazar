@@ -356,6 +356,7 @@ import {
   FaPhone,
 } from "react-icons/fa";
 import "./footer.css";
+import AIShoppingAssistant from "../../pages/ai-shopping-assistant/AIShoppingAssistant";
 
 const Footer = () => {
   const { pathname } = useLocation();
@@ -749,6 +750,8 @@ const Footer = () => {
           </Modal.Footer>
         )}
       </Modal>
+
+      <AIShoppingAssistant />
     </>
   );
 };

@@ -31,6 +31,9 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import "./categorygrid.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
+import JsonLd from "../../components/JsonLd";
+import { listingSchema } from "../../utils/schema";
+
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
@@ -710,6 +713,23 @@ const CategoryProducts = () => {
   return (
     <>
       <Header />
+	
+ <JsonLd
+        id="ld-list"
+        data={
+          decodedCategory !== "All" && !searchQuery
+            ? listingSchema({
+              name: decodedCategory,
+              path: pathname,
+              products: sortedProducts.map((p) => ({
+                ...p,
+                slug: createSlug(p.name),
+              })),
+            })
+            : null
+        }
+      />
+
       <Breadcrumb />
 
       <section className="beauty-hero-section">

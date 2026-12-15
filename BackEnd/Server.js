@@ -29,7 +29,7 @@ app.use(cookieParser());                                       // 🆕 ADD — B
 
 app.use(cors({
   origin: [
-	"http://localhost:3000",
+	
     "https://www.native91.com",
     "https://native91.com",
     "https://vendor.native91.com",
@@ -37,7 +37,7 @@ app.use(cors({
     "https://api-vendor.native91.com",
     "https://admin.native91.com"
   ],
-  credentials: true                                            // ✅ already present
+  credentials: true                                            
 }));
 
 app.use(passport.initialize());

@@ -5,6 +5,9 @@ import AOS from "aos";
 import "./faqs.css";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
+import JsonLd from "../../components/JsonLd";
+import { faqSchema } from "../../utils/schema";
+
 
 const faqData = [
   {
@@ -127,7 +130,7 @@ const Faqs = () => {
     <div>
       {/* Header */}
       <Header />
-
+   <JsonLd id="ld-faq" data={faqSchema(faqData)} />
       <section className="faq-section lexend">
         <section className="refund-hero">
           <div className="container text-center">

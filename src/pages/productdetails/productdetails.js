@@ -53,6 +53,7 @@ import { useWishlist } from "../../context/WishlistContext";
 import "./productdetails.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ReletedProduct from "../../components/reletedproduct/reletedproduct";
+import JsonLd from "../../components/JsonLd";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
@@ -1633,11 +1634,49 @@ const Productdetails = () => {
     if (typeof s === "string" && s.trim()) return s.trim();
     return undefined;
   })();
+const productSchema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.description
+    ? String(product.description).replace(/<[^>]*>/g, " ").trim()
+    : undefined,
+  image: productImages.filter(
+    (img) => typeof img === "string" && img.startsWith("https://")
+  ),
+  sku: product.sku || undefined,
+  brand: product.company
+    ? { "@type": "Brand", name: product.company }
+    : undefined,
+  offers: {
+    "@type": "Offer",
+    url: `https://native91.com/product/${slug}`,
+    priceCurrency: "INR",
+    price: Number(basePrice),
+    availability:
+      Number(effectiveStock) > 0
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+  },
+  ...(Number(averageRating) > 0 && Number(totalReviews) > 0
+    ? {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: Number(averageRating),
+          reviewCount: Number(totalReviews),
+          bestRating: 5,
+          worstRating: 1,
+        },
+      }
+    : {}),
+};
 
+const cleanProductSchema = JSON.parse(JSON.stringify(productSchema));
   return (
     <>
+       <JsonLd id="ld-product" data={cleanProductSchema} />
       <Header />
-
       <div className="product-details-page">
         <Container className="pb-5 lexend">
           <Breadcrumb />
@@ -2765,7 +2804,7 @@ const Productdetails = () => {
                     {hasIngredients && (
                       <div className="mb-3">
                         <h6 className="fw-bold">
-                          <FaUtensils className="me-2 text-primary" />
+                          {/* <FaUtensils className="me-2 text-primary" /> */}
                           Ingredients
                         </h6>
                         <p className="mb-0">{product.ingredients}</p>
