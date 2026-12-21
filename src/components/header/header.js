@@ -294,67 +294,104 @@ const Header = () => {
   // ======================================================
   // AUTH
   // ======================================================
-  useEffect(() => {
-    const loadUser = () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userData =
-          localStorage.getItem("user") || localStorage.getItem("userData");
+// ======================================================
+// AUTH
+// ======================================================
+useEffect(() => {
+  const loadUser = async () => {
+    try {
+      const storedUser =
+        localStorage.getItem("user") || localStorage.getItem("userData");
 
-        if (!token) {
-          setIsLoggedIn(false);
-          setUserInitial("");
-          setUserName("");
-          setUserEmail("");
-          return;
+      let parsed = null;
+      if (storedUser) {
+        try {
+          parsed = JSON.parse(storedUser);
+        } catch (e) {
+          console.warn("User data parse failed:", e);
         }
+      }
 
-        let parsed = null;
-        if (userData) {
-          try {
-            parsed = JSON.parse(userData);
-          } catch (error) {
-            console.warn("User data parse failed:", error);
-          }
-        }
+      // ✅ If localStorage has user with email/name → use it
+      if (parsed && (parsed.email || parsed.name)) {
+        const safeEmail = parsed.email || parsed.userEmail || "";
+        const safeName =
+          parsed.name ||
+          parsed.fullName ||
+          parsed.firstName ||
+          (safeEmail ? safeEmail.split("@")[0] : "User");
 
         setIsLoggedIn(true);
-        setUserInitial(extractInitial(parsed, token));
-        setUserName(
-          parsed?.name || parsed?.fullName || parsed?.firstName || "User",
-        );
-        setUserEmail(
-          parsed?.email || parsed?.userEmail || parsed?.emailId || "",
-        );
-      } catch (error) {
-        console.error("Header authentication error:", error);
-        setIsLoggedIn(false);
-        setUserInitial("");
-        setUserName("");
-        setUserEmail("");
+        setUserInitial(extractInitial(parsed));
+        setUserName(safeName);
+        setUserEmail(safeEmail);
+        return;
       }
-    };
 
-    loadUser();
-    const t1 = setTimeout(loadUser, 100);
-    const t2 = setTimeout(loadUser, 500);
-    const t3 = setTimeout(loadUser, 1500);
+      // ✅ Fallback: ask backend using httpOnly cookie
+      try {
+        const res = await axios.get(`${API_URL}/auth/me`, {
+          withCredentials: true,
+          timeout: 5000,
+        });
 
-    window.addEventListener("storage", loadUser);
-    window.addEventListener("userUpdated", loadUser);
-    window.addEventListener("focus", loadUser);
-    window.addEventListener("pageshow", loadUser);
+        if (res.data?.success && res.data?.user) {
+          const u = res.data.user;
+          const safeEmail = u.email || u.userEmail || "";
+          const safeName =
+            u.name ||
+            u.fullName ||
+            (safeEmail ? safeEmail.split("@")[0] : "User");
 
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      window.removeEventListener("storage", loadUser);
-      window.removeEventListener("userUpdated", loadUser);
-      window.removeEventListener("focus", loadUser);
-      window.removeEventListener("pageshow", loadUser);
-    };
-  }, [location.pathname]);
+          const normalized = { ...u, email: safeEmail, name: safeName };
+          const serialized = JSON.stringify(normalized);
+          localStorage.setItem("user", serialized);
+          localStorage.setItem("userData", serialized);
+
+          setIsLoggedIn(true);
+          setUserInitial(extractInitial(normalized));
+          setUserName(safeName);
+          setUserEmail(safeEmail);
+          return;
+        }
+      } catch (err) {
+        // not logged in via cookie either
+      }
+
+      // Neither localStorage nor cookie → logged out
+      setIsLoggedIn(false);
+      setUserInitial("");
+      setUserName("");
+      setUserEmail("");
+    } catch (error) {
+      console.error("Header auth error:", error);
+      setIsLoggedIn(false);
+      setUserInitial("");
+      setUserName("");
+      setUserEmail("");
+    }
+  };
+
+  loadUser();
+  const t1 = setTimeout(loadUser, 100);
+  const t2 = setTimeout(loadUser, 500);
+  const t3 = setTimeout(loadUser, 1500);
+
+  window.addEventListener("storage", loadUser);
+  window.addEventListener("userUpdated", loadUser);
+  window.addEventListener("focus", loadUser);
+  window.addEventListener("pageshow", loadUser);
+
+  return () => {
+    clearTimeout(t1);
+    clearTimeout(t2);
+    clearTimeout(t3);
+    window.removeEventListener("storage", loadUser);
+    window.removeEventListener("userUpdated", loadUser);
+    window.removeEventListener("focus", loadUser);
+    window.removeEventListener("pageshow", loadUser);
+  };
+}, [location.pathname]);
 
   // ======================================================
   // CART & WISHLIST
@@ -423,49 +460,41 @@ const Header = () => {
   // ======================================================
   // LOGOUT
   // ======================================================
-  const handleLogout = async () => {
-    if (loggingOut) return;
-    if (!window.confirm("Are you sure you want to logout?")) return;
+const handleLogout = async () => {
+  if (loggingOut) return;
+  if (!window.confirm("Are you sure you want to logout?")) return;
 
-    setLoggingOut(true);
+  setLoggingOut(true);
 
-    try {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          await axios.post(
-            `${API_URL}/auth/logout`,
-            {},
-            { headers: { Authorization: `Bearer ${token}` } },
-          );
-        } catch (apiError) {
-          console.warn("Backend logout failed (continuing):", apiError);
-        }
-      }
-    } catch (error) {
-      console.warn("Logout error:", error);
-    } finally {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      localStorage.removeItem("userData");
-      localStorage.removeItem("appliedCoupon");
-      localStorage.removeItem("discountedPrice");
-      localStorage.removeItem("appliedProductId");
+  try {
+    await axios.post(
+      `${API_URL}/auth/logout`,
+      {},
+      { withCredentials: true, timeout: 5000 }
+    );
+  } catch (apiError) {
+    console.warn("Backend logout failed (continuing):", apiError);
+  } finally {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("userData");
+    localStorage.removeItem("appliedCoupon");
+    localStorage.removeItem("discountedPrice");
+    localStorage.removeItem("appliedProductId");
 
-      setIsLoggedIn(false);
-      setUserInitial("");
-      setUserName("");
-      setUserEmail("");
+    setIsLoggedIn(false);
+    setUserInitial("");
+    setUserName("");
+    setUserEmail("");
 
-      window.dispatchEvent(new Event("userUpdated"));
-      window.dispatchEvent(new Event("cartUpdated"));
-      window.dispatchEvent(new Event("wishlistUpdated"));
+    window.dispatchEvent(new Event("userUpdated"));
+    window.dispatchEvent(new Event("cartUpdated"));
+    window.dispatchEvent(new Event("wishlistUpdated"));
 
-      setLoggingOut(false);
-      navigate("/", { replace: true });
-    }
-  };
-
+    setLoggingOut(false);
+    navigate("/", { replace: true });
+  }
+};
   // ======================================================
   // CATEGORIES
   // ======================================================

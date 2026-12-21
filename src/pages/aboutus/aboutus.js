@@ -14,6 +14,8 @@ import {
   FaHandsHelping,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
+import MetaTags from "../../components/MetaTags";
+
 
 const features = [
   {
@@ -145,6 +147,33 @@ const Aboutus = () => {
 
   return (
     <div className="lexend">
+    
+
+    {/* SEO Meta Tags */}
+    <MetaTags
+      title="About Native91 | Curating India's Finest Homegrown Brands"
+      description="Discover Native91, an invite-only curated marketplace bringing together exceptional homegrown Indian brands. We celebrate craftsmanship, authenticity and conscious living."
+      image="https://native91.com/images/aboutus.webp"
+      url="https://native91.com/aboutus"
+      type="website"
+      robots="index, follow"
+    />
+
+    {/* Organization Structured Data */}
+    <script type="application/ld+json">
+      {JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "OnlineStore",
+        "@id": "https://native91.com/#organization",
+        name: "Native91",
+        url: "https://native91.com/",
+        logo: "https://native91.com/images/native.png",
+        image: "https://native91.com/images/aboutus.webp",
+        description:
+          "Native91 is an invite-only curated marketplace bringing together exceptional homegrown Indian brands.",
+      })}
+    </script>
+
       {/* Header Component */}
       <Header />
 

@@ -5,7 +5,7 @@ import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 import JsonLd from "../../components/JsonLd";
 import { faqSchema } from "../../utils/schema";
-
+import MetaTags from "../../components/MetaTags";
 const faqData = [
   {
     category: "about",
@@ -317,7 +317,12 @@ const FoundingBrandFAQ = () => {
     <div>
       {/* ✅ FAQ Schema */}
       <JsonLd id="ld-faq" data={faqSchema(flattenFaqData())} />
-
+<MetaTags
+  title="Seller FAQ | Native91"
+  description="Everything brands need to know about joining Native91."
+  image="https://native91.com/images/native.png"
+  url="https://native91.com/faqseller"
+/>
       <Header />
 
       <div className="native91-faq-page lexend">

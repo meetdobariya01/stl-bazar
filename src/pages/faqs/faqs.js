@@ -8,6 +8,7 @@ import Footer from "../../components/footer/footer";
 import JsonLd from "../../components/JsonLd";
 import { faqSchema } from "../../utils/schema";
 
+import MetaTags from "../../components/MetaTags";
 
 const faqData = [
   {
@@ -130,7 +131,17 @@ const Faqs = () => {
     <div>
       {/* Header */}
       <Header />
+
    <JsonLd id="ld-faq" data={faqSchema(faqData)} />
+
+      <MetaTags
+  title="Buyers FAQ | Native91"
+  description="Find answers about orders, payments, shipping, returns and refunds on Native91."
+  image="https://native91.com/images/native.png"
+  url="https://native91.com/faqs"
+/>
+         <JsonLd id="ld-faq" data={faqSchema(faqData)} />
+
       <section className="faq-section lexend">
         <section className="refund-hero">
           <div className="container text-center">

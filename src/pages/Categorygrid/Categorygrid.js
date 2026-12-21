@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import {
@@ -33,7 +31,7 @@ import "./categorygrid.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import JsonLd from "../../components/JsonLd";
 import { listingSchema } from "../../utils/schema";
-
+import MetaTags from "../../components/MetaTags";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
@@ -90,7 +88,7 @@ const CATEGORY_HERO_DATA = {
   },
   "gifts & hampers": {
     copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
-    desktopImg: "/images/gifts-hampers-desktop.webp", // ✅ removed trailing space
+    desktopImg: "/images/gifts-hampers-desktop.webp",
     mobileImg: "/images/gifts-hampers-mobile.webp",
   },
   "handmade home decor": {
@@ -103,7 +101,7 @@ const CATEGORY_HERO_DATA = {
     desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
     mobileImg: "/images/ethnic-wear-fashion-mobile.webp",
   },
-  "sustainable lifestyle": {
+  "sustainable living": {
     copy: "Explore practical, considered alternatives for everyday routines from brands creating with care.",
     desktopImg: "/images/sustainable-living-desktop.webp",
     mobileImg: "/images/sustainable-living-mobile.webp",
@@ -132,7 +130,7 @@ const DEFAULT_HERO_DATA = {
 };
 
 const CategoryProducts = () => {
-  const { pathname, search } = useLocation(); // 🆕 Added 'search' from useLocation
+  const { pathname, search } = useLocation();
   const { categoryName: categorySlug, subCategoryName: subCategorySlug } =
     useParams();
   const navigate = useNavigate();
@@ -204,7 +202,7 @@ const CategoryProducts = () => {
     setFilteredProducts([]);
     setLoading(true);
     setResolvingNames(true);
-  }, [categorySlug, subCategorySlug, searchQuery]); // 🆕 Added searchQuery dependency
+  }, [categorySlug, subCategorySlug, searchQuery]);
 
   useEffect(() => {
     const resolveSlugs = async () => {
@@ -282,7 +280,6 @@ const CategoryProducts = () => {
   }, [categorySlug, subCategorySlug]);
 
   // 🆕 UPDATED FETCH LOGIC
-   // 🆕 UPDATED FETCH LOGIC
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -293,28 +290,24 @@ const CategoryProducts = () => {
       try {
         const params = {};
 
-        // 🆕 FIX 1: Only send category if it's NOT "All"
         if (decodedCategory && decodedCategory !== "All") {
           params.category = decodedCategory;
         }
 
-        // 🆕 FIX 2: Only send subcategory if it actually exists
         if (decodedSubCategory) {
           params.subcategory = decodedSubCategory;
         }
 
-        // 🆕 FIX 3: Send Search Query as 'q'
         if (searchQuery) {
           params.q = searchQuery;
         }
 
-        console.log("API Request Params:", params); // Check console to verify 'q' is sent
+        console.log("API Request Params:", params);
 
-        // Send params to backend
         const response = await axios.get(`${API_URL}/products`, { params });
-        
+
         let allProducts = response.data || [];
-        
+
         // Fallback frontend filter for Subcategory (safety net)
         if (decodedSubCategory) {
           const targetSub = decodedSubCategory.toLowerCase().trim();
@@ -324,24 +317,31 @@ const CategoryProducts = () => {
             if (p.subcategory) allSubs.push(p.subcategory);
             if (Array.isArray(p.subCategories)) allSubs.push(...p.subCategories);
             if (Array.isArray(p.subcategories)) allSubs.push(...p.subcategories);
-            if (p.categorySubcategoryMap && typeof p.categorySubcategoryMap === "object") {
+            if (
+              p.categorySubcategoryMap &&
+              typeof p.categorySubcategoryMap === "object"
+            ) {
               Object.values(p.categorySubcategoryMap).forEach((arr) => {
                 if (Array.isArray(arr)) allSubs.push(...arr);
               });
             }
-            const cleanSubs = allSubs.filter(Boolean).map((s) => cleanSubcategoryName(s).toLowerCase()).filter(Boolean);
+            const cleanSubs = allSubs
+              .filter(Boolean)
+              .map((s) => cleanSubcategoryName(s).toLowerCase())
+              .filter(Boolean);
             return cleanSubs.includes(targetSub);
           });
         }
 
-        // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
+        // 🆕 Frontend Safety Net for Search
         if (searchQuery) {
-             const lowerQ = searchQuery.toLowerCase();
-             allProducts = allProducts.filter(p => 
-                 (p.name && p.name.toLowerCase().includes(lowerQ)) || 
-                 (p.company && p.company.toLowerCase().includes(lowerQ)) ||
-                 (p.category && p.category.toLowerCase().includes(lowerQ))
-             );
+          const lowerQ = searchQuery.toLowerCase();
+          allProducts = allProducts.filter(
+            (p) =>
+              (p.name && p.name.toLowerCase().includes(lowerQ)) ||
+              (p.company && p.company.toLowerCase().includes(lowerQ)) ||
+              (p.category && p.category.toLowerCase().includes(lowerQ)),
+          );
         }
 
         setProducts(allProducts);
@@ -357,7 +357,13 @@ const CategoryProducts = () => {
     };
 
     fetchProducts();
-  }, [decodedCategory, decodedSubCategory, resolvingNames, fetchWishlist, searchQuery]);
+  }, [
+    decodedCategory,
+    decodedSubCategory,
+    resolvingNames,
+    fetchWishlist,
+    searchQuery,
+  ]);
 
   useEffect(() => {
     const fetchCategoriesAndSubs = async () => {
@@ -713,25 +719,30 @@ const CategoryProducts = () => {
   return (
     <>
       <Header />
-	
- <JsonLd
+      <Breadcrumb />
+      <JsonLd
         id="ld-list"
         data={
           decodedCategory !== "All" && !searchQuery
             ? listingSchema({
-              name: decodedCategory,
-              path: pathname,
-              products: sortedProducts.map((p) => ({
-                ...p,
-                slug: createSlug(p.name),
-              })),
-            })
+                name: decodedCategory,
+                path: pathname,
+                products: sortedProducts.map((p) => ({
+                  ...p,
+                  slug: createSlug(p.name),
+                })),
+              })
             : null
         }
       />
-
-      <Breadcrumb />
-
+      <MetaTags
+        title={`${decodedCategory} | Native91`}
+        description={`Shop ${decodedCategory} from premium Indian brands on Native91.`}
+        image={
+          sortedProducts[0]?.image || "https://native91.com/images/native.png"
+        }
+        url={`https://native91.com/category/${categorySlug || ""}`}
+      />
       <section className="beauty-hero-section">
         {/* DESKTOP HERO */}
         <div className="beauty-hero-desktop">
@@ -999,7 +1010,11 @@ const CategoryProducts = () => {
                     onClick={() => {
                       if (decodedSubCategory) {
                         navigate(
-                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`,
+                          `/category/${createSlug(
+                            decodedCategory,
+                          )}?subcategory=${encodeURIComponent(
+                            decodedSubCategory,
+                          )}`,
                         );
                       } else {
                         navigate(`/category/${createSlug(decodedCategory)}`);

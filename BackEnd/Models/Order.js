@@ -41,10 +41,11 @@ const orderSchema = new mongoose.Schema({
     country: String,
   },
   paymentMethod: { type: String, default: "COD" },
-codCharges: {
-  type: Number,
-  default: 0,
-},
+shiprocketOrderId:          { type: String, default: null },
+shiprocketLogisticsOrderId: { type: String, default: null },  // 🆕 MUST ADD
+codCharges:                 { type: Number, default: 0 },
+deliveryCharge:             { type: Number, default: 0 },
+shippingCharge:             { type: Number, default: 0 },
   // PAYMENT STATUS
   paymentStatus: {
     type: String,

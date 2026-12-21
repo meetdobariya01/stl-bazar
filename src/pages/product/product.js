@@ -16,7 +16,7 @@ import { NavLink } from "react-router-dom";
 import axios from "axios";
 import "./product.css";
 import { FaXmark } from "react-icons/fa6";
-
+import MetaTags from "../../components/MetaTags";
 // ============================================================
 // 🌐 API URLs
 // ============================================================
@@ -589,7 +589,12 @@ const Product = () => {
   return (
     <div>
       <Header />
-
+<MetaTags
+  title="Our Brands | Native91"
+  description="Explore curated premium Indian brands on Native91."
+  image="https://native91.com/images/native.png"
+  url="https://native91.com/product"
+/>
       <section className="values-section">
         <motion.img
           src="./images/product-banner.png"

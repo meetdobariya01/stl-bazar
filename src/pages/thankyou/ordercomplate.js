@@ -17,8 +17,7 @@ import {
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 
-// ✅ .env has https://api.native91.com/api
-const API_BASE = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+const API_BASE = process.env.REACT_APP_API_URL || "https://api.native91.com";
 
 const features = [
   {
@@ -106,11 +105,10 @@ const Ordercomplate = () => {
 
     const loadOrder = async () => {
       try {
-        // 1. Confirm payment if Fastrr redirected with ost=SUCCESS
-        // ✅ /order (singular)
+        // 1. If Fastrr redirected with ost=SUCCESS, confirm payment on backend
         if (ost === "SUCCESS") {
           try {
-            await axios.post(`${API_BASE}/order/shiprocket-confirm`, {
+            await axios.post(`${API_BASE}/orders/shiprocket-confirm`, {
               orderId,
               shiprocketOrderId: oid || null,
               status: "success",
@@ -120,9 +118,8 @@ const Ordercomplate = () => {
           }
         }
 
-        // 2. Fetch full order details
-        // ✅ /order (singular)
-        const res = await axios.get(`${API_BASE}/order/single/${orderId}`);
+        // 2. Fetch full order details (includes vendor company + shouldTrackPurchase)
+        const res = await axios.get(`${API_BASE}/orders/single/${orderId}`);
         if (!cancelled) setOrder(res.data);
       } catch (err) {
         console.error("Order fetch failed:", err);
@@ -152,8 +149,7 @@ const Ordercomplate = () => {
 
     pushPurchase(order);
 
-    // ✅ /order (singular)
-    axios.post(`${API_BASE}/order/mark-purchase-sent/${order._id}`).catch(() => {});
+    axios.post(`${API_BASE}/orders/mark-purchase-sent/${order._id}`).catch(() => {});
   }, [order]);
 
   return (
@@ -207,9 +203,9 @@ const Ordercomplate = () => {
                       <br />
                       {order.shippingAddress.country}
                       <br />
-                      {order.shippingAddress.phone}
+                       {order.shippingAddress.phone}
                       <br />
-                      ✉️{order.shippingAddress.email}
+                      {order.shippingAddress.email}
                     </p>
                   </div>
                 )}
