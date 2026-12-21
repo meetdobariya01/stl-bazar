@@ -545,37 +545,61 @@ const Grid = () => {
               url: `https://native91.com/company/${encodeURIComponent(
                 companyInfo.name
               )}`,
+
               mainEntity: {
                 "@type": "ItemList",
-                itemListElement: sortedProducts.map((item, index) => ({
-                  "@type": "ListItem",
-                  position: index + 1,
-                  item: {
-                    "@type": "Product",
-                    name: item.name,
-                    url: `https://native91.com/product/${createSlug(
-                      item.name
-                    )}`,
-                    ...(item.image
-                      ? {
-                        image: Array.isArray(item.image)
-                          ? item.image
-                          : [item.image],
-                      }
-                      : {}),
-                  },
-                })),
-              },
+                itemListElement: sortedProducts.map((item, index) => {
+                  const productUrl = `https://native91.com/product/${createSlug(
+                    item.name
+                  )}`;
+
+                  const price = Number(item.price);
+                  const stock = Number(item.stock);
+
+                  return {
+                    "@type": "ListItem",
+                    position: index + 1,
+                    item: {
+                      "@type": "Product",
+                      name: item.name,
+                      url: productUrl,
+                      ...(item.image
+                        ? {
+                          image: Array.isArray(item.image)
+                            ? item.image
+                            : [item.image],
+                        }
+                        : {}),
+                      ...(Number.isFinite(price) && price > 0
+                        ? {
+                          offers: {
+                            "@type": "Offer",
+                            url: productUrl,
+                            price: price.toFixed(2),
+                            priceCurrency: "INR",
+                            availability:
+                              Number.isFinite(stock) && stock <= 0
+                                ? "https://schema.org/OutOfStock"
+                                : "https://schema.org/InStock",
+                            itemCondition:
+                              "https://schema.org/NewCondition",
+                          },
+                        }
+                        : {}),
+                    },
+                  };
+                }),
+              }
             }
             : null
         }
       />
-<MetaTags
-  title={`${companyInfo.name} | Native91`}
-  description={companyInfo.description || `Shop ${companyInfo.name} on Native91.`}
-  image={companyInfo.logo || "https://native91.com/images/native.png"}
-  url={`https://native91.com/company/${encodeURIComponent(companyInfo.name)}`}
-/>
+      <MetaTags
+        title={`${companyInfo.name} | Native91`}
+        description={companyInfo.description || `Shop ${companyInfo.name} on Native91.`}
+        image={companyInfo.logo || "https://native91.com/images/native.png"}
+        url={`https://native91.com/company/${encodeURIComponent(companyInfo.name)}`}
+      />
       <Breadcrumb />
 
       <div className="product-background lexend px-3 py-5">

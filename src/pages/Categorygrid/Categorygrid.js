@@ -33,7 +33,7 @@ import "./categorygrid.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import JsonLd from "../../components/JsonLd";
 import { listingSchema } from "../../utils/schema";
-
+import MetaTags from "../../components/MetaTags";
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
 const ADMIN_CATEGORY_API = "https://api-admin.native91.com/api/category";
