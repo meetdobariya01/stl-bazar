@@ -1641,7 +1641,7 @@ const Productdetails = () => {
       <div className="product-details-page">
         <Container className="pb-5 lexend">
           <Breadcrumb />
-          <Row className="g-5 mt-3">
+          <Row className="g-5 mt-md-3">
             {/* LEFT SIDE - IMAGE GALLERY + VIDEO */}
             <Col lg={6}>
               <div className="product-gallery">
