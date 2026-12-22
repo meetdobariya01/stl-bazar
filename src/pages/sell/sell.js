@@ -797,7 +797,7 @@ const Sell = () => {
                   )}
 
                   <Form onSubmit={handleSubmit}>
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <Form.Label>Your Full Name *</Form.Label>
                       <Form.Control
                         type="text"
@@ -812,7 +812,7 @@ const Sell = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <Form.Label>Email Address *</Form.Label>
                       <Form.Control
                         type="email"
@@ -830,7 +830,7 @@ const Sell = () => {
                       </Form.Text>
                     </Form.Group>
 
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <Form.Label>Phone Number *</Form.Label>
                       <div className="phone-input d-flex gap-2">
                         <Form.Control
@@ -848,7 +848,7 @@ const Sell = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <Form.Label>Business / Brand Name *</Form.Label>
                       <Form.Control
                         type="text"
@@ -863,7 +863,7 @@ const Sell = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 website-input">
+                    <Form.Group className="mb-4 input-details website-input">
                       <Form.Label>Website / Social Media Links *</Form.Label>
                       <p>
                         If you don't have a website or social media presence,
@@ -883,7 +883,7 @@ const Sell = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <div className="d-flex justify-content-between align-items-center mb-2">
                         <Form.Label className="mb-0">Pricing Plan *</Form.Label>
 
@@ -916,7 +916,7 @@ const Sell = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4">
+                    <Form.Group className="mb-4 input-details">
                       <Form.Label>What do you sell? *</Form.Label>
                       <div
                         className={`category-checkbox-group${
