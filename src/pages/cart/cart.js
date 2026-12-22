@@ -629,7 +629,7 @@ const Cart = () => {
                                       {item.selectedSize && (
                                         <Badge
                                           bg="secondary"
-                                          style={{
+                                          style={{  
                                             fontSize: "11px",
                                             padding: "4px 8px",
                                           }}

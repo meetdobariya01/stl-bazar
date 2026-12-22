@@ -6,25 +6,20 @@
   position: fixed;
   right: 28px;
   bottom: 28px;
-  z-index: 99999;
-
+  /* z-index: 99999; */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-
   min-width: 62px;
   height: 62px;
   padding: 0 20px;
-
   border: none;
   border-radius: 50px;
   background: linear-gradient(135deg, #173d32, #0d2922);
   color: #ffffff;
-
   font-size: 22px;
   cursor: pointer;
-
   box-shadow: 0 8px 30px rgba(13, 59, 46, 0.28);
   transition: box-shadow 0.3s ease;
 }
