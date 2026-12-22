@@ -55,7 +55,6 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ReletedProduct from "../../components/reletedproduct/reletedproduct";
 import JsonLd from "../../components/JsonLd";
 import MetaTags from "../../components/MetaTags";
-import { listingSchema } from "../../utils/schema";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
@@ -1593,9 +1592,7 @@ const Productdetails = () => {
       <div className="product-details-page">
         <Container className="pb-5 lexend">
           <Breadcrumb />
-
-          {/* ⬇️ બાકીનો તમારો existing JSX code એમ જ રહેશે ⬇️ */}
-          <Row className="g-5 mt-3">
+          <Row className="g-5 mt-md-3">
             {/* LEFT SIDE - IMAGE GALLERY + VIDEO */}
             <Col lg={6}>
               <div className="product-gallery">

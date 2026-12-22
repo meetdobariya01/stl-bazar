@@ -53,3 +53,9 @@
   color: #aaa;
   font-size: 10px;
 }
+@media (max-width: 767px) {
+ .breadcrumb-item a,
+.breadcrumb-item span {
+  font-size: 10px;  
+}
+}

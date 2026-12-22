@@ -1,12 +1,30 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  Container, Row, Col, Card, Button, ProgressBar, Modal, Form, Alert, Spinner, Badge,
+  Container,
+  Row,
+  Col,
+  Card,
+  Button,
+  ProgressBar,
+  Modal,
+  Form,
+  Alert,
+  Spinner,
+  Badge,
 } from "react-bootstrap";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FaTrash, FaMinus, FaPlus, FaShoppingBag, FaShieldAlt, FaTag, FaTimes,
-  FaGift, FaSpinner, FaStore,
+  FaTrash,
+  FaMinus,
+  FaPlus,
+  FaShoppingBag,
+  FaShieldAlt,
+  FaTag,
+  FaTimes,
+  FaGift,
+  FaSpinner,
+  FaStore,
 } from "react-icons/fa";
 import axios from "axios";
 import "./cart.css";
@@ -31,7 +49,8 @@ const formatImagePath = (image) => {
     if (image.length === 0) return "/images/placeholder.png";
     imgPath = image[0];
   }
-  if (typeof imgPath !== "string" || imgPath.trim() === "") return "/images/placeholder.png";
+  if (typeof imgPath !== "string" || imgPath.trim() === "")
+    return "/images/placeholder.png";
   if (imgPath.startsWith("http")) return imgPath;
   if (imgPath.startsWith("/uploads")) return `${VENDOR_BACKEND_URL}${imgPath}`;
   if (imgPath.startsWith("/images")) return imgPath;
@@ -39,10 +58,14 @@ const formatImagePath = (image) => {
 };
 
 const getStockStatus = (stock) => {
-  if (!stock && stock !== 0) return { label: "In Stock", color: "success", icon: "✅" };
-  if (stock === 0) return { label: "Out of Stock", color: "danger", icon: "❌" };
-  if (stock <= 5) return { label: `Only ${stock} left!`, color: "warning", icon: "⚠️" };
-  if (stock <= 10) return { label: `${stock} in stock`, color: "info", icon: "📦" };
+  if (!stock && stock !== 0)
+    return { label: "In Stock", color: "success", icon: "✅" };
+  if (stock === 0)
+    return { label: "Out of Stock", color: "danger", icon: "❌" };
+  if (stock <= 5)
+    return { label: `Only ${stock} left!`, color: "warning", icon: "⚠️" };
+  if (stock <= 10)
+    return { label: `${stock} in stock`, color: "info", icon: "📦" };
   return { label: `${stock} in stock`, color: "success", icon: "✅" };
 };
 
@@ -59,7 +82,10 @@ const waitForFastrrSDK = (maxWait = 10000) => {
   return new Promise((resolve, reject) => {
     const start = Date.now();
     const check = () => {
-      if (window.HeadlessCheckout && typeof window.HeadlessCheckout.addToCart === "function") {
+      if (
+        window.HeadlessCheckout &&
+        typeof window.HeadlessCheckout.addToCart === "function"
+      ) {
         resolve(true);
       } else if (Date.now() - start > maxWait) {
         reject(new Error("Fastrr SDK load timeout"));
@@ -73,7 +99,9 @@ const waitForFastrrSDK = (maxWait = 10000) => {
 
 const isMobileDevice = () =>
   typeof window !== "undefined" &&
-  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent,
+  );
 
 const FASTrr_PLACEHOLDER_ADDRESS = {
   name: "Fastrr Customer",
@@ -136,17 +164,25 @@ const Cart = () => {
           ? `${API_URL}/product/${item.productId}?variantId=${variantIdStr}`
           : `${API_URL}/product/${item.productId}`;
         const response = await axios.get(url);
-        return { key: `${item.productId}_${variantIdStr || "default"}`, stock: response.data.stock ?? 0 };
+        return {
+          key: `${item.productId}_${variantIdStr || "default"}`,
+          stock: response.data.stock ?? 0,
+        };
       } catch (err) {
         const variantIdStr = item.variantId?.toString() || null;
-        return { key: `${item.productId}_${variantIdStr || "default"}`, stock: item.quantity || 0 };
+        return {
+          key: `${item.productId}_${variantIdStr || "default"}`,
+          stock: item.quantity || 0,
+        };
       }
     });
 
     try {
       const results = await Promise.all(promises);
       const stockMap = {};
-      results.forEach(({ key, stock }) => { stockMap[key] = stock; });
+      results.forEach(({ key, stock }) => {
+        stockMap[key] = stock;
+      });
       setProductStock(stockMap);
     } catch (err) {}
   };
@@ -170,7 +206,9 @@ const Cart = () => {
     }
   };
 
-  useEffect(() => { fetchCart(); }, [guestId]);
+  useEffect(() => {
+    fetchCart();
+  }, [guestId]);
 
   // ✅ NAVIGATION FIX: open product detail page using SLUG (matches /product/:slug route)
   const goToProduct = (item) => {
@@ -191,9 +229,10 @@ const Cart = () => {
 
     if (type === "inc") {
       const stockKey = `${productId}_${variantId || "default"}`;
-      const stock = productStock[stockKey] !== undefined
-        ? productStock[stockKey]
-        : await fetchProductStock(productId, variantId);
+      const stock =
+        productStock[stockKey] !== undefined
+          ? productStock[stockKey]
+          : await fetchProductStock(productId, variantId);
       if (item.quantity >= stock) {
         alert(`❌ Only ${stock} items available!`);
         return;
@@ -201,7 +240,10 @@ const Cart = () => {
     }
 
     const newQuantity = type === "inc" ? item.quantity + 1 : item.quantity - 1;
-    if (newQuantity < 1) { removeItem(productId, variantId); return; }
+    if (newQuantity < 1) {
+      removeItem(productId, variantId);
+      return;
+    }
 
     try {
       const effectivePrice = getEffectivePrice(item);
@@ -243,7 +285,7 @@ const Cart = () => {
 
   const subtotal = cart.items.reduce(
     (acc, item) => acc + getEffectivePrice(item) * item.quantity,
-    0
+    0,
   );
   const FREE_SHIPPING_THRESHOLD = 1500;
   const hasItems = cart.items.length > 0;
@@ -261,11 +303,15 @@ const Cart = () => {
     setCouponMessage({ type: "", text: "" });
     try {
       const validateRes = await axios.post(`${API_URL}/coupons/user/validate`, {
-        code: couponCode, guestId, subtotal,
+        code: couponCode,
+        guestId,
+        subtotal,
       });
       if (validateRes.data.success) {
         const applyRes = await axios.post(`${API_URL}/coupons/user/apply`, {
-          code: couponCode, guestId, subtotal,
+          code: couponCode,
+          guestId,
+          subtotal,
         });
         if (applyRes.data.success) {
           setCouponMessage({
@@ -293,7 +339,9 @@ const Cart = () => {
 
   const removeCoupon = async () => {
     try {
-      const response = await axios.delete(`${API_URL}/coupons/user/remove/${guestId}`);
+      const response = await axios.delete(
+        `${API_URL}/coupons/user/remove/${guestId}`,
+      );
       if (response.data.success) {
         setCouponMessage({ type: "success", text: "Coupon removed" });
         await fetchCart();
@@ -306,7 +354,10 @@ const Cart = () => {
   const fetchAvailableCoupons = async () => {
     if (!guestId) return;
     try {
-      const response = await axios.post(`${API_URL}/coupons/user/available`, { guestId, subtotal });
+      const response = await axios.post(`${API_URL}/coupons/user/available`, {
+        guestId,
+        subtotal,
+      });
       if (response.data.success) setAvailableCoupons(response.data.coupons);
     } catch (err) {}
   };
@@ -336,14 +387,14 @@ const Cart = () => {
             selectedSize: item.selectedSize || "",
             sku: item.sku || "",
           })),
-        }
+        },
       );
 
       if (!checkRes.data.compatible) {
         alert(
           `⚠️ Fast Checkout unavailable for this product.\n\n` +
             `Reason: ${checkRes.data.reason || "Product not found in Fastrr catalog."}\n\n` +
-            `Please try standard checkout.`
+            `Please try standard checkout.`,
         );
         setProcessingCheckout(false);
         return;
@@ -415,58 +466,88 @@ const Cart = () => {
 
       setProcessingCheckout(false);
 
-      setTimeout(() => {
-        try {
-          const dummyEvent = {
-            preventDefault: () => {},
-            stopPropagation: () => {},
-          };
+      setTimeout(
+        () => {
+          try {
+            const dummyEvent = {
+              preventDefault: () => {},
+              stopPropagation: () => {},
+            };
 
-          window.HeadlessCheckout.addToCart(dummyEvent, token, {
-            fallbackUrl: `${window.location.origin}/order-complete?orderId=${orderId}`,
-          });
-        } catch (iframeErr) {
-          console.error("Iframe error:", iframeErr);
-          alert("Failed to open checkout. Please try again.");
-        }
-      }, isMobileDevice() ? 400 : 50);
+            window.HeadlessCheckout.addToCart(dummyEvent, token, {
+              fallbackUrl: `${window.location.origin}/order-complete?orderId=${orderId}`,
+            });
+          } catch (iframeErr) {
+            console.error("Iframe error:", iframeErr);
+            alert("Failed to open checkout. Please try again.");
+          }
+        },
+        isMobileDevice() ? 400 : 50,
+      );
     } catch (err) {
       console.error("Fastrr checkout error:", err);
-      alert(err.response?.data?.message || "Checkout failed. Please try again.");
+      alert(
+        err.response?.data?.message || "Checkout failed. Please try again.",
+      );
       setProcessingCheckout(false);
     }
   };
 
-  const shippingProgress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+  const shippingProgress = Math.min(
+    (subtotal / FREE_SHIPPING_THRESHOLD) * 100,
+    100,
+  );
 
   return (
     <>
       <Header />
       <section className="cart-page lexend">
         <Container>
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="cart-top">
-            <div>
-              <h2 className="funnel-sans">Your Cart ({cart.items.length})</h2>
-              <p>Review your items and proceed to checkout.</p>
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="cart-top"
+          >
+            <div className="d-flex justify-content-between align-items-center">
+              <h2 className="funnel-sans mb-0">
+                Your Cart ({cart.items.length})
+              </h2>
+
+              <NavLink to="/" className="continue-shopping">
+                ← Continue Shopping
+              </NavLink>
             </div>
-            <NavLink to="/" className="continue-shopping">← Continue Shopping</NavLink>
+
+            <p className="mb-0 mt-2">
+              Review your items and proceed to checkout.
+            </p>
           </motion.div>
 
           {cart.items.length === 0 ? (
-            <motion.div className="empty-cart" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.div
+              className="empty-cart"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
               <FaShoppingBag size={70} />
               <h4>Your Cart is Empty</h4>
               <p className="text-muted">Add some products to get started!</p>
-              <Button as={NavLink} to="/" className="shop-btn">Continue Shopping</Button>
+              <Button as={NavLink} to="/" className="shop-btn">
+                Continue Shopping
+              </Button>
             </motion.div>
           ) : (
             <Row className="g-4">
               <Col lg={8}>
                 <AnimatePresence>
                   {cart.items.map((item, index) => {
-                    const variantIdStr = item.variantId?.toString() || "default";
+                    const variantIdStr =
+                      item.variantId?.toString() || "default";
                     const stockKey = `${item.productId}_${variantIdStr}`;
-                    const stock = productStock[stockKey] !== undefined ? productStock[stockKey] : item.quantity;
+                    const stock =
+                      productStock[stockKey] !== undefined
+                        ? productStock[stockKey]
+                        : item.quantity;
                     const stockStatus = getStockStatus(stock);
                     const isOutOfStock = stock === 0;
                     const effectivePrice = getEffectivePrice(item);
@@ -479,7 +560,9 @@ const Cart = () => {
                         transition={{ delay: index * 0.1 }}
                         className="cart-card"
                       >
-                        <Card className={`border-0 ${isOutOfStock ? "opacity-50" : ""}`}>
+                        <Card
+                          className={`border-0 ${isOutOfStock ? "opacity-50" : ""}`}
+                        >
                           <Card.Body>
                             <Row className="align-items-center">
                               <Col md={3} xs={4}>
@@ -499,9 +582,14 @@ const Cart = () => {
                                   aria-label={`View ${item.name}`}
                                 >
                                   <img
-                                    src={formatImagePath(item.variantImage || item.image)}
+                                    src={formatImagePath(
+                                      item.variantImage || item.image,
+                                    )}
                                     alt={item.name}
-                                    onError={(e) => { e.target.onerror = null; e.target.src = "/images/placeholder.png"; }}
+                                    onError={(e) => {
+                                      e.target.onerror = null;
+                                      e.target.src = "/images/placeholder.png";
+                                    }}
                                   />
                                 </div>
                               </Col>
@@ -523,33 +611,101 @@ const Cart = () => {
                                   >
                                     {item.name}
                                   </h4>
-                                  {(item.selectedColor || item.selectedSize) && (
+                                  {(item.selectedColor ||
+                                    item.selectedSize) && (
                                     <div className="cart-variant-info mb-1">
-                                      {item.selectedColor && <Badge bg="dark" className="me-1" style={{ fontSize: "11px", padding: "4px 8px" }}>🎨 {item.selectedColor}</Badge>}
-                                      {item.selectedSize && <Badge bg="secondary" style={{ fontSize: "11px", padding: "4px 8px" }}>📏 {item.selectedSize}</Badge>}
+                                      {item.selectedColor && (
+                                        <Badge
+                                          bg="dark"
+                                          className="me-1"
+                                          style={{
+                                            fontSize: "11px",
+                                            padding: "4px 8px",
+                                          }}
+                                        >
+                                          🎨 {item.selectedColor}
+                                        </Badge>
+                                      )}
+                                      {item.selectedSize && (
+                                        <Badge
+                                          bg="secondary"
+                                          style={{
+                                            fontSize: "11px",
+                                            padding: "4px 8px",
+                                          }}
+                                        >
+                                          📏 {item.selectedSize}
+                                        </Badge>
+                                      )}
                                     </div>
                                   )}
-                                  {item.customFieldLabel && item.customFieldValue && (
-                                    <div className="cart-custom-field mb-2" style={{ fontSize: "12px" }}>
-                                      <span style={{ background: "#fff9e6", border: "1px solid #ffd966", borderRadius: "6px", padding: "3px 8px", color: "#7a5c00", display: "inline-block" }}>
-                                        <strong>{item.customFieldLabel}:</strong> {item.customFieldValue}
-                                      </span>
-                                    </div>
-                                  )}
-                                  <h5 className="funnel-sans">₹{formatPrice(effectivePrice)}</h5>
-                                  {stockLoading[stockKey] ? (
-                                    <Spinner animation="border" size="sm" className="mb-2" />
+                                  {item.customFieldLabel &&
+                                    item.customFieldValue && (
+                                      <div
+                                        className="cart-custom-field mb-2"
+                                        style={{ fontSize: "12px" }}
+                                      >
+                                        <span
+                                          style={{
+                                            background: "#fff9e6",
+                                            border: "1px solid #ffd966",
+                                            borderRadius: "6px",
+                                            padding: "3px 8px",
+                                            color: "#7a5c00",
+                                            display: "inline-block",
+                                          }}
+                                        >
+                                          <strong>
+                                            {item.customFieldLabel}:
+                                          </strong>{" "}
+                                          {item.customFieldValue}
+                                        </span>
+                                      </div>
+                                    )}
+                                  <h5 className="funnel-sans">
+                                    ₹{formatPrice(effectivePrice)}
+                                  </h5>
+                                  {/* {stockLoading[stockKey] ? (
+                                    <Spinner
+                                      animation="border"
+                                      size="sm"
+                                      className="mb-2"
+                                    />
                                   ) : (
-                                    <Badge bg={stockStatus.color} className="mb-2 d-inline-block" style={{ fontSize: "12px", padding: "5px 10px" }}>
+                                    <Badge
+                                      bg={stockStatus.color}
+                                      className="mb-2 d-inline-block"
+                                      style={{
+                                        fontSize: "12px",
+                                        padding: "5px 10px",
+                                      }}
+                                    >
                                       {stockStatus.icon} {stockStatus.label}
                                     </Badge>
-                                  )}
-                                  <div className="product-meta"><span>Qty: {item.quantity}</span></div>
-                                  <div className="item-total">
-                                    <small>Item Total: ₹{formatPrice(effectivePrice * item.quantity)}</small>
+                                  )} */}
+                                  <div className="d-flex gap-3 align-items-center">
+                                    <div className="product-meta">
+                                      <span>Qty: {item.quantity}</span>
+                                    </div>
+
+                                    <div className="item-total">
+                                      <small>
+                                        Item Total: ₹
+                                        {formatPrice(
+                                          effectivePrice * item.quantity,
+                                        )}
+                                      </small>
+                                    </div>
                                   </div>
-                                  <div className="cart-actions">
-                                    <button onClick={() => removeItem(item.productId, item.variantId)}>
+                                  <div className="cart-actions mt-2">
+                                    <button
+                                      onClick={() =>
+                                        removeItem(
+                                          item.productId,
+                                          item.variantId,
+                                        )
+                                      }
+                                    >
                                       <FaTrash /> Remove
                                     </button>
                                   </div>
@@ -557,9 +713,33 @@ const Cart = () => {
                               </Col>
                               <Col md={3} xs={12}>
                                 <div className="qty-box">
-                                  <button onClick={() => updateQty(item.productId, "dec", item.variantId)} disabled={isOutOfStock}><FaMinus /></button>
+                                  <button
+                                    onClick={() =>
+                                      updateQty(
+                                        item.productId,
+                                        "dec",
+                                        item.variantId,
+                                      )
+                                    }
+                                    disabled={isOutOfStock}
+                                  >
+                                    <FaMinus />
+                                  </button>
                                   <span>{item.quantity}</span>
-                                  <button onClick={() => updateQty(item.productId, "inc", item.variantId)} disabled={item.quantity >= stock || isOutOfStock}><FaPlus /></button>
+                                  <button
+                                    onClick={() =>
+                                      updateQty(
+                                        item.productId,
+                                        "inc",
+                                        item.variantId,
+                                      )
+                                    }
+                                    disabled={
+                                      item.quantity >= stock || isOutOfStock
+                                    }
+                                  >
+                                    <FaPlus />
+                                  </button>
                                 </div>
                               </Col>
                             </Row>
@@ -570,25 +750,45 @@ const Cart = () => {
                   })}
                 </AnimatePresence>
 
-                <div className="shipping-box mt-3"></div>
+                {/* <div className="shipping-box mt-3"></div> */}
 
                 <div className="d-lg-none mt-3">
                   {!cart.appliedCoupon ? (
-                    <button className="coupon-btn w-100" onClick={handleOpenCouponModal}><FaTag /> Apply Coupon</button>
+                    <button
+                      className="coupon-btn w-100"
+                      onClick={handleOpenCouponModal}
+                    >
+                      <FaTag /> Apply Coupon
+                    </button>
                   ) : (
-                    <button className="coupon-btn applied w-100" onClick={removeCoupon}><FaTag /> Remove Coupon ({cart.appliedCoupon.code})</button>
+                    <button
+                      className="coupon-btn applied w-100"
+                      onClick={removeCoupon}
+                    >
+                      <FaTag /> Remove Coupon ({cart.appliedCoupon.code})
+                    </button>
                   )}
                 </div>
 
                 {couponMessage.text && (
-                  <Alert variant={couponMessage.type === "success" ? "success" : "danger"} className="mt-3" dismissible onClose={() => setCouponMessage({ type: "", text: "" })}>
+                  <Alert
+                    variant={
+                      couponMessage.type === "success" ? "success" : "danger"
+                    }
+                    className="mt-3"
+                    dismissible
+                    onClose={() => setCouponMessage({ type: "", text: "" })}
+                  >
                     {couponMessage.text}
                   </Alert>
                 )}
               </Col>
 
               <Col lg={4} className="d-none d-lg-block">
-                <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}>
+                <motion.div
+                  initial={{ opacity: 0, x: 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                >
                   <Card className="summary-card border-0">
                     <Card.Body>
                       <h3>Order Summary</h3>
@@ -598,31 +798,65 @@ const Cart = () => {
                       </div>
                       {cart.appliedCoupon && (
                         <div className="summary-row coupon-applied">
-                          <span><FaTag className="me-1" /> Coupon ({cart.appliedCoupon.code})</span>
+                          <span>
+                            <FaTag className="me-1" /> Coupon (
+                            {cart.appliedCoupon.code})
+                          </span>
                           <span className="discount">
                             -₹{formatPrice(cart.appliedCoupon.discountAmount)}
-                            <FaTimes className="ms-2 remove-coupon" onClick={removeCoupon} style={{ cursor: "pointer", fontSize: "12px" }} />
+                            <FaTimes
+                              className="ms-2 remove-coupon"
+                              onClick={removeCoupon}
+                              style={{ cursor: "pointer", fontSize: "12px" }}
+                            />
                           </span>
                         </div>
                       )}
                       <div className="summary-row">
-                        <span className="free">Shipping charges will be calculated at the time of Checkout.</span>
+                        <span className="free">
+                          Shipping charges will be calculated at the time of
+                          Checkout.
+                        </span>
                       </div>
                       <hr />
                       <div className="summary-total">
-                        <div><h4>Total</h4><p>Inclusive of all taxes</p></div>
+                        <div>
+                          <h4>Total</h4>
+                          <p>Inclusive of all taxes</p>
+                        </div>
                         <h2>₹{formatPrice(total)}</h2>
                       </div>
                       {!cart.appliedCoupon ? (
-                        <button className="coupon-btn" onClick={handleOpenCouponModal}><FaTag /> Apply Coupon</button>
+                        <button
+                          className="coupon-btn"
+                          onClick={handleOpenCouponModal}
+                        >
+                          <FaTag /> Apply Coupon
+                        </button>
                       ) : (
-                        <button className="coupon-btn applied" onClick={removeCoupon}><FaTag /> Remove Coupon</button>
+                        <button
+                          className="coupon-btn applied"
+                          onClick={removeCoupon}
+                        >
+                          <FaTag /> Remove Coupon
+                        </button>
                       )}
-                      <Button className="checkout-btn" onClick={handleShiprocketCheckoutClick} disabled={processingCheckout}>
-                        {processingCheckout ? <><FaSpinner className="fa-spin me-2" /> Processing...</> : <>⚡ Fast Checkout</>}
+                      <Button
+                        className="checkout-btn"
+                        onClick={handleShiprocketCheckoutClick}
+                        disabled={processingCheckout}
+                      >
+                        {processingCheckout ? (
+                          <>
+                            <FaSpinner className="fa-spin me-2" /> Processing...
+                          </>
+                        ) : (
+                          <>⚡ Fast Checkout</>
+                        )}
                       </Button>
                       <div className="secure-checkout mt-3">
-                        <FaShieldAlt /><span>Secure Checkout</span>
+                        <FaShieldAlt />
+                        <span>Secure Checkout</span>
                       </div>
                     </Card.Body>
                   </Card>
@@ -639,12 +873,23 @@ const Cart = () => {
             <div className="mobile-total-info">
               <span className="mobile-total-label">Total</span>
               <span className="mobile-total-amount">₹{formatPrice(total)}</span>
-              <small className="d-block text-muted" style={{ fontSize: "11px" }}>
+              <small
+                className="d-block text-muted"
+                style={{ fontSize: "11px" }}
+              >
                 Shipping charges will be calculated at the time of Checkout.
               </small>
             </div>
-            <Button className="mobile-checkout-btn" onClick={handleShiprocketCheckoutClick} disabled={processingCheckout}>
-              {processingCheckout ? <FaSpinner className="fa-spin" /> : "⚡ Checkout"}
+            <Button
+              className="mobile-checkout-btn"
+              onClick={handleShiprocketCheckoutClick}
+              disabled={processingCheckout}
+            >
+              {processingCheckout ? (
+                <FaSpinner className="fa-spin" />
+              ) : (
+                "⚡ Checkout"
+              )}
             </Button>
           </div>
         </div>
@@ -689,7 +934,9 @@ const Cart = () => {
             </div>
             {couponMessage.text && (
               <Alert
-                variant={couponMessage.type === "success" ? "success" : "warning"}
+                variant={
+                  couponMessage.type === "success" ? "success" : "warning"
+                }
                 className="mt-3"
               >
                 {couponMessage.text}
@@ -715,7 +962,9 @@ const Cart = () => {
                         }}
                       >
                         <div className="d-flex justify-content-between align-items-start mb-2">
-                          <strong className="text-primary">{coupon.code}</strong>
+                          <strong className="text-primary">
+                            {coupon.code}
+                          </strong>
                           {coupon.vendorName && (
                             <small className="text-muted">
                               <FaStore size={10} /> {coupon.vendorName}
@@ -724,9 +973,11 @@ const Cart = () => {
                         </div>
                         <p className="small mb-1">
                           {coupon.description ||
-                            `${coupon.discountType === "percentage"
-                              ? `${coupon.discountValue}% OFF`
-                              : `₹${coupon.discountValue} OFF`}`}
+                            `${
+                              coupon.discountType === "percentage"
+                                ? `${coupon.discountValue}% OFF`
+                                : `₹${coupon.discountValue} OFF`
+                            }`}
                         </p>
                         <div className="d-flex justify-content-between align-items-center mt-2">
                           <span className="text-success fw-bold">

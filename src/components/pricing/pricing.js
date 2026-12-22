@@ -19,33 +19,7 @@ import {
   FaCheck,
 } from "react-icons/fa";
 
-const benefits = [
-  {
-    icon: <FaAward />,
-    title: "Permanent",
-    subtitle: '"Founding Brand" Badge',
-  },
-  {
-    icon: <FaRocket />,
-    title: "Priority Access",
-    subtitle: "to New Platform Features",
-  },
-  {
-    icon: <FaBullhorn />,
-    title: "Invitations",
-    subtitle: "to Exclusive Campaigns & Events",
-  },
-  {
-    icon: <FaCalendarAlt />,
-    title: "Early Access",
-    subtitle: "to Seasonal Promotions",
-  },
-  {
-    icon: <FaBookOpen />,
-    title: "Preferential",
-    subtitle: "Editorial Stories & Brand Showcases",
-  },
-];
+
 
 const plans = [
   {
@@ -107,29 +81,7 @@ const plans = [
     ],
   },
 ];
-const journeySteps = [
-  {
-    number: "01.",
-    title: "Apply",
-    description: "Submit your brand details and tell us your story.",
-  },
-  {
-    number: "02.",
-    title: "Get Curated",
-    description: "Our team reviews your brand against our curation standards.",
-  },
-  {
-    number: "03.",
-    title: "Get Onboarded",
-    description:
-      "Complete documentation, set up your seller account and upload products.",
-  },
-  {
-    number: "04.",
-    title: "Go Live",
-    description: "Get your products approved and start selling on Native91.",
-  },
-];
+
 // const leftFeatures = [
 //   "Free onboarding",
 //   "No monthly subscription",
@@ -219,99 +171,7 @@ const Pricing = () => {
         </div>
       </section>
 
-      <section className="benefits-section lexend">
-        <Container>
-          <motion.div
-            className="benefits-wrapper"
-            initial={{ opacity: 0, y: 70 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div className="benefits-heading">
-              <div className="line"></div>
-
-              <div className="heading-center-pricing">
-                <div className="heading-icon">
-                  <FaMedal />
-                </div>
-
-                <h2>FOUNDING BRAND BENEFITS</h2>
-
-                <p>PERMANENT</p>
-              </div>
-
-              <div className="line"></div>
-            </div>
-
-            <Row className="g-0 mt-5">
-              {benefits.map((item, index) => (
-                <Col lg={true} md={4} sm={3} xs={true} key={index}>
-                  <motion.div
-                    className="benefit-card"
-                    whileHover={{
-                      y: -10,
-                      scale: 1.05,
-                    }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="benefit-icon">{item.icon}</div>
-
-                    <h5>{item.title}</h5>
-
-                    <p>{item.subtitle}</p>
-                  </motion.div>
-                </Col>
-              ))}
-            </Row>
-          </motion.div>
-        </Container>
-      </section>
-
-      <section className="native-journey-section">
-        <div className="container-fluid px-4 px-lg-5">
-          {/* Section Heading */}
-          <motion.div
-            className="native-journey-heading text-center"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2>Your Journey to Native91</h2>
-
-            <p>
-              A SIMPLE, CURATED PROCESS TO BRING YOUR BRAND TO A WIDER AUDIENCE.
-            </p>
-          </motion.div>
-
-          {/* Journey Steps */}
-          <div className="row native-journey-row">
-            {journeySteps.map((step, index) => (
-              <motion.div
-                className="col-12 col-sm-6 col-lg-3 native-journey-column"
-                key={step.number}
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.7,
-                  delay: index * 0.15,
-                }}
-              >
-                <div className="native-journey-card">
-                  <div className="native-journey-number">{step.number}</div>
-
-                  <h3>{step.title}</h3>
-
-                  <p>{step.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+     
      
     </div>
   );
