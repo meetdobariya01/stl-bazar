@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, NavLink } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Container,
   Row,
@@ -21,11 +22,18 @@ import {
   FaQuestion,
   FaEnvelope,
   FaArrowRight,
+  FaAward,
+  FaRocket,
+  FaBullhorn,
+  FaBookOpen,
+  FaCalendarAlt,
+  FaMedal,
 } from "react-icons/fa";
 import axios from "axios";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 import "./sell.css";
+import "../../components/pricing/pricing.css"
 import Pricing from "../../components/pricing/pricing";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
@@ -43,7 +51,60 @@ const PRODUCT_CATEGORIES = [
   "Desk Essentials",
   "Ethnic Fashion",
 ];
+const benefits = [
+  {
+    icon: <FaAward />,
+    title: "Permanent",
+    subtitle: '"Founding Brand" Badge',
+  },
+  {
+    icon: <FaRocket />,
+    title: "Priority Access",
+    subtitle: "to New Platform Features",
+  },
+  {
+    icon: <FaBullhorn />,
+    title: "Invitations",
+    subtitle: "to Exclusive Campaigns & Events",
+  },
+  {
+    icon: <FaCalendarAlt />,
+    title: "Early Access",
+    subtitle: "to Seasonal Promotions",
+  },
+  {
+    icon: <FaBookOpen />,
+    title: "Preferential",
+    subtitle: "Editorial Stories & Brand Showcases",
+  },
+];
+const journeySteps = [
+  {
+    number: "01.",
+    title: "Apply",
+    description: "Submit your brand details and tell us your story.",
+  },
+  {
+    number: "02.",
+    title: "Get Curated",
+    description: "Our team reviews your brand against our curation standards.",
+  },
+  {
+    number: "03.",
+    title: "Get Onboarded",
+    description:
+      "Complete documentation, set up your seller account and upload products.",
+  },
+  {
+    number: "04.",
+    title: "Go Live",
+    description: "Get your products approved and start selling on Native91.",
+  },
+];
 
+// ============================================================
+// OTP VERIFICATION COMPONENT (inline for simplicity)
+// ============================================================
 // ============================================================
 // OTP VERIFICATION COMPONENT (inline for simplicity)
 // ============================================================
@@ -85,41 +146,10 @@ const OTPVerification = ({
     }
   }, [timeLeft, success]);
 
-  const handleChange = (index, value) => {
-    if (!/^\d*$/.test(value)) return;
-
-    const newOtp = [...otp];
-    newOtp[index] = value.slice(0, 1);
-    setOtp(newOtp);
-    setError("");
-
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-
-    if (newOtp.every((digit) => digit !== "") && index === 5) {
-      handleVerify();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const pastedData = e.clipboardData.getData("text/plain").trim();
-    if (/^\d{6}$/.test(pastedData)) {
-      const digits = pastedData.split("");
-      setOtp(digits);
-      inputRefs.current[5]?.focus();
-    }
-  };
-
-  const handleVerify = async () => {
-    const otpString = otp.join("");
+  // ✅ FIX: accept OTP string explicitly so it never reads stale state
+  const handleVerify = async (otpValue) => {
+    const otpString =
+      typeof otpValue === "string" ? otpValue : otp.join("");
 
     if (otpString.length !== 6) {
       setError("Please enter all 6 digits");
@@ -151,6 +181,42 @@ const OTPVerification = ({
     }
   };
 
+  const handleChange = (index, value) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newOtp = [...otp];
+    newOtp[index] = value.slice(0, 1);
+    setOtp(newOtp);
+    setError("");
+
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+
+    // ✅ FIX: pass the fresh OTP string, not stale `otp`
+    if (newOtp.every((digit) => digit !== "") && index === 5) {
+      handleVerify(newOtp.join(""));
+    }
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData("text/plain").trim();
+    if (/^\d{6}$/.test(pastedData)) {
+      const digits = pastedData.split("");
+      setOtp(digits);
+      inputRefs.current[5]?.focus();
+      // ✅ FIX: auto-verify on paste too
+      handleVerify(pastedData);
+    }
+  };
+
   const handleResend = async () => {
     if (!canResend || isResending) return;
 
@@ -178,7 +244,7 @@ const OTPVerification = ({
       console.error("Resend OTP error:", err);
       setError(
         err.response?.data?.message ||
-          "Failed to resend OTP. Please try again.",
+          "Failed to resend OTP. Please try again."
       );
     } finally {
       setIsResending(false);
@@ -238,6 +304,7 @@ const OTPVerification = ({
             key={index}
             ref={(el) => (inputRefs.current[index] = el)}
             type="text"
+            inputMode="numeric"
             maxLength={1}
             value={digit}
             onChange={(e) => handleChange(index, e.target.value)}
@@ -249,7 +316,11 @@ const OTPVerification = ({
               height: "60px",
               fontSize: "24px",
               fontWeight: "bold",
-              border: error ? "2px solid #dc3545" : "2px solid #dee2e6",
+              border: error
+                ? "2px solid #dc3545"
+                : digit
+                ? "2px solid #073f31"
+                : "2px solid #dee2e6",
               borderRadius: "8px",
               backgroundColor: digit ? "#f8f9fa" : "white",
             }}
@@ -284,27 +355,17 @@ const OTPVerification = ({
       <Button
         variant="dark"
         className="w-100"
-        onClick={handleVerify}
+        // ✅ FIX: pass current OTP explicitly
+        onClick={() => handleVerify(otp.join(""))}
         disabled={loading || otp.some((digit) => digit === "")}
         style={{ padding: "12px" }}
       >
         {loading ? (
           <Spinner size="sm" animation="border" />
         ) : (
-          "Verify Phone Number"
+          "Verify Email"
         )}
       </Button>
-
-      <div className="text-center mt-3">
-        {/* <button
-          type="button"
-          className="btn btn-link text-muted p-0"
-          onClick={() => onSkip?.()}
-          style={{ fontSize: '13px' }}
-        >
-          Skip for now (verify later)
-        </button> */}
-      </div>
 
       <div className="text-center mt-3">
         <small className="text-muted">
@@ -314,7 +375,6 @@ const OTPVerification = ({
     </div>
   );
 };
-
 // ============================================================
 // MAIN SELL COMPONENT
 // ============================================================
@@ -711,6 +771,10 @@ const Sell = () => {
         />
       </section>
 
+      <div ref={pricingRef}>
+        <Pricing />
+      </div>
+
       <section
         ref={registrationRef}
         id="registration-form"
@@ -1008,9 +1072,98 @@ const Sell = () => {
         </Container>
       </section>
 
-      <div ref={pricingRef}>
-        <Pricing />
-      </div>
+      <section className="benefits-section lexend">
+        <Container>
+          <motion.div
+            className="benefits-wrapper"
+            initial={{ opacity: 0, y: 70 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+          >
+            <div className="benefits-heading">
+              <div className="line"></div>
+
+              <div className="heading-center-pricing">
+                <div className="heading-icon">
+                  <FaMedal />
+                </div>
+
+                <h2>FOUNDING BRAND BENEFITS</h2>
+
+                <p>PERMANENT</p>
+              </div>
+
+              <div className="line"></div>
+            </div>
+
+            <Row className="g-0 mt-5">
+              {benefits.map((item, index) => (
+                <Col lg={true} md={4} sm={3} xs={true} key={index}>
+                  <motion.div
+                    className="benefit-card"
+                    whileHover={{
+                      y: -10,
+                      scale: 1.05,
+                    }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="benefit-icon">{item.icon}</div>
+
+                    <h5>{item.title}</h5>
+
+                    <p>{item.subtitle}</p>
+                  </motion.div>
+                </Col>
+              ))}
+            </Row>
+          </motion.div>
+        </Container>
+      </section>
+
+      <section className="native-journey-section">
+        <div className="container-fluid px-4 px-lg-5">
+          {/* Section Heading */}
+          <motion.div
+            className="native-journey-heading text-center"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h2>Your Journey to Native91</h2>
+
+            <p>
+              A SIMPLE, CURATED PROCESS TO BRING YOUR BRAND TO A WIDER AUDIENCE.
+            </p>
+          </motion.div>
+
+          {/* Journey Steps */}
+          <div className="row native-journey-row">
+            {journeySteps.map((step, index) => (
+              <motion.div
+                className="col-12 col-sm-6 col-lg-3 native-journey-column"
+                key={step.number}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.7,
+                  delay: index * 0.15,
+                }}
+              >
+                <div className="native-journey-card">
+                  <div className="native-journey-number">{step.number}</div>
+
+                  <h3>{step.title}</h3>
+
+                  <p>{step.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="interested-section">
         <div className="container">
@@ -1043,9 +1196,9 @@ const Sell = () => {
                 <FaArrowRight />
               </span>{" "}
             </button>
-            <div className="interested-decoration">
+            {/* <div className="interested-decoration">
               ✦ &nbsp; Crafted with elegance &nbsp; ✦
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
