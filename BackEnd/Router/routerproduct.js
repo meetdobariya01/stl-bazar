@@ -1691,6 +1691,9 @@ router.get("/search/suggest", async (req, res) => {
 // ============================================================
 // 🏢 GET COMPANIES  (updated to include isNgoCompany)
 // ============================================================
+// ============================================================
+// 🏢 GET COMPANIES  (ROBUST NGO DETECTION — shows 0-product NGOs)
+// ============================================================
 router.get("/companies", async (req, res) => {
   try {
     const activeVendors = await Vendor.find({ status: "active", role: "vendor" })
@@ -1705,18 +1708,18 @@ router.get("/companies", async (req, res) => {
       let categories = [];
       let description = "";
       let logo = vendor.logo || null;
-      let isNgoCompany = false;
+      let isNgoCompany = vendor.isNgoFounder === true;
+
+      const vendorCompanyName = (vendor.company || vendor.name || "").trim();
 
       if (vendor.description) description = vendor.description;
       if (vendor.categories && vendor.categories.length > 0)
         categories = vendor.categories;
       else if (vendor.category && typeof vendor.category === "string")
-        categories = vendor.category.split(",").map((c) => c.trim()).filter(Boolean);
-
-      // ✅ Detect NGO from Vendor flag first
-      if (vendor.isNgoFounder === true) {
-        isNgoCompany = true;
-      }
+        categories = vendor.category
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean);
 
       if (categories.length === 0 || !logo) {
         const sellerDoc = await SellerDocument.findOne({ email: vendor.email });
@@ -1728,7 +1731,10 @@ router.get("/companies", async (req, res) => {
           )
             categories = sellerDoc.categories;
           else if (sellerDoc.category && typeof sellerDoc.category === "string")
-            categories = sellerDoc.category.split(",").map((c) => c.trim()).filter(Boolean);
+            categories = sellerDoc.category
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean);
           else if (
             sellerDoc.brand &&
             Array.isArray(sellerDoc.brand.categories) &&
@@ -1740,7 +1746,10 @@ router.get("/companies", async (req, res) => {
             sellerDoc.brand.category &&
             typeof sellerDoc.brand.category === "string"
           )
-            categories = sellerDoc.brand.category.split(",").map((c) => c.trim()).filter(Boolean);
+            categories = sellerDoc.brand.category
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean);
 
           if (!logo) {
             if (sellerDoc.logo && typeof sellerDoc.logo === "object")
@@ -1749,29 +1758,65 @@ router.get("/companies", async (req, res) => {
           }
           if (!description && sellerDoc.brand && sellerDoc.brand.description)
             description = sellerDoc.brand.description;
-          if (sellerDoc.businessName) vendor.company = sellerDoc.businessName;
+          if (sellerDoc.businessName && !vendor.company) {
+            vendor.company = sellerDoc.businessName;
+          }
         }
       }
 
-      // ✅ Always lookup Company (so we can read isNgoCompany)
-      const companyData = await Company.findOne({
-        name: vendor.company || vendor.name,
-      });
+      // ✅ ROBUST Company lookup — case-insensitive
+      let companyData = null;
+      if (vendorCompanyName) {
+        companyData = await Company.findOne({
+          name: {
+            $regex: `^${vendorCompanyName.replace(
+              /[.*+?^${}()|[\]\\]/g,
+              "\\$&"
+            )}$`,
+            $options: "i",
+          },
+        });
+      }
+
       if (companyData) {
         if (categories.length === 0) {
           if (companyData.categories && companyData.categories.length > 0)
             categories = companyData.categories;
-          else if (companyData.category && typeof companyData.category === "string")
-            categories = companyData.category.split(",").map((c) => c.trim()).filter(Boolean);
+          else if (
+            companyData.category &&
+            typeof companyData.category === "string"
+          )
+            categories = companyData.category
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean);
         }
         if (!description && companyData.description)
           description = companyData.description;
         if (!logo && companyData.logo) logo = companyData.logo;
 
-        // ✅ NGO flag from Company
         if (companyData.isNgoCompany === true) {
           isNgoCompany = true;
         }
+      }
+
+      // ✅ FALLBACK 1: NgoDocument verified by email
+      if (!isNgoCompany && vendor.email) {
+        try {
+          const NgoDocument = require("../models/NgoDocument");
+          const ngoDoc = await NgoDocument.findOne({
+            email: vendor.email,
+            status: "verified",
+          }).select("_id");
+          if (ngoDoc) isNgoCompany = true;
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // ✅ FALLBACK 2: plan === founding
+      if (!isNgoCompany && vendor.plan === "founding") {
+        isNgoCompany = true;
       }
 
       if (categories.length === 0) {
