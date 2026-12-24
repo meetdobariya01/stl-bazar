@@ -1540,10 +1540,163 @@ router.get("/search/suggest", async (req, res) => {
 // ============================================================
 // 🏢 GET COMPANIES
 // ============================================================
+// router.get("/companies", async (req, res) => {
+//   try {
+//     const activeVendors = await Vendor.find({ status: "active", role: "vendor" })
+//       .select("_id company name email createdAt updatedAt plan categories category logo description");
+
+//     const companies = [];
+//     const categoryMap = {};
+
+//     for (const vendor of activeVendors) {
+//       let categories = [];
+//       let description = "";
+//       let logo = vendor.logo || null;
+//       if (vendor.description) description = vendor.description;
+//       if (vendor.categories && vendor.categories.length > 0)
+//         categories = vendor.categories;
+//       else if (vendor.category && typeof vendor.category === "string")
+//         categories = vendor.category.split(",").map((c) => c.trim()).filter(Boolean);
+
+//       if (categories.length === 0 || !logo) {
+//         const sellerDoc = await SellerDocument.findOne({ email: vendor.email });
+//         if (sellerDoc) {
+//           if (
+//             sellerDoc.categories &&
+//             Array.isArray(sellerDoc.categories) &&
+//             sellerDoc.categories.length > 0
+//           )
+//             categories = sellerDoc.categories;
+//           else if (sellerDoc.category && typeof sellerDoc.category === "string")
+//             categories = sellerDoc.category.split(",").map((c) => c.trim()).filter(Boolean);
+//           else if (
+//             sellerDoc.brand &&
+//             Array.isArray(sellerDoc.brand.categories) &&
+//             sellerDoc.brand.categories.length > 0
+//           )
+//             categories = sellerDoc.brand.categories;
+//           else if (
+//             sellerDoc.brand &&
+//             sellerDoc.brand.category &&
+//             typeof sellerDoc.brand.category === "string"
+//           )
+//             categories = sellerDoc.brand.category.split(",").map((c) => c.trim()).filter(Boolean);
+
+//           if (!logo) {
+//             if (sellerDoc.logo && typeof sellerDoc.logo === "object")
+//               logo = sellerDoc.logo.image || sellerDoc.logo.url || null;
+//             else if (typeof sellerDoc.logo === "string") logo = sellerDoc.logo;
+//           }
+//           if (!description && sellerDoc.brand && sellerDoc.brand.description)
+//             description = sellerDoc.brand.description;
+//           if (sellerDoc.businessName) vendor.company = sellerDoc.businessName;
+//         }
+//       }
+
+//       if (categories.length === 0 || !logo) {
+//         const companyData = await Company.findOne({
+//           name: vendor.company || vendor.name,
+//         });
+//         if (companyData) {
+//           if (companyData.categories && companyData.categories.length > 0)
+//             categories = companyData.categories;
+//           else if (companyData.category && typeof companyData.category === "string")
+//             categories = companyData.category.split(",").map((c) => c.trim()).filter(Boolean);
+//           if (!description && companyData.description)
+//             description = companyData.description;
+//           if (!logo && companyData.logo) logo = companyData.logo;
+//         }
+//       }
+
+//       if (categories.length === 0) {
+//         const products = await Product.find({
+//           company: vendor.company,
+//           stockQuantity: { $gt: 0 },
+//         })
+//           .select("category")
+//           .limit(10);
+//         const productCategories = new Set();
+//         products.forEach((p) => {
+//           if (p.category) {
+//             if (Array.isArray(p.category))
+//               p.category.forEach((c) => {
+//                 if (c && c.trim()) productCategories.add(c.trim());
+//               });
+//             else if (typeof p.category === "string")
+//               p.category.split(",").forEach((c) => {
+//                 if (c && c.trim()) productCategories.add(c.trim());
+//               });
+//           }
+//         });
+//         categories = Array.from(productCategories);
+//       }
+
+//       if (categories.length === 0) categories = ["Uncategorized"];
+
+//       const productCount = await Product.countDocuments({
+//         company: vendor.company,
+//         stockQuantity: { $gt: 0 },
+//       });
+//       const fullLogo = logo ? getFullImageUrl(logo) : null;
+
+//       companies.push({
+//         _id: vendor._id,
+//         name: vendor.company || vendor.name,
+//         description:
+//           description ||
+//           `${vendor.company || vendor.name} - Premium brand on Native91`,
+//         logo: fullLogo,
+//         email: vendor.email,
+//         hasLogo: !!fullLogo,
+//         categories: categories,
+//         category: categories.length > 0 ? categories[0] : "Uncategorized",
+//         plan: vendor.plan || "STARTER",
+//         status: vendor.status || "active",
+//         productCount: productCount,
+//         createdAt: vendor.createdAt,
+//         registeredAt: vendor.createdAt,
+//       });
+
+//       categories.forEach((cat) => {
+//         if (!categoryMap[cat]) categoryMap[cat] = [];
+//         categoryMap[cat].push(vendor.company);
+//       });
+//     }
+
+//     res.json({
+//       success: true,
+//       companies: companies,
+//       categories: Object.keys(categoryMap)
+//         .filter((k) => k !== "Uncategorized")
+//         .sort(),
+//       stats: {
+//         total: companies.length,
+//         withLogos: companies.filter((c) => c.hasLogo).length,
+//         withCategories: companies.filter(
+//           (c) => c.categories && c.categories[0] !== "Uncategorized"
+//         ).length,
+//         categoriesCount: Object.keys(categoryMap).filter(
+//           (k) => k !== "Uncategorized"
+//         ).length,
+//       },
+//     });
+//   } catch (err) {
+//     console.error("❌ Error fetching companies:", err);
+//     res
+//       .status(500)
+//       .json({ success: false, message: "Failed to fetch companies", error: err.message });
+//   }
+// });
+
+// ============================================================
+// 🏢 GET COMPANIES  (updated to include isNgoCompany)
+// ============================================================
 router.get("/companies", async (req, res) => {
   try {
     const activeVendors = await Vendor.find({ status: "active", role: "vendor" })
-      .select("_id company name email createdAt updatedAt plan categories category logo description");
+      .select(
+        "_id company name email createdAt updatedAt plan categories category logo description isNgoFounder"
+      );
 
     const companies = [];
     const categoryMap = {};
@@ -1552,11 +1705,18 @@ router.get("/companies", async (req, res) => {
       let categories = [];
       let description = "";
       let logo = vendor.logo || null;
+      let isNgoCompany = false;
+
       if (vendor.description) description = vendor.description;
       if (vendor.categories && vendor.categories.length > 0)
         categories = vendor.categories;
       else if (vendor.category && typeof vendor.category === "string")
         categories = vendor.category.split(",").map((c) => c.trim()).filter(Boolean);
+
+      // ✅ Detect NGO from Vendor flag first
+      if (vendor.isNgoFounder === true) {
+        isNgoCompany = true;
+      }
 
       if (categories.length === 0 || !logo) {
         const sellerDoc = await SellerDocument.findOne({ email: vendor.email });
@@ -1593,18 +1753,24 @@ router.get("/companies", async (req, res) => {
         }
       }
 
-      if (categories.length === 0 || !logo) {
-        const companyData = await Company.findOne({
-          name: vendor.company || vendor.name,
-        });
-        if (companyData) {
+      // ✅ Always lookup Company (so we can read isNgoCompany)
+      const companyData = await Company.findOne({
+        name: vendor.company || vendor.name,
+      });
+      if (companyData) {
+        if (categories.length === 0) {
           if (companyData.categories && companyData.categories.length > 0)
             categories = companyData.categories;
           else if (companyData.category && typeof companyData.category === "string")
             categories = companyData.category.split(",").map((c) => c.trim()).filter(Boolean);
-          if (!description && companyData.description)
-            description = companyData.description;
-          if (!logo && companyData.logo) logo = companyData.logo;
+        }
+        if (!description && companyData.description)
+          description = companyData.description;
+        if (!logo && companyData.logo) logo = companyData.logo;
+
+        // ✅ NGO flag from Company
+        if (companyData.isNgoCompany === true) {
+          isNgoCompany = true;
         }
       }
 
@@ -1655,6 +1821,7 @@ router.get("/companies", async (req, res) => {
         productCount: productCount,
         createdAt: vendor.createdAt,
         registeredAt: vendor.createdAt,
+        isNgoCompany: isNgoCompany, // ✅ NGO FLAG RETURNED
       });
 
       categories.forEach((cat) => {
@@ -1675,6 +1842,7 @@ router.get("/companies", async (req, res) => {
         withCategories: companies.filter(
           (c) => c.categories && c.categories[0] !== "Uncategorized"
         ).length,
+        ngoCompanies: companies.filter((c) => c.isNgoCompany).length,
         categoriesCount: Object.keys(categoryMap).filter(
           (k) => k !== "Uncategorized"
         ).length,
@@ -1682,9 +1850,11 @@ router.get("/companies", async (req, res) => {
     });
   } catch (err) {
     console.error("❌ Error fetching companies:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch companies", error: err.message });
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch companies",
+      error: err.message,
+    });
   }
 });
 

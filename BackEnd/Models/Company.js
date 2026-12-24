@@ -4,7 +4,8 @@ const CompanySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, unique: true },
     description: String,
-    logo: String
+    logo: String,
+     isNgoCompany: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
