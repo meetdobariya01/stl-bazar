@@ -279,9 +279,9 @@ const Wishlist = () => {
                                 {item.name}
                               </h3>
 
-                              <p className="wishlist-brand">
+                              {/* <p className="wishlist-brand">
                                 Premium Home Decor
-                              </p>
+                              </p> */}
 
                               <h4>
                                 ₹
@@ -290,15 +290,15 @@ const Wishlist = () => {
                                 ).toLocaleString("en-IN")}
                               </h4>
 
-                              <div className="wishlist-meta">
+                              {/* <div className="wishlist-meta">
                                 <span>Handcrafted</span>
                                 <span>Premium Quality</span>
-                              </div>
+                              </div> */}
 
-                              <div className="wishlist-stock">
-                                <span className="stock-dot"></span>
-                                In stock
-                              </div>
+                                {/* <div className="wishlist-stock">
+                                  <span className="stock-dot"></span>
+                                  In stock
+                                </div> */}
                             </div>
                           </Col>
 
