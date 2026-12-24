@@ -689,9 +689,9 @@
     height: 14px;
     margin-top: 8px;
   }
-.input-details{
-  margin-bottom: 10px !important;
-}
+  .input-details {
+    margin-bottom: 10px !important;
+  }
   .category-checkbox-group .form-check-label {
     font-size: 11px;
     line-height: 1.4;
