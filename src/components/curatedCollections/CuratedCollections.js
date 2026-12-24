@@ -66,9 +66,9 @@ const CuratedCollections = () => {
               thoughtfully brought together.
             </p>
 
-            <NavLink to="/category/All" className="section-text-link">
+            {/* <NavLink to="/category/All" className="section-text-link">
               Explore All Collections →
-            </NavLink>
+            </NavLink> */}
           </div>
 
           {/* Collection Cards */}

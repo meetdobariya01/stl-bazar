@@ -105,6 +105,9 @@ const journeySteps = [
 // ============================================================
 // OTP VERIFICATION COMPONENT (inline for simplicity)
 // ============================================================
+// ============================================================
+// OTP VERIFICATION COMPONENT (inline for simplicity)
+// ============================================================
 const OTPVerification = ({
   tempId,
   onVerificationComplete,
@@ -143,41 +146,10 @@ const OTPVerification = ({
     }
   }, [timeLeft, success]);
 
-  const handleChange = (index, value) => {
-    if (!/^\d*$/.test(value)) return;
-
-    const newOtp = [...otp];
-    newOtp[index] = value.slice(0, 1);
-    setOtp(newOtp);
-    setError("");
-
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-
-    if (newOtp.every((digit) => digit !== "") && index === 5) {
-      handleVerify();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const pastedData = e.clipboardData.getData("text/plain").trim();
-    if (/^\d{6}$/.test(pastedData)) {
-      const digits = pastedData.split("");
-      setOtp(digits);
-      inputRefs.current[5]?.focus();
-    }
-  };
-
-  const handleVerify = async () => {
-    const otpString = otp.join("");
+  // ✅ FIX: accept OTP string explicitly so it never reads stale state
+  const handleVerify = async (otpValue) => {
+    const otpString =
+      typeof otpValue === "string" ? otpValue : otp.join("");
 
     if (otpString.length !== 6) {
       setError("Please enter all 6 digits");
@@ -209,6 +181,42 @@ const OTPVerification = ({
     }
   };
 
+  const handleChange = (index, value) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newOtp = [...otp];
+    newOtp[index] = value.slice(0, 1);
+    setOtp(newOtp);
+    setError("");
+
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+
+    // ✅ FIX: pass the fresh OTP string, not stale `otp`
+    if (newOtp.every((digit) => digit !== "") && index === 5) {
+      handleVerify(newOtp.join(""));
+    }
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData("text/plain").trim();
+    if (/^\d{6}$/.test(pastedData)) {
+      const digits = pastedData.split("");
+      setOtp(digits);
+      inputRefs.current[5]?.focus();
+      // ✅ FIX: auto-verify on paste too
+      handleVerify(pastedData);
+    }
+  };
+
   const handleResend = async () => {
     if (!canResend || isResending) return;
 
@@ -236,7 +244,7 @@ const OTPVerification = ({
       console.error("Resend OTP error:", err);
       setError(
         err.response?.data?.message ||
-          "Failed to resend OTP. Please try again.",
+          "Failed to resend OTP. Please try again."
       );
     } finally {
       setIsResending(false);
@@ -296,6 +304,7 @@ const OTPVerification = ({
             key={index}
             ref={(el) => (inputRefs.current[index] = el)}
             type="text"
+            inputMode="numeric"
             maxLength={1}
             value={digit}
             onChange={(e) => handleChange(index, e.target.value)}
@@ -307,7 +316,11 @@ const OTPVerification = ({
               height: "60px",
               fontSize: "24px",
               fontWeight: "bold",
-              border: error ? "2px solid #dc3545" : "2px solid #dee2e6",
+              border: error
+                ? "2px solid #dc3545"
+                : digit
+                ? "2px solid #073f31"
+                : "2px solid #dee2e6",
               borderRadius: "8px",
               backgroundColor: digit ? "#f8f9fa" : "white",
             }}
@@ -342,27 +355,17 @@ const OTPVerification = ({
       <Button
         variant="dark"
         className="w-100"
-        onClick={handleVerify}
+        // ✅ FIX: pass current OTP explicitly
+        onClick={() => handleVerify(otp.join(""))}
         disabled={loading || otp.some((digit) => digit === "")}
         style={{ padding: "12px" }}
       >
         {loading ? (
           <Spinner size="sm" animation="border" />
         ) : (
-          "Verify Phone Number"
+          "Verify Email"
         )}
       </Button>
-
-      <div className="text-center mt-3">
-        {/* <button
-          type="button"
-          className="btn btn-link text-muted p-0"
-          onClick={() => onSkip?.()}
-          style={{ fontSize: '13px' }}
-        >
-          Skip for now (verify later)
-        </button> */}
-      </div>
 
       <div className="text-center mt-3">
         <small className="text-muted">
@@ -372,7 +375,6 @@ const OTPVerification = ({
     </div>
   );
 };
-
 // ============================================================
 // MAIN SELL COMPONENT
 // ============================================================

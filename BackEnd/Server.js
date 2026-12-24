@@ -9,7 +9,7 @@ const path = require("path");
 const cookieParser = require("cookie-parser");                 // 🆕 ADD
 const connectDB = require("./Comfig/db/db");
 const shiprocketRouter = require("./Router/shiprocketRouter");
-
+const feedsRouter = require("./Router/feeds");
 connectDB();
 require("./Comfig/passport");
 const app = express();
@@ -59,6 +59,7 @@ app.use('/api/shiprocket', shiprocketRouter);
 app.use("/api", require("./Router/routerproduct"));
 app.use("/api/careers", require("./Router/careerRoutes"));
 app.use("/api/cookie-consent", require("./Router/cookieRouter"));
+app.use(feedsRouter); 
 /* ===============================
    ROOT
 ================================ */

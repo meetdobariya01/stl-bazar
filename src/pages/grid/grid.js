@@ -34,7 +34,9 @@ import { createSlug } from "../../utils/slugUtils";
 import "./grid.css";
 import Details from "../../components/details/details";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
-
+import JsonLd from "../../components/JsonLd";
+import { listingSchema } from "../../utils/schema";
+import MetaTags from "../../components/MetaTags";
 const API_URL = process.env.REACT_APP_API_URL;
 const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
 const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
@@ -58,7 +60,7 @@ const getImageUrl = (logo) => {
     return `${VENDOR_BACKEND_URL}${s}`;
 
   return `${ADMIN_IMAGE_BASE}/uploads/${s}`;
-};  
+};
 
 // ✅ 2. PRODUCT URL RESOLVER (TRYS ADMIN FIRST)
 const getPrimaryImageUrl = (image) => {
@@ -97,18 +99,18 @@ const sanitizeSubCategory = (raw) => {
 // ✅ 3. Helper: Extract all sub-categories from a product (ONLY DEFINED ONCE)
 const getProductSubCategories = (product) => {
   const allSubs = [];
-  
+
   if (product.subCategory) allSubs.push(product.subCategory);
   if (product.subcategory) allSubs.push(product.subcategory);
-  
+
   if (Array.isArray(product.subCategories)) {
     product.subCategories.forEach(s => allSubs.push(s));
   }
-  
+
   if (Array.isArray(product.subcategories)) {
     product.subcategories.forEach(s => allSubs.push(s));
   }
-  
+
   if (product.categorySubcategoryMap && typeof product.categorySubcategoryMap === "object") {
     Object.values(product.categorySubcategoryMap).forEach(arr => {
       if (Array.isArray(arr)) {
@@ -116,7 +118,7 @@ const getProductSubCategories = (product) => {
       }
     });
   }
-  
+
   // Clean strings, remove brackets/quotes, and return unique values
   return [...new Set(
     allSubs
@@ -160,7 +162,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
         className="company-logo-grid d-block mx-auto"
         style={{ maxHeight: "120px", objectFit: "contain" }}
         onError={() => {
-     
+
           if (!fallbackUrl && logoUrl.includes("api-admin.native91.com")) {
             const vendorUrl = logoUrl.replace(
               "api-admin.native91.com",
@@ -168,7 +170,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
             );
             setFallbackUrl(vendorUrl);
           } else {
-         
+
             setHasError(true);
           }
         }}
@@ -212,7 +214,7 @@ const Grid = () => {
   const [selectedRating, setSelectedRating] = useState(0);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
-  
+
   // ✅ These states are now only declared ONCE
   const [selectedSubCategories, setSelectedSubCategories] = useState([]);
   const [selectedPriceRange, setSelectedPriceRange] = useState("");
@@ -481,7 +483,7 @@ const Grid = () => {
   const handleCategoryChange = (category) => setSelectedCategories((prev) => prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]);
   const handleMaterialChange = (material) => setSelectedMaterials((prev) => prev.includes(material) ? prev.filter((m) => m !== material) : [...prev, material]);
   const handleBrandChange = (brand) => setSelectedBrands((prev) => prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]);
-  
+
   // ✅ These handlers are now only declared ONCE
   const handleSubCategoryToggle = (subCategory) => {
     setSelectedSubCategories((prev) =>
@@ -531,6 +533,73 @@ const Grid = () => {
   return (
     <>
       <Header />
+      <JsonLd
+        id="ld-brand"
+        data={
+          !loading && !companyInfo.loading
+            ? {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: companyInfo.name,
+              description: companyInfo.description,
+              url: `https://native91.com/company/${encodeURIComponent(
+                companyInfo.name
+              )}`,
+
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: sortedProducts.map((item, index) => {
+                  const productUrl = `https://native91.com/product/${createSlug(
+                    item.name
+                  )}`;
+
+                  const price = Number(item.price);
+                  const stock = Number(item.stock);
+
+                  return {
+                    "@type": "ListItem",
+                    position: index + 1,
+                    item: {
+                      "@type": "Product",
+                      name: item.name,
+                      url: productUrl,
+                      ...(item.image
+                        ? {
+                          image: Array.isArray(item.image)
+                            ? item.image
+                            : [item.image],
+                        }
+                        : {}),
+                      ...(Number.isFinite(price) && price > 0
+                        ? {
+                          offers: {
+                            "@type": "Offer",
+                            url: productUrl,
+                            price: price.toFixed(2),
+                            priceCurrency: "INR",
+                            availability:
+                              Number.isFinite(stock) && stock <= 0
+                                ? "https://schema.org/OutOfStock"
+                                : "https://schema.org/InStock",
+                            itemCondition:
+                              "https://schema.org/NewCondition",
+                          },
+                        }
+                        : {}),
+                    },
+                  };
+                }),
+              }
+            }
+            : null
+        }
+      />
+      <MetaTags
+        title={`${companyInfo.name} | Native91`}
+        description={companyInfo.description || `Shop ${companyInfo.name} on Native91.`}
+        image={companyInfo.logo || "https://native91.com/images/native.png"}
+        url={`https://native91.com/company/${encodeURIComponent(companyInfo.name)}`}
+      />
       <Breadcrumb />
 
       <div className="product-background lexend px-3 py-5">
@@ -926,11 +995,11 @@ const Grid = () => {
                                 alt={item.name || "Product"}
                                 onError={(e) => {
                                   const currentSrc = e.currentTarget.src;
-                             
+
                                   if (currentSrc.includes("api-admin.native91.com")) {
                                     e.currentTarget.src = currentSrc.replace("api-admin.native91.com", "api-vendor.native91.com");
                                   } else {
-                                
+
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src =
                                       "/images/placeholder.png";

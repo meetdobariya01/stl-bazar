@@ -115,7 +115,12 @@ codCharges: {
       createdAt: { type: Date, default: Date.now },
     },
   ],
-
+// Inside new mongoose.Schema({ ... })
+shiprocketOrderId:          { type: String, default: null },  // existing (hex Checkout ID)
+shiprocketLogisticsOrderId: { type: String, default: null },  // 🆕 numeric Logistics ID
+codCharges:                 { type: Number, default: 0 },     // existing
+deliveryCharge:             { type: Number, default: 0 },     // existing
+shippingCharge:             { type: Number, default: 0 },     // existing
   shiprocketSyncStatus: {
     type: String,
     enum: ["pending", "synced", "failed", "partial", "skipped", "disabled"],

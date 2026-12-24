@@ -31,7 +31,9 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import "./categorygrid.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
-
+import JsonLd from "../../components/JsonLd";
+import { listingSchema } from "../../utils/schema";
+import MetaTags from "../../components/MetaTags";
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
 const ADMIN_CATEGORY_API = "https://api-admin.native91.com/api/category";
@@ -279,7 +281,7 @@ const CategoryProducts = () => {
   }, [categorySlug, subCategorySlug]);
 
   // 🆕 UPDATED FETCH LOGIC
-   // 🆕 UPDATED FETCH LOGIC
+  // 🆕 UPDATED FETCH LOGIC
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -309,9 +311,9 @@ const CategoryProducts = () => {
 
         // Send params to backend
         const response = await axios.get(`${API_URL}/products`, { params });
-        
+
         let allProducts = response.data || [];
-        
+
         // Fallback frontend filter for Subcategory (safety net)
         if (decodedSubCategory) {
           const targetSub = decodedSubCategory.toLowerCase().trim();
@@ -333,12 +335,12 @@ const CategoryProducts = () => {
 
         // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
         if (searchQuery) {
-             const lowerQ = searchQuery.toLowerCase();
-             allProducts = allProducts.filter(p => 
-                 (p.name && p.name.toLowerCase().includes(lowerQ)) || 
-                 (p.company && p.company.toLowerCase().includes(lowerQ)) ||
-                 (p.category && p.category.toLowerCase().includes(lowerQ))
-             );
+          const lowerQ = searchQuery.toLowerCase();
+          allProducts = allProducts.filter(p =>
+            (p.name && p.name.toLowerCase().includes(lowerQ)) ||
+            (p.company && p.company.toLowerCase().includes(lowerQ)) ||
+            (p.category && p.category.toLowerCase().includes(lowerQ))
+          );
         }
 
         setProducts(allProducts);
@@ -547,8 +549,7 @@ const CategoryProducts = () => {
 
     if (Number(item.stock) < requestedQty) {
       alert(
-        `Only ${item.stock} item${
-          item.stock === 1 ? "" : "s"
+        `Only ${item.stock} item${item.stock === 1 ? "" : "s"
         } available in stock.`,
       );
       return;
@@ -587,7 +588,7 @@ const CategoryProducts = () => {
       console.error("Error adding to cart:", error);
       alert(
         error.response?.data?.message ||
-          "Failed to add to cart. Please try again.",
+        "Failed to add to cart. Please try again.",
       );
     } finally {
       setIsAddingToCart((prev) => ({ ...prev, [item._id]: false }));
@@ -711,7 +712,27 @@ const CategoryProducts = () => {
     <>
       <Header />
       <Breadcrumb />
-
+      <JsonLd
+        id="ld-list"
+        data={
+          decodedCategory !== "All" && !searchQuery
+            ? listingSchema({
+              name: decodedCategory,
+              path: pathname,
+              products: sortedProducts.map((p) => ({
+                ...p,
+                slug: createSlug(p.name),
+              })),
+            })
+            : null
+        }
+      />
+      <MetaTags
+  title={`${decodedCategory} | Native91`}
+  description={`Shop ${decodedCategory} from premium Indian brands on Native91.`}
+  image={sortedProducts[0]?.image || "https://native91.com/images/native.png"}
+  url={`https://native91.com/category/${categoryName}`}
+/>
       <section className="beauty-hero-section">
         {/* DESKTOP HERO */}
         <div className="beauty-hero-desktop">
@@ -897,7 +918,7 @@ const CategoryProducts = () => {
                                 selectedSubCategories.includes(sub) ||
                                 (decodedSubCategory &&
                                   decodedSubCategory.toLowerCase() ===
-                                    sub.toLowerCase())
+                                  sub.toLowerCase())
                               }
                               onChange={() => handleSubCategoryToggle(sub)}
                             />
@@ -970,8 +991,8 @@ const CategoryProducts = () => {
                     {searchQuery
                       ? `No products found for "${searchQuery}"`
                       : decodedSubCategory
-                      ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
-                      : `No products found in "${decodedCategory}"`}
+                        ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
+                        : `No products found in "${decodedCategory}"`}
                   </p>
 
                   <Button

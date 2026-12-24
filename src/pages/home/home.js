@@ -22,11 +22,22 @@ import NativeHero from "../../components/banner/banner";
 import OfferMarquee from "../../components/label/label";
 import CuratedCollections from "../../components/curatedCollections/CuratedCollections";
 import JewelleryCarousel from "../../components/banner/banner";
+import JsonLd from "../../components/JsonLd";
+import { organizationSchema } from "../../utils/schema";
+import MetaTags from "../../components/MetaTags";
 const Home = () => {
   return (
-    <div>
+    <div> 
+      <JsonLd id="organization" data={organizationSchema()} />
       {/* header */}
+        <MetaTags
+        title="Native91 - Curated Premium Indian Brands"
+        description="Discover exceptional homegrown Indian brands on Native91. A curated, premium, invite-only marketplace."
+        image="https://native91.com/images/native.png"
+        url="https://native91.com/"
+      />
       <Header />
+     
 
       {/* <Native91HeroBanner /> */}
       {/* <Mainnavbar />/ */}

@@ -103,6 +103,11 @@ function AIShoppingAssistant() {
     setLoading(true);
 
     try {
+      // 🆕 GET USER/GUEST IDENTIFIERS
+      // Pull these from wherever your app stores them (localStorage, context, etc.)
+      const guestId = localStorage.getItem("guestId"); 
+      const userId = localStorage.getItem("userId"); // Change this if you use Redux/Context for auth
+
       const response = await fetch(`${API_URL}/assistant`, {
         method: "POST",
         headers: {
@@ -110,6 +115,8 @@ function AIShoppingAssistant() {
         },
         body: JSON.stringify({
           message: query,
+          guestId: guestId, // ✅ Send guestId
+          userId: userId,   // ✅ Send userId
         }),
       });
 
@@ -119,7 +126,7 @@ function AIShoppingAssistant() {
         throw new Error(
           data.error ||
             data.message ||
-            "Unable to process your shopping request.",
+            "Unable to process your shopping request."
         );
       }
 
@@ -130,10 +137,11 @@ function AIShoppingAssistant() {
           content: data.reply || "Here are some recommendations.",
           products: Array.isArray(data.products) ? data.products : [],
           count: data.count || 0,
+          intent: data.intent || "product_search", // 🆕 Pass intent for styling/logic
         },
       ]);
     } catch (error) {
-      console.error("Native91 AI Error:", error);
+      console.error("Birdy AI Error:", error);
 
       setMessages((prev) => [
         ...prev,
@@ -185,7 +193,7 @@ function AIShoppingAssistant() {
           )}
         </AnimatePresence>
 
-        {!isOpen && <span className="ai-floating-label">Ask Birdy </span>}
+        {!isOpen && <span className="ai-floating-label">Ask Birdy</span>}
 
         {!isOpen && <span className="ai-button-pulse"></span>}
       </motion.button>
@@ -226,7 +234,7 @@ function AIShoppingAssistant() {
                 </div>
 
                 <div>
-                  <h3>Native91 AI</h3>
+                  <h3>Birdy AI</h3>
                   <p>
                     <span className="ai-online-dot"></span>
                     Your personal shopping assistant
@@ -310,10 +318,6 @@ function AIShoppingAssistant() {
                           delay: index * 0.08,
                         }}
                       >
-                        {/* <span className="ai-suggestion-icon">
-                          {prompt.icon}
-                        </span> */}
-
                         <span className="ai-suggestion-text">
                           <strong>{prompt.title}</strong>
                           <small>{prompt.subtitle}</small>
@@ -347,11 +351,16 @@ function AIShoppingAssistant() {
                           </div>
 
                           <div className="ai-assistant-content">
-                            <div className="ai-assistant-response">
+                            {/* 
+                              Note: If the backend sends bullet points (like for cart/orders),
+                              you might want to render them with whitespace pre-wrap.
+                              The CSS class "ai-assistant-response" should handle this.
+                            */}
+                            <div className="ai-assistant-response" style={{ whiteSpace: "pre-wrap" }}>
                               {message.content}
                             </div>
 
-                            {message.count > 0 && (
+                            {message.count > 0 && message.intent === "product_search" && (
                               <p className="ai-product-count">
                                 Found {message.count} relevant products
                               </p>
@@ -384,7 +393,7 @@ function AIShoppingAssistant() {
                       <span></span>
                       <span></span>
                       <span></span>
-                      <small>Native91 AI is thinking...</small>
+                      <small> Birdy is thinking...</small>
                     </div>
                   )}
 

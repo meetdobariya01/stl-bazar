@@ -53,17 +53,18 @@ import { useWishlist } from "../../context/WishlistContext";
 import "./productdetails.css";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ReletedProduct from "../../components/reletedproduct/reletedproduct";
+import JsonLd from "../../components/JsonLd";
+import MetaTags from "../../components/MetaTags";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
   process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_IMAGE_BASE = "https://api-vendor.native91.com";
 const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
-// const VENDOR_IMAGE_BASE = "http://localhost:5177";
 const ENC_PREFIX = "ENC:";
 
 // ============================================================
-// 🔓 DECODE HELPERS — Unwrap "ENC:<base64url>" back to original path
+// 🔓 DECODE HELPERS
 // ============================================================
 const decodeEncodedPath = (encoded) => {
   if (!encoded || typeof encoded !== "string") return null;
@@ -137,7 +138,6 @@ const formatSizeWeight = (product) => {
   if (product.weight && product.weight > 0) {
     parts.push(`Weight: ${product.weight}${product.weightUnit || ""}`);
   }
-  // if (product.sku) parts.push(`SKU: ${product.sku}`);
   if (product.variant) parts.push(`Variant: ${product.variant}`);
   return parts.length > 0 ? parts : null;
 };
@@ -151,8 +151,9 @@ const hasDimensions = (product) => {
 const formatDimensions = (product) => {
   if (!product?.dimensions) return "";
   const { length, width, height, unit } = product.dimensions;
-  return `${Number(length) || 0} × ${Number(width) || 0} × ${Number(height) || 0
-    } ${unit || "cm"}`;
+  return `${Number(length) || 0} × ${Number(width) || 0} × ${
+    Number(height) || 0
+  } ${unit || "cm"}`;
 };
 
 const parseDispatchToDays = (text) => {
@@ -374,7 +375,7 @@ const waitForFastrrSDK = (maxWait = 10000) => {
 const isMobileDevice = () =>
   typeof window !== "undefined" &&
   /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    navigator.userAgent,
+    navigator.userAgent
   );
 
 const Productdetails = () => {
@@ -406,11 +407,10 @@ const Productdetails = () => {
   const [selectedSize, setSelectedSize] = useState("");
   const [variants, setVariants] = useState([]);
 
-  // ✅ VIDEO STATE
   const [productVideos, setProductVideos] = useState([]);
   const [activeVideo, setActiveVideo] = useState(null);
   const [showVideoLightbox, setShowVideoLightbox] = useState(false);
-  const [mediaMode, setMediaMode] = useState("image"); // "image" | "video"
+  const [mediaMode, setMediaMode] = useState("image");
 
   const [brandDescription, setBrandDescription] = useState("");
   const [brandName, setBrandName] = useState("");
@@ -505,7 +505,7 @@ const Productdetails = () => {
           `${matchedCompany.name} - Premium brand on Native91`;
         setBrandDescription(description);
         setBrandLogo(
-          matchedCompany.logo ? normalizeImageUrl(matchedCompany.logo) : null,
+          matchedCompany.logo ? normalizeImageUrl(matchedCompany.logo) : null
         );
       } else {
         setBrandName(companyName);
@@ -551,7 +551,7 @@ const Productdetails = () => {
         savingsPercentage: ((discountAmount / basePrice) * 100).toFixed(0),
       };
     },
-    [product, selectedVariant],
+    [product, selectedVariant]
   );
 
   const applyCoupon = async (coupon) => {
@@ -565,7 +565,7 @@ const Productdetails = () => {
       const couponProducts = coupon.products || coupon.productIds || [];
       if (couponProducts.length > 0) {
         const isProductValid = couponProducts.some(
-          (id) => id.toString() === product._id.toString(),
+          (id) => id.toString() === product._id.toString()
         );
         if (!isProductValid) {
           alert("This coupon is not valid for this product.");
@@ -632,7 +632,7 @@ const Productdetails = () => {
 
       try {
         const response = await axios.get(
-          `${COUPON_API_URL}/coupons/public/product/${productId}`,
+          `${COUPON_API_URL}/coupons/public/product/${productId}`
         );
         if (
           response.data.success &&
@@ -655,9 +655,9 @@ const Productdetails = () => {
         try {
           const response = await axios.get(
             `${COUPON_API_URL}/coupons/public/company/${encodeURIComponent(
-              companyName,
+              companyName
             )}`,
-            { params: { productId } },
+            { params: { productId } }
           );
           if (
             response.data.success &&
@@ -686,7 +686,6 @@ const Productdetails = () => {
     }
   }, [product]);
 
-  // ✅ IMAGE URL
   const getImageUrl = useCallback((image) => {
     if (!image) return "/images/placeholder.png";
 
@@ -713,7 +712,6 @@ const Productdetails = () => {
     return `${VENDOR_IMAGE_BASE}${imgStr}`;
   }, []);
 
-  // ✅ VIDEO URL — mirrors getImageUrl
   const getVideoUrl = useCallback((video) => {
     if (!video) return null;
 
@@ -741,7 +739,7 @@ const Productdetails = () => {
       if (!imagePath) return "/images/placeholder.png";
       return getImageUrl(imagePath);
     },
-    [getImageUrl],
+    [getImageUrl]
   );
 
   const getAllImagesFromProduct = useCallback(
@@ -780,10 +778,9 @@ const Productdetails = () => {
       }
       return validImages;
     },
-    [getImageUrl],
+    [getImageUrl]
   );
 
-  // ✅ VIDEO LIST NORMALIZER
   const getAllVideosFromProduct = useCallback(
     (product) => {
       if (!product) return [];
@@ -798,113 +795,9 @@ const Productdetails = () => {
         .map((v) => getVideoUrl(v))
         .filter(Boolean);
     },
-    [getVideoUrl],
+    [getVideoUrl]
   );
 
-  // useEffect(() => {
-  //   const fetchProduct = async () => {
-  //     if (!slug) return;
-  //     try {
-  //       setLoading(true);
-  //       setError(null);
-
-  //       const productName = decodeSlug(slug);
-  //       const response = await axios.get(`${API_URL}/products`);
-  //       if (!isMounted.current) return;
-
-  //       const products = response.data;
-  //       let foundProduct = null;
-
-  //       foundProduct = products.find(
-  //         (p) => p.name && p.name.toLowerCase() === productName.toLowerCase(),
-  //       );
-  //       if (!foundProduct) {
-  //         const productSlug = createSlug(productName);
-  //         foundProduct = products.find(
-  //           (p) => p.name && createSlug(p.name) === productSlug,
-  //         );
-  //       }
-  //       if (!foundProduct) {
-  //         const searchTerms = productName.toLowerCase().split(" ");
-  //         foundProduct = products.find((p) => {
-  //           if (!p.name) return false;
-  //           const nameLower = p.name.toLowerCase();
-  //           return searchTerms.some((term) => nameLower.includes(term));
-  //         });
-  //       }
-  //       if (!foundProduct && slug.length === 24) {
-  //         try {
-  //           const productResponse = await axios.get(
-  //             `${API_URL}/product/${slug}`,
-  //           );
-  //           if (productResponse.data) foundProduct = productResponse.data;
-  //         } catch (idErr) {
-  //           console.log("ID fallback failed");
-  //         }
-  //       }
-  //       if (!foundProduct)
-  //         throw new Error(`Product "${productName}" not found`);
-  //       if (!isMounted.current) return;
-
-  //       setProduct(foundProduct);
-  //       setStock(foundProduct.stock || 0);
-
-  //       // ✅ Load videos
-  //       const videoList = getAllVideosFromProduct(foundProduct);
-  //       setProductVideos(videoList);
-  //       setActiveVideo(videoList[0] || null);
-  //       setMediaMode("image");
-
-  //       setCustomFieldInput("");
-  //       setCustomFieldError("");
-
-  //       const normalizedVariants = normalizeVariants(foundProduct);
-  //       setVariants(normalizedVariants);
-
-  //       const allImages = getAllImagesFromProduct(foundProduct);
-  //       setProductImages(allImages);
-  //       setOriginalProductImages(allImages);
-  //       if (allImages.length > 0) {
-  //         setActiveImg(allImages[0]);
-  //         setCurrentImageIndex(0);
-  //       } else {
-  //         setActiveImg("/images/placeholder.png");
-  //       }
-
-  //       await fetchReviews(foundProduct._id);
-  //       const guestId = localStorage.getItem("guestId");
-  //       if (guestId) {
-  //         await fetchWishlist();
-  //         const inWishlist = await isInWishlist(foundProduct._id);
-  //         setIsInWishlistState(inWishlist);
-  //       }
-
-  //       const companyName =
-  //         foundProduct.company ||
-  //         foundProduct.vendor ||
-  //         foundProduct.vendorName;
-  //       if (companyName) await fetchBrandDetails(companyName);
-  //     } catch (err) {
-  //       console.error("Product fetch error:", err);
-  //       if (isMounted.current) {
-  //         setError(
-  //           err.response?.data?.message ||
-  //           err.message ||
-  //           "Failed to load product.",
-  //         );
-  //       }
-  //     } finally {
-  //       if (isMounted.current) setLoading(false);
-  //     }
-  //   };
-  //   fetchProduct();
-  // }, [
-  //   slug,
-  //   getAllImagesFromProduct,
-  //   getAllVideosFromProduct,
-  //   fetchWishlist,
-  //   fetchBrandDetails,
-  // ]);
   useEffect(() => {
     const fetchProduct = async () => {
       if (!slug) return;
@@ -914,7 +807,6 @@ const Productdetails = () => {
 
         let foundProduct = null;
 
-        // 1. If the slug looks like a Mongo ID (24 chars), try direct fetch first
         if (slug.length === 24) {
           try {
             const productResponse = await axios.get(`${API_URL}/product/${slug}`);
@@ -924,7 +816,6 @@ const Productdetails = () => {
           }
         }
 
-        // 2. Fallback: Fetch all and match by slug/name (if direct ID fetch failed)
         if (!foundProduct) {
           const productName = decodeSlug(slug);
           const response = await axios.get(`${API_URL}/products`);
@@ -948,7 +839,6 @@ const Productdetails = () => {
         setProduct(foundProduct);
         setStock(foundProduct.stock || 0);
 
-        // ✅ Load videos
         const videoList = getAllVideosFromProduct(foundProduct);
         setProductVideos(videoList);
         setActiveVideo(videoList[0] || null);
@@ -978,13 +868,17 @@ const Productdetails = () => {
           setIsInWishlistState(inWishlist);
         }
 
-        const companyName = foundProduct.company || foundProduct.vendor || foundProduct.vendorName;
+        const companyName =
+          foundProduct.company || foundProduct.vendor || foundProduct.vendorName;
         if (companyName) await fetchBrandDetails(companyName);
-        
       } catch (err) {
         console.error("Product fetch error:", err);
         if (isMounted.current) {
-          setError(err.response?.data?.message || err.message || "Failed to load product.");
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Failed to load product."
+          );
         }
       } finally {
         if (isMounted.current) setLoading(false);
@@ -998,6 +892,7 @@ const Productdetails = () => {
     fetchWishlist,
     fetchBrandDetails,
   ]);
+
   useEffect(() => {
     const checkWishlist = async () => {
       if (product?._id) {
@@ -1100,7 +995,7 @@ const Productdetails = () => {
     if (qty > variant.stock) setQty(Math.max(1, variant.stock));
 
     const variantImages = (variant.images || []).map((img) =>
-      getVariantImageUrl(img),
+      getVariantImageUrl(img)
     );
 
     if (variantImages.length > 0) {
@@ -1150,7 +1045,7 @@ const Productdetails = () => {
           rating: reviewData.rating,
           review: reviewData.review,
           userName: reviewData.userName,
-        },
+        }
       );
 
       if (response.data.message) {
@@ -1208,8 +1103,8 @@ const Productdetails = () => {
         selectedVariant && selectedVariant.image
           ? selectedVariant.image
           : Array.isArray(product.image) && product.image.length > 0
-            ? product.image[0]
-            : product.image || "";
+          ? product.image[0]
+          : product.image || "";
 
       await addToCart({
         productId: String(product._id),
@@ -1231,7 +1126,6 @@ const Productdetails = () => {
         size: selectedVariant?.size || product.size || "",
         weight: product.weight || 0,
         weightUnit: product.weightUnit || "",
-        // sku: product.sku || "",
         variant: product.variant || "",
         ingredients: product.ingredients || "",
         company: product.company || "N/A",
@@ -1295,8 +1189,8 @@ const Productdetails = () => {
         selectedVariant && selectedVariant.image
           ? selectedVariant.image
           : Array.isArray(product.image) && product.image.length > 0
-            ? product.image[0]
-            : product.image || "";
+          ? product.image[0]
+          : product.image || "";
 
       const buyNowItem = {
         productId: String(product._id),
@@ -1318,7 +1212,6 @@ const Productdetails = () => {
         size: selectedVariant?.size || product.size || "",
         weight: product.weight || 0,
         weightUnit: product.weightUnit || "",
-        // sku: product.sku || "",
         variant: product.variant || "",
         ingredients: product.ingredients || "",
         company: product.company || "N/A",
@@ -1339,7 +1232,7 @@ const Productdetails = () => {
             cartItems: [
               { productId: buyNowItem.productId, name: buyNowItem.name },
             ],
-          },
+          }
         );
 
         if (!checkRes.data.compatible) {
@@ -1351,8 +1244,9 @@ const Productdetails = () => {
 
           alert(
             `⚠️ Fast Checkout unavailable for this product.\n\n` +
-            `Reason: ${checkRes.data.reason || "Product not found in Fastrr catalog."
-            }`,
+              `Reason: ${
+                checkRes.data.reason || "Product not found in Fastrr catalog."
+              }`
           );
           setIsBuyingNow(false);
           return;
@@ -1395,7 +1289,6 @@ const Productdetails = () => {
               price: buyNowItem.price,
               quantity: buyNowItem.quantity,
               image: buyNowItem.image,
-              // sku: buyNowItem.sku || "",
               selectedColor: buyNowItem.selectedColor || "",
               selectedSize: buyNowItem.selectedSize || "",
               customFieldLabel: buyNowItem.customFieldLabel || null,
@@ -1409,7 +1302,7 @@ const Productdetails = () => {
           couponDiscount: discountedPrice
             ? discountedPrice.discountAmount
             : 0,
-        },
+        }
       );
 
       if (!tokenRes.data.success || !tokenRes.data.accessToken) {
@@ -1435,8 +1328,8 @@ const Productdetails = () => {
       }
 
       const dummyEvent = {
-        preventDefault: () => { },
-        stopPropagation: () => { },
+        preventDefault: () => {},
+        stopPropagation: () => {},
       };
 
       setIsBuyingNow(false);
@@ -1452,13 +1345,13 @@ const Productdetails = () => {
             alert("Failed to open Fastrr checkout.");
           }
         },
-        isMobileDevice() ? 400 : 50,
+        isMobileDevice() ? 400 : 50
       );
     } catch (error) {
       console.error("Buy Now error:", error);
       alert(
         error.response?.data?.message ||
-        "Failed to start checkout. Please try again.",
+          "Failed to start checkout. Please try again."
       );
       setIsBuyingNow(false);
     }
@@ -1541,12 +1434,6 @@ const Productdetails = () => {
               >
                 Try Again
               </Button>
-              {/* <Button
-                variant="outline-success"
-                onClick={() => navigate("/category/All")}
-              >
-                Browse All Products
-              </Button> */}
             </div>
           </div>
         </div>
@@ -1619,7 +1506,6 @@ const Productdetails = () => {
     }
   };
 
-  // ✅ CHANGE 1 — Resolve category/subcategory safely for Related Products band
   const relatedCategory = (() => {
     const c = product?.category;
     if (Array.isArray(c) && c.length > 0) return c[0];
@@ -1634,10 +1520,75 @@ const Productdetails = () => {
     return undefined;
   })();
 
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description
+      ? String(product.description).replace(/<[^>]*>/g, " ").trim()
+      : undefined,
+    image: productImages.filter(
+      (img) => typeof img === "string" && img.startsWith("https://")
+    ),
+    sku: product.sku || undefined,
+    brand: product.company
+      ? { "@type": "Brand", name: product.company }
+      : undefined,
+    offers: {
+      "@type": "Offer",
+      url: `https://native91.com/product/${slug}`,
+      priceCurrency: "INR",
+      price: Number(basePrice),
+      availability:
+        Number(effectiveStock) > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+    ...(Number(averageRating) > 0 && Number(totalReviews) > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(averageRating),
+            reviewCount: Number(totalReviews),
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+  };
+
+  const cleanProductSchema = JSON.parse(JSON.stringify(productSchema));
+
+  // ✅ NEW: Meta Title / Description / Image
+  const metaTitle = `${product.name} | Native91`;
+  const metaDescription = product.description
+    ? String(product.description)
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160)
+    : `Buy ${product.name} online at Native91 — premium homegrown Indian brands.`;
+
+  const metaImage =
+    productImages.find(
+      (img) => typeof img === "string" && img.startsWith("https://")
+    ) || "https://native91.com/images/native.png";
+
   return (
     <>
-      <Header />
+      <JsonLd id="ld-product" data={cleanProductSchema} />
 
+      {/* ✅ NEW: Dynamic Meta Tags */}
+      <MetaTags
+        title={metaTitle}
+        description={metaDescription}
+        image={metaImage}
+        url={`https://native91.com/product/${slug}`}
+        type="product"
+      />
+
+      <Header />
       <div className="product-details-page">
         <Container className="pb-5 lexend">
           <Breadcrumb />
@@ -1645,14 +1596,13 @@ const Productdetails = () => {
             {/* LEFT SIDE - IMAGE GALLERY + VIDEO */}
             <Col lg={6}>
               <div className="product-gallery">
-                {/* ✅ Video thumb first, then images */}
                 {(productImages.length > 0 || productVideos.length > 0) && (
                   <div className="thumbnail-list">
-                    {/* Video Thumb */}
                     {productVideos.length > 0 && productVideos[0] && (
                       <div
-                        className={`thumb-box video-thumb ${mediaMode === "video" ? "active" : ""
-                          }`}
+                        className={`thumb-box video-thumb ${
+                          mediaMode === "video" ? "active" : ""
+                        }`}
                         onClick={() => {
                           setMediaMode("video");
                           setActiveVideo(productVideos[0]);
@@ -1688,14 +1638,14 @@ const Productdetails = () => {
                       </div>
                     )}
 
-                    {/* Image Thumbs */}
                     {productImages.map((img, i) => (
                       <div
                         key={`thumb-${i}`}
-                        className={`thumb-box ${mediaMode === "image" && currentImageIndex === i
-                          ? "active"
-                          : ""
-                          }`}
+                        className={`thumb-box ${
+                          mediaMode === "image" && currentImageIndex === i
+                            ? "active"
+                            : ""
+                        }`}
                         onClick={() => {
                           setMediaMode("image");
                           setActiveImg(img);
@@ -1714,12 +1664,12 @@ const Productdetails = () => {
                   </div>
                 )}
 
-                {/* Main Media Box */}
                 <div
-                  className={`main-image-box ${isImageZoomed && mediaMode === "image"
-                    ? "image-zoom-active"
-                    : ""
-                    }`}
+                  className={`main-image-box ${
+                    isImageZoomed && mediaMode === "image"
+                      ? "image-zoom-active"
+                      : ""
+                  }`}
                   onMouseEnter={() =>
                     mediaMode === "image" && setIsImageZoomed(true)
                   }
@@ -1776,7 +1726,6 @@ const Productdetails = () => {
                         }}
                       />
 
-                      {/* ✅ Video overlay button */}
                       {productVideos.length > 0 && productVideos[0] && (
                         <button
                           type="button"
@@ -1807,7 +1756,6 @@ const Productdetails = () => {
                       )}
                     </>
                   ) : (
-                    /* ✅ Inline Video Player */
                     activeVideo && (
                       <div
                         style={{
@@ -1838,7 +1786,6 @@ const Productdetails = () => {
                   )}
                 </div>
 
-                {/* ✅ Multi-video thumbnails */}
                 {productVideos.length > 1 && (
                   <div className="product-video-section mt-3">
                     <div className="d-flex flex-wrap gap-2 mt-2">
@@ -1986,8 +1933,9 @@ const Productdetails = () => {
                 </div>
 
                 <p
-                  className={`wishlist-btn-product-details mt-2 ${isInWishlistState ? "active" : ""
-                    }`}
+                  className={`wishlist-btn-product-details mt-2 ${
+                    isInWishlistState ? "active" : ""
+                  }`}
                   onClick={toggleWishlist}
                   style={{
                     cursor: isTogglingWishlist ? "not-allowed" : "pointer",
@@ -2001,8 +1949,8 @@ const Productdetails = () => {
                   {isTogglingWishlist
                     ? "Processing..."
                     : isInWishlistState
-                      ? "Go to Wishlist"
-                      : "Add to Wishlist"}
+                    ? "Go to Wishlist"
+                    : "Add to Wishlist"}
                 </p>
 
                 {/* VARIANT SELECTOR */}
@@ -2033,18 +1981,16 @@ const Productdetails = () => {
                           (selectedVariant._id
                             ? selectedVariant._id === variant._id
                             : selectedColor === variant.color &&
-                            selectedSize === variant.size);
+                              selectedSize === variant.size);
                         const isDisabled =
                           variant.isAvailable === false || variant.stock === 0;
-                        const variantImageUrl = variant.image
-                          ? getVariantImageUrl(variant.image)
-                          : null;
 
                         return (
                           <Col xs={4} md={4} lg={3} key={variant._id || idx}>
                             <div
-                              className={`variant-option-card ${isSelected ? "selected" : ""
-                                } ${isDisabled ? "disabled" : ""}`}
+                              className={`variant-option-card ${
+                                isSelected ? "selected" : ""
+                              } ${isDisabled ? "disabled" : ""}`}
                               onClick={() => handleVariantSelect(variant)}
                               style={{
                                 border: isSelected
@@ -2128,41 +2074,41 @@ const Productdetails = () => {
                 {/* SIZE/WEIGHT/DIMENSIONS INFO */}
                 {((sizeWeightInfo && sizeWeightInfo.length > 0) ||
                   showDimensions) && (
-                    <div className="size-weight-info mt-3 py-1 bg-light rounded">
-                      <div className="d-flex flex-wrap gap-3">
-                        {product.size && (
-                          <div className="d-flex align-items-center">
-                            <FaTag className="me-1 text-muted" />
-                            <span>
-                              <strong>Size:</strong> {product.size}
-                            </span>
-                          </div>
-                        )}
-                        {product.weight > 0 && (
-                          <div className="d-flex align-items-center">
-                            <span>
-                              <strong>Weight:</strong> {product.weight}{" "}
-                              {product.weightUnit || ""}
-                            </span>
-                          </div>
-                        )}
-                        {product.variant && (
-                          <div className="d-flex align-items-center">
-                            <span>
-                              <strong>Variant:</strong> {product.variant}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {showDimensions && (
-                        <div className="mt-2 small text-muted">
-                          <FaRulerCombined className="me-1" />
-                          <strong>Dimensions:</strong> {dimensionsText}
+                  <div className="size-weight-info mt-3 py-1 bg-light rounded">
+                    <div className="d-flex flex-wrap gap-3">
+                      {product.size && (
+                        <div className="d-flex align-items-center">
+                          <FaTag className="me-1 text-muted" />
+                          <span>
+                            <strong>Size:</strong> {product.size}
+                          </span>
+                        </div>
+                      )}
+                      {product.weight > 0 && (
+                        <div className="d-flex align-items-center">
+                          <span>
+                            <strong>Weight:</strong> {product.weight}{" "}
+                            {product.weightUnit || ""}
+                          </span>
+                        </div>
+                      )}
+                      {product.variant && (
+                        <div className="d-flex align-items-center">
+                          <span>
+                            <strong>Variant:</strong> {product.variant}
+                          </span>
                         </div>
                       )}
                     </div>
-                  )}
+
+                    {showDimensions && (
+                      <div className="mt-2 small text-muted">
+                        <FaRulerCombined className="me-1" />
+                        <strong>Dimensions:</strong> {dimensionsText}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* NUTRITIONAL INFO */}
                 {hasNutritionalInfo && (
@@ -2398,10 +2344,6 @@ const Productdetails = () => {
                   </div>
                 )}
 
-                {/* <p className="tax-text">
-                  Inclusive of all taxes | Free shipping on orders above ₹1499========
-                </p> */}
-
                 {/* COUPONS SECTION */}
                 {vendorCoupons.length > 0 && !couponLoading && (
                   <div className="vendor-coupons-section mt-3 p-3 border rounded bg-light">
@@ -2431,7 +2373,7 @@ const Productdetails = () => {
                           const shouldShow =
                             couponProducts.length === 0 ||
                             couponProducts.some(
-                              (id) => id.toString() === product._id.toString(),
+                              (id) => id.toString() === product._id.toString()
                             );
                           if (!shouldShow) return null;
 
@@ -2446,8 +2388,9 @@ const Productdetails = () => {
                           return (
                             <div
                               key={coupon._id || `coupon-${index}`}
-                              className={`coupon-item p-2 mb-2 border rounded bg-white d-flex justify-content-between align-items-center ${isApplied ? "border-success" : ""
-                                }`}
+                              className={`coupon-item p-2 mb-2 border rounded bg-white d-flex justify-content-between align-items-center ${
+                                isApplied ? "border-success" : ""
+                              }`}
                               style={isApplied ? { background: "#f0fff4" } : {}}
                             >
                               <div className="flex-grow-1">
@@ -2469,18 +2412,18 @@ const Productdetails = () => {
                                 <p className="mb-0 small text-muted">
                                   {String(
                                     coupon.description ||
-                                    `${type === "percentage"
-                                      ? discount + "%"
-                                      : "₹" + discount
-                                    } off`,
+                                      `${
+                                        type === "percentage"
+                                          ? discount + "%"
+                                          : "₹" + discount
+                                      } off`
                                   )}
                                 </p>
                                 {priceInfo && (
                                   <small className="text-success">
                                     New price: ₹
-                                    {formatPrice(priceInfo.discountedPrice)}{" "}
-                                    (Save ₹
-                                    {formatPrice(priceInfo.discountAmount)})
+                                    {formatPrice(priceInfo.discountedPrice)} (Save
+                                    ₹{formatPrice(priceInfo.discountAmount)})
                                   </small>
                                 )}
                               </div>
@@ -2509,7 +2452,7 @@ const Productdetails = () => {
                                   size="sm"
                                   onClick={() => {
                                     navigator.clipboard.writeText(
-                                      String(coupon.code),
+                                      String(coupon.code)
                                     );
                                     alert(`Copied "${coupon.code}"!`);
                                   }}
@@ -2648,66 +2591,56 @@ const Productdetails = () => {
 
             {(product.size ||
               product.weight > 0 ||
-              // product.sku ||
               product.variant ||
               showDimensions) && (
-                <details open>
-                  <summary className="funnel-sans">Specifications</summary>
-                  <div className="specifications-content mt-3 p-3">
-                    <Row className="g-3">
-                      {product.size && (
-                        <Col xs={6} md={4}>
-                          <div className="spec-item rounded d-flex align-items-center gap-2">
-                            <div className="fw-bold">Size</div>
-                            <div className="text-muted">{product.size}</div>
-                          </div>
-                        </Col>
-                      )}
+              <details open>
+                <summary className="funnel-sans">Specifications</summary>
+                <div className="specifications-content mt-3 p-3">
+                  <Row className="g-3">
+                    {product.size && (
+                      <Col xs={6} md={4}>
+                        <div className="spec-item rounded d-flex align-items-center gap-2">
+                          <div className="fw-bold">Size</div>
+                          <div className="text-muted">{product.size}</div>
+                        </div>
+                      </Col>
+                    )}
 
-                      {product.weight > 0 && (
-                        <Col xs={6} md={4}>
-                          <div className="spec-item rounded d-flex align-items-center gap-2">
-                            <div className="fw-bold ">Weight :</div>
-                            <div className=" text-muted">
-                              {product.weight} {product.weightUnit || ""}
-                            </div>
+                    {product.weight > 0 && (
+                      <Col xs={6} md={4}>
+                        <div className="spec-item rounded d-flex align-items-center gap-2">
+                          <div className="fw-bold ">Weight :</div>
+                          <div className=" text-muted">
+                            {product.weight} {product.weightUnit || ""}
                           </div>
-                        </Col>
-                      )}
+                        </div>
+                      </Col>
+                    )}
 
-                      {product.variant && (
-                        <Col xs={6} md={4}>
-                          <div className="spec-item rounded d-flex align-items-center gap-2">
-                            <div className="fw-bold">Variant :</div>
-                            <div className="text-muted">{product.variant}</div>
-                          </div>
-                        </Col>
-                      )}
+                    {product.variant && (
+                      <Col xs={6} md={4}>
+                        <div className="spec-item rounded d-flex align-items-center gap-2">
+                          <div className="fw-bold">Variant :</div>
+                          <div className="text-muted">{product.variant}</div>
+                        </div>
+                      </Col>
+                    )}
 
-                      {/* {product.sku && (
-                        <Col xs={6} md={4}>
-                          <div className="spec-item  rounded d-flex align-items-center gap-2">
-                            <div className="fw-bold">SKU :</div>
-                            <div className="text-muted">{product.sku}</div>
+                    {showDimensions && (
+                      <Col xs={12} md={8}>
+                        <div className="spec-item rounded d-flex align-items-center gap-2">
+                          <div className="fw-bold">Dimensions :</div>
+                          <div className="text-muted">
+                            <FaRulerCombined className="me-1" />
+                            {dimensionsText}
                           </div>
-                        </Col>
-                      )} */}
-
-                      {showDimensions && (
-                        <Col xs={12} md={8}>
-                          <div className="spec-item rounded d-flex align-items-center gap-2">
-                            <div className="fw-bold">Dimensions :</div>
-                            <div className="text-muted">
-                              <FaRulerCombined className="me-1" />
-                              {dimensionsText}
-                            </div>
-                          </div>
-                        </Col>
-                      )}
-                    </Row>
-                  </div>
-                </details>
-              )}
+                        </div>
+                      </Col>
+                    )}
+                  </Row>
+                </div>
+              </details>
+            )}
 
             {hasHandmadePolicy && (
               <details open>
@@ -2757,183 +2690,180 @@ const Productdetails = () => {
               hasAllergens ||
               hasNutritionalInfo ||
               hasDietaryInfo) && (
-                <details open>
-                  <summary className="funnel-sans">
-                    Ingredients & Nutrition
-                  </summary>
-                  <div className="ingredients-accordion p-3">
-                    {hasIngredients && (
-                      <div className="mb-3">
-                        <h6 className="fw-bold">
-                          {/* <FaUtensils className="me-2 text-primary" /> */}
-                          Ingredients
-                        </h6>
-                        <p className="mb-0">{product.ingredients}</p>
-                        {product.ingredientsList &&
-                          product.ingredientsList.length > 0 && (
-                            <div className="mt-2">
-                              <small className="text-muted">Detailed:</small>
-                              <ul className="mb-0 mt-1">
-                                {product.ingredientsList.map((item, idx) => (
-                                  <li key={idx}>{item}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                      </div>
-                    )}
+              <details open>
+                <summary className="funnel-sans">
+                  Ingredients & Nutrition
+                </summary>
+                <div className="ingredients-accordion p-3">
+                  {hasIngredients && (
+                    <div className="mb-3">
+                      <h6 className="fw-bold">Ingredients</h6>
+                      <p className="mb-0">{product.ingredients}</p>
+                      {product.ingredientsList &&
+                        product.ingredientsList.length > 0 && (
+                          <div className="mt-2">
+                            <small className="text-muted">Detailed:</small>
+                            <ul className="mb-0 mt-1">
+                              {product.ingredientsList.map((item, idx) => (
+                                <li key={idx}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                    </div>
+                  )}
 
-                    {hasAllergens && (
-                      <div className="mb-3">
-                        <h6 className="fw-bold">
-                          <FaExclamationTriangle className="me-2 text-warning" />
-                          Allergens
-                        </h6>
-                        <div className="d-flex flex-wrap gap-2">
-                          {product.allergens.map((allergen, idx) => (
-                            <Badge
-                              key={idx}
-                              bg="warning"
-                              className="text-dark p-2"
-                            >
-                              {allergen}
-                            </Badge>
-                          ))}
-                        </div>
+                  {hasAllergens && (
+                    <div className="mb-3">
+                      <h6 className="fw-bold">
+                        <FaExclamationTriangle className="me-2 text-warning" />
+                        Allergens
+                      </h6>
+                      <div className="d-flex flex-wrap gap-2">
+                        {product.allergens.map((allergen, idx) => (
+                          <Badge
+                            key={idx}
+                            bg="warning"
+                            className="text-dark p-2"
+                          >
+                            {allergen}
+                          </Badge>
+                        ))}
                       </div>
-                    )}
+                    </div>
+                  )}
 
-                    {hasNutritionalInfo && (
-                      <div className="mb-3">
-                        <h6 className="fw-bold">
-                          <FaAppleAlt className="me-2 text-success" />
-                          Nutritional Information
-                          {product.nutritionalInfo?.servingSize && (
-                            <span className="text-muted small ms-2">
-                              (per {product.nutritionalInfo.servingSize})
-                            </span>
+                  {hasNutritionalInfo && (
+                    <div className="mb-3">
+                      <h6 className="fw-bold">
+                        <FaAppleAlt className="me-2 text-success" />
+                        Nutritional Information
+                        {product.nutritionalInfo?.servingSize && (
+                          <span className="text-muted small ms-2">
+                            (per {product.nutritionalInfo.servingSize})
+                          </span>
+                        )}
+                      </h6>
+                      <div className="nutrition-grid">
+                        <Row className="g-2">
+                          {product.nutritionalInfo?.calories > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Calories</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.calories}
+                                </div>
+                              </div>
+                            </Col>
                           )}
-                        </h6>
-                        <div className="nutrition-grid">
-                          <Row className="g-2">
-                            {product.nutritionalInfo?.calories > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Calories</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.calories}
-                                  </div>
+                          {product.nutritionalInfo?.protein > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Protein</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.protein}g
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.protein > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Protein</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.protein}g
-                                  </div>
+                              </div>
+                            </Col>
+                          )}
+                          {product.nutritionalInfo?.carbohydrates > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Carbs</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.carbohydrates}g
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.carbohydrates > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Carbs</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.carbohydrates}g
-                                  </div>
+                              </div>
+                            </Col>
+                          )}
+                          {product.nutritionalInfo?.fat > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Fat</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.fat}g
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.fat > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Fat</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.fat}g
-                                  </div>
+                              </div>
+                            </Col>
+                          )}
+                          {product.nutritionalInfo?.sugar > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Sugar</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.sugar}g
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.sugar > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Sugar</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.sugar}g
-                                  </div>
+                              </div>
+                            </Col>
+                          )}
+                          {product.nutritionalInfo?.fiber > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Fiber</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.fiber}g
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.fiber > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Fiber</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.fiber}g
-                                  </div>
+                              </div>
+                            </Col>
+                          )}
+                          {product.nutritionalInfo?.sodium > 0 && (
+                            <Col xs={6} md={3}>
+                              <div className="nutrition-item p-2 bg-light rounded text-center">
+                                <div className="small text-muted">Sodium</div>
+                                <div className="fw-bold">
+                                  {product.nutritionalInfo.sodium}mg
                                 </div>
-                              </Col>
-                            )}
-                            {product.nutritionalInfo?.sodium > 0 && (
-                              <Col xs={6} md={3}>
-                                <div className="nutrition-item p-2 bg-light rounded text-center">
-                                  <div className="small text-muted">Sodium</div>
-                                  <div className="fw-bold">
-                                    {product.nutritionalInfo.sodium}mg
-                                  </div>
-                                </div>
-                              </Col>
-                            )}
-                          </Row>
-                        </div>
+                              </div>
+                            </Col>
+                          )}
+                        </Row>
                       </div>
-                    )}
+                    </div>
+                  )}
 
-                    {hasDietaryInfo && (
-                      <div>
-                        <h6 className="fw-bold">
-                          <FaLeaf className="me-2 text-success" />
-                          Dietary Preferences
-                        </h6>
-                        <div className="d-flex flex-wrap gap-2">
-                          {product.dietaryInfo?.isVegetarian && (
-                            <Badge bg="success" className="p-2">
-                              🌱 Vegetarian
-                            </Badge>
-                          )}
-                          {product.dietaryInfo?.isVegan && (
-                            <Badge bg="info" className="p-2">
-                              🌿 Vegan
-                            </Badge>
-                          )}
-                          {product.dietaryInfo?.isGlutenFree && (
-                            <Badge bg="warning" className="p-2">
-                              🌾 Gluten Free
-                            </Badge>
-                          )}
-                          {product.dietaryInfo?.isDairyFree && (
-                            <Badge bg="primary" className="p-2">
-                              🥛 Dairy Free
-                            </Badge>
-                          )}
-                          {product.dietaryInfo?.isNutFree && (
-                            <Badge bg="secondary" className="p-2">
-                              🥜 Nut Free
-                            </Badge>
-                          )}
-                          {product.dietaryInfo?.isOrganic && (
-                            <Badge bg="success" className="p-2">
-                              🌱 Organic
-                            </Badge>
-                          )}
-                        </div>
+                  {hasDietaryInfo && (
+                    <div>
+                      <h6 className="fw-bold">
+                        <FaLeaf className="me-2 text-success" />
+                        Dietary Preferences
+                      </h6>
+                      <div className="d-flex flex-wrap gap-2">
+                        {product.dietaryInfo?.isVegetarian && (
+                          <Badge bg="success" className="p-2">
+                            🌱 Vegetarian
+                          </Badge>
+                        )}
+                        {product.dietaryInfo?.isVegan && (
+                          <Badge bg="info" className="p-2">
+                            🌿 Vegan
+                          </Badge>
+                        )}
+                        {product.dietaryInfo?.isGlutenFree && (
+                          <Badge bg="warning" className="p-2">
+                            🌾 Gluten Free
+                          </Badge>
+                        )}
+                        {product.dietaryInfo?.isDairyFree && (
+                          <Badge bg="primary" className="p-2">
+                            🥛 Dairy Free
+                          </Badge>
+                        )}
+                        {product.dietaryInfo?.isNutFree && (
+                          <Badge bg="secondary" className="p-2">
+                            🥜 Nut Free
+                          </Badge>
+                        )}
+                        {product.dietaryInfo?.isOrganic && (
+                          <Badge bg="success" className="p-2">
+                            🌱 Organic
+                          </Badge>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </details>
-              )}
+                    </div>
+                  )}
+                </div>
+              </details>
+            )}
 
             <details open>
               <summary className="funnel-sans">Shipping & Delivery</summary>
@@ -2943,7 +2873,7 @@ const Productdetails = () => {
                     <strong>Vendor Dispatched Time:</strong>
                     <span className="ms-1">
                       {product.shippingTime === "Custom" &&
-                        product.customShippingTime
+                      product.customShippingTime
                         ? product.customShippingTime
                         : product.shippingTime}
                     </span>
@@ -3000,14 +2930,12 @@ const Productdetails = () => {
                 ) : (
                   <>
                     <div className="d-flex align-items-center gap-3 mb-3"></div>
-
                     <p className="brand-description">
                       {brandDescription ||
                         (product?.company
                           ? `${product.company} - Premium brand on Native91`
                           : "Native91 focuses on timeless handcrafted products made with love.")}
                     </p>
-
                     <div className="brand-actions mt-3"></div>
                   </>
                 )}
@@ -3283,7 +3211,6 @@ const Productdetails = () => {
         )}
       </div>
 
-      {/* ✅ CHANGE 2 — Pass props to Related Products band */}
       <ReletedProduct
         category={relatedCategory}
         subcategory={relatedSubcategory}

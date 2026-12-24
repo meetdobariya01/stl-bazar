@@ -3,7 +3,9 @@ import "./que.css";
 import { NavLink, useLocation } from "react-router-dom";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
-
+import JsonLd from "../../components/JsonLd";
+import { faqSchema } from "../../utils/schema";
+import MetaTags from "../../components/MetaTags";
 const faqData = [
   {
     category: "about",
@@ -52,7 +54,6 @@ const faqData = [
         answer:
           "Founding Brands are the select group of brands joining Native91 during the launch phase. They have the opportunity to establish their presence early and participate in initial launch and discovery initiatives.",
       },
-     
       {
         question:
           "Can I join if I already sell on my website or other marketplaces?",
@@ -73,12 +74,6 @@ const faqData = [
         answer:
           "The applicable commission structure after the complimentary period will be communicated clearly before the paid period begins.",
       },
-      // {
-      //   question: "Are there any upfront joining fees?",
-      //   text: "upfront joining fee cost",
-      //   answer:
-      //     "There is no upfront platform access fee during September and October for Founding Brands.",
-      // },
       {
         question: "Is joining Native91 a long-term commitment?",
         text: "commitment contract long term",
@@ -209,6 +204,46 @@ const navigation = [
   { label: "Marketing & Visibility", target: "marketing" },
 ];
 
+// ============================================================
+// ✅ Helper: Extract plain text from string or JSX answer
+// ============================================================
+const getAnswerText = (answer) => {
+  if (typeof answer === "string") return answer;
+
+  if (React.isValidElement(answer)) {
+    const extract = (node) => {
+      if (typeof node === "string" || typeof node === "number")
+        return String(node);
+      if (Array.isArray(node)) return node.map(extract).join(" ");
+      if (React.isValidElement(node)) {
+        return React.Children.toArray(node.props.children)
+          .map(extract)
+          .join(" ");
+      }
+      return "";
+    };
+    return extract(answer).replace(/\s+/g, " ").trim();
+  }
+
+  return "";
+};
+
+// ============================================================
+// ✅ Helper: Flatten nested FAQ sections into [{ question, answer }]
+// ============================================================
+const flattenFaqData = () => {
+  const all = [];
+  faqData.forEach((section) => {
+    section.questions.forEach((q) => {
+      all.push({
+        question: q.question,
+        answer: getAnswerText(q.answer),
+      });
+    });
+  });
+  return all;
+};
+
 const FoundingBrandFAQ = () => {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -219,7 +254,7 @@ const FoundingBrandFAQ = () => {
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: "instant", // or "smooth"
+      behavior: "instant",
     });
   }, [pathname]);
 
@@ -275,12 +310,19 @@ const FoundingBrandFAQ = () => {
 
   const handleAccordion = (sectionCategory, questionIndex) => {
     const key = `${sectionCategory}-${questionIndex}`;
-
     setOpenIndex((current) => (current === key ? null : key));
   };
 
   return (
     <div>
+      {/* ✅ FAQ Schema */}
+      <JsonLd id="ld-faq" data={faqSchema(flattenFaqData())} />
+<MetaTags
+  title="Seller FAQ | Native91"
+  description="Everything brands need to know about joining Native91."
+  image="https://native91.com/images/native.png"
+  url="https://native91.com/faqseller"
+/>
       <Header />
 
       <div className="native91-faq-page lexend">
@@ -300,7 +342,6 @@ const FoundingBrandFAQ = () => {
             <div className="native91-pills">
               <span className="native91-pill">September Launch</span>
               <span className="native91-pill">Founding Brands</span>
-              {/* <span className="native91-pill">September + October Free</span> */}
             </div>
           </div>
         </header>
@@ -393,9 +434,7 @@ const FoundingBrandFAQ = () => {
 
                           {isOpen && (
                             <div className="native91-answer">
-                              {typeof item.answer === "string"
-                                ? item.answer
-                                : item.answer}
+                              {item.answer}
                             </div>
                           )}
                         </div>
@@ -420,7 +459,7 @@ const FoundingBrandFAQ = () => {
 
                   <p>
                     We are currently onboarding a select group of Founding
-                    Brands ahead of our September launch. 
+                    Brands ahead of our September launch.
                   </p>
 
                   <NavLink to="/sell" className="native91-btn">
@@ -441,14 +480,6 @@ const FoundingBrandFAQ = () => {
       <Footer />
     </div>
   );
-};
-
-const getAnswerText = (answer) => {
-  if (typeof answer === "string") {
-    return answer;
-  }
-
-  return "";
 };
 
 export default FoundingBrandFAQ;
