@@ -38,6 +38,7 @@ import NotFound from "./pages/error/error";
 import Careers from "./pages/careers/careers";
 import FoundingBrandFAQ from "./pages/sellerfaqs/que";
 import AIShoppingAssistant from "./pages/ai-shopping-assistant/AIShoppingAssistant";
+import NgoRegister from "./pages/ngo/NgoRegister";
 // 🆕 ADDED: This MUST be after all imports
 axios.defaults.withCredentials = true;
 
@@ -75,6 +76,7 @@ root.render(
           <Route path="/careers" element={<Careers />} />
           <Route path="/faqseller" element={<FoundingBrandFAQ />} />
           <Route path ="/ai-shopping-assistant" element={<AIShoppingAssistant />} />
+          <Route path="/ngo-register" element={<NgoRegister />} />
          <Route path="*" element={<NotFound />} />
         </Routes>
         <Cookies />

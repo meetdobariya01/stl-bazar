@@ -1,4 +1,7 @@
-/* Pricing Section */
+/* =========================================
+   PRICING SECTION
+========================================= */
+
 .pricing-section {
   background: #f8f6f2;
   overflow: hidden;
@@ -115,37 +118,10 @@
   font-size: 25px;
 }
 
-@media (max-width: 992px) {
-  .featured-card-pricing {
-    transform: none;
-  }
-}
+/* =========================================
+   FOUNDING BRAND BENEFITS
+========================================= */
 
-@media (max-width: 768px) {
-  .pricing-title {
-    font-size: 38px;
-  }
-
-  .pricing-card {
-    padding: 35px 25px;
-  }
-
-  .pricing-card h3 {
-    font-size: 26px;
-  }
-
-  .pricing-card h2 {
-    font-size: 40px;
-  }
-
-  .bottom-note {
-    font-size: 15px;
-    text-align: center;
-    flex-direction: column;
-  }
-}
-
-/* Founding Brand Benefits */
 .benefits-section {
   padding: 80px 0;
 }
@@ -238,80 +214,10 @@
   margin: 0;
 }
 
-@media (max-width: 991px) {
-  .benefits-wrapper {
-    padding: 35px 25px;
-  }
+/* =========================================
+   NATIVE91 JOURNEY SECTION
+========================================= */
 
-  .heading-center-pricing h2 {
-    font-size: 28px;
-  }
-
-  .benefit-card {
-    padding: 30px 15px;
-  }
-
-  .benefit-card::after {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .benefits-section {
-    padding: 50px 0;
-  }
-
-  .benefits-wrapper {
-    padding: 25px 20px;
-  }
-
-  .benefits-heading {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .line {
-    display: none;
-  }
-
-  .heading-icon {
-    width: 60px;
-    height: 60px;
-    font-size: 24px;
-  }
-
-  .heading-center-pricing h2 {
-    font-size: 22px;
-    line-height: 1.4;
-  }
-
-  .heading-center-pricing p {
-    font-size: 14px;
-  }
-
-  .benefit-card {
-    border-bottom: 1px solid rgba(214, 177, 93, 0.25);
-    padding: 25px 10px;
-  }
-
-  .benefit-card:last-child {
-    border-bottom: none;
-  }
-
-  .benefit-icon {
-    font-size: 40px;
-  }
-
-  .benefit-card h5 {
-    font-size: 13px;
-  }
-
-  .benefit-card p {
-    font-size: 14px;
-  }
-}
-
-/* Native91 Journey Section */
 .native-journey-section {
   width: 100%;
   padding: 65px 0 70px;
@@ -396,6 +302,158 @@
   margin: 0;
   max-width: 320px;
 }
+
+/* =========================================
+   ALL RESPONSIVE MEDIA QUERIES
+========================================= */
+
+/* ---------- PRICING SECTION ---------- */
+
+@media (max-width: 992px) {
+  .featured-card-pricing {
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .pricing-title {
+    font-size: 38px;
+  }
+
+  .pricing-card {
+    padding: 26px 12px;
+  }
+
+  .pricing-card h3 {
+    font-size: 18px;
+  }
+
+  .pricing-card h2 {
+    font-size: 25px;
+  }
+  .commission{
+    text-align: start;
+    font-size: 12px;
+  }
+
+  .bottom-note {
+    font-size: 12px;
+    text-align: center;
+    flex-direction: column;
+    margin-top: 20px;
+    padding: 8px;
+  }
+}
+
+/* ---------- FOUNDING BRAND BENEFITS ---------- */
+
+@media (max-width: 991px) {
+  .benefits-wrapper {
+    padding: 35px 25px;
+  }
+
+  .heading-center-pricing h2 {
+    font-size: 28px;
+  }
+
+  .benefit-card {
+    padding: 30px 15px;
+  }
+
+  .benefit-card::after {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .benefits-section {
+    padding: 50px 0;
+  }
+
+  .benefits-wrapper {
+    padding: 25px 20px;
+  }
+
+  .benefits-heading {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .line {
+    display: none;
+  }
+
+  .heading-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+
+  .heading-center-pricing h2 {
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .heading-center-pricing p {
+    font-size: 14px;
+  }
+
+  .benefit-card {
+    border-bottom: 1px solid rgba(214, 177, 93, 0.25);
+    padding: 6px 10px;
+  }
+
+  .benefit-card:last-child {
+    border-bottom: none;
+  }
+
+  .benefit-icon {
+    font-size: 40px;
+  }
+
+  .benefit-card h5 {
+    font-size: 13px;
+  }
+
+  .benefit-card p {
+    font-size: 14px;
+  }
+   .pricing-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .pricing-mobile-header .icon-circle {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .pricing-mobile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pricing-mobile-info h3 {
+    text-align: left;
+    font-size: 20px;
+    margin-bottom: 5px;
+  }
+
+  .pricing-mobile-info h2 {
+    text-align: left;
+    font-size: 27px;
+    margin: 0;
+  }
+
+  .pricing-mobile-info h2 span {
+    font-size: 14px;
+  }
+
+}
+
+/* ---------- NATIVE91 JOURNEY SECTION ---------- */
 
 @media (max-width: 1199px) {
   .native-journey-column {
@@ -499,5 +557,8 @@
     font-size: 14px;
     line-height: 1.7;
     max-width: 100%;
+  }
+  .pricing-card li {
+    margin-bottom: 5px;
   }
 }

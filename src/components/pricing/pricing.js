@@ -19,8 +19,6 @@ import {
   FaCheck,
 } from "react-icons/fa";
 
-
-
 const plans = [
   {
     title: "STARTER",
@@ -47,7 +45,7 @@ const plans = [
     title: "GROWTH ",
     price: "₹1,499",
     monthly: "/ month",
-    commission: "9% Commission /",
+    commission: "9% Commission ",
     icon: <FaChartLine />,
     featured: true,
 
@@ -114,7 +112,7 @@ const Pricing = () => {
             {/* <p className="pricing-subtitle">Curated • Premium • Seller First</p> */}
           </motion.div>
 
-          <div className="row g-4 mt-3">
+          <div className="row g-4">
             {plans.map((plan, index) => (
               <div className="col-lg-4" key={index}>
                 <motion.div
@@ -129,20 +127,25 @@ const Pricing = () => {
                     y: -12,
                     scale: 1.03,
                   }}
-                  className={`pricing-card ${plan.featured && "featured-card-pricing"}`}
+                  className={`pricing-card ${
+                    plan.featured ? "featured-card-pricing" : ""
+                  }`}
                 >
-                  <div className="icon-circle">{plan.icon}</div>
+                  <div className="pricing-mobile-header">
+                    <div className="icon-circle">{plan.icon}</div>
 
-                  <h3>{plan.title}</h3>
+                    <div className="pricing-mobile-info">
+                      <h3>{plan.title}</h3>
 
-                  <h2>
-                    {plan.price}
-                    <span>{plan.monthly}</span>
-                  </h2>
+                      <h2>
+                        {plan.price}
+                        <span>{plan.monthly}</span>
+                      </h2>
+                    </div>
+                  </div>
 
                   <p className="commission">{plan.commission}</p>
-                  {/* <p>{plan.text}</p> */}
-                  {/* <p>{plan.text2}</p> */}
+
                   <ul>
                     {plan.features.map((item, i) => (
                       <li key={i}>
@@ -151,13 +154,10 @@ const Pricing = () => {
                       </li>
                     ))}
                   </ul>
-
-                  {/* <button className="btn-plan">Get Started</button> */}
                 </motion.div>
               </div>
             ))}
           </div>
-
           <motion.div
             className="bottom-note"
             initial={{ opacity: 0 }}
@@ -170,9 +170,6 @@ const Pricing = () => {
           </motion.div>
         </div>
       </section>
-
-     
-     
     </div>
   );
 };
