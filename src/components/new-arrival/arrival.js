@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaStar } from "react-icons/fa";
 import axios from "axios";
 import "./arrival.css";
 
@@ -51,6 +51,7 @@ const Arrival = () => {
 
     let image = Array.isArray(logo) ? logo[0] : logo;
 
+    // Handle object format if present
     if (typeof image === "object" && image !== null) {
       if (image.image) image = image.image;
       else if (image.url) image = image.url;
@@ -60,6 +61,7 @@ const Arrival = () => {
 
     let s = image.trim();
 
+    // 🚨 FORCE VENDOR URL TO ADMIN URL
     if (s.includes("api-vendor.native91.com")) {
       const parts = s.split("/uploads/");
       if (parts.length > 1) {
@@ -94,7 +96,7 @@ const Arrival = () => {
       } catch (prodErr) {
         console.warn(
           "⚠️ Products fetch failed, showing all brands:",
-          prodErr.message
+          prodErr.message,
         );
       }
 
@@ -102,7 +104,7 @@ const Arrival = () => {
       const companiesWithProducts = new Set(
         allProducts
           .map((p) => (p.company || "").trim().toLowerCase())
-          .filter(Boolean)
+          .filter(Boolean),
       );
 
       // 4️⃣ ફક્ત એવી કંપનીઓ રાખો જેમાં પ્રોડક્ટ છે
@@ -192,7 +194,7 @@ const Arrival = () => {
       if (mouseInsideRef.current && cursorSpeedRef.current > 0) {
         speed = Math.max(
           MIN_CURSOR_SPEED,
-          Math.min(cursorSpeedRef.current, MAX_CURSOR_SPEED)
+          Math.min(cursorSpeedRef.current, MAX_CURSOR_SPEED),
         );
       }
 
@@ -254,7 +256,7 @@ const Arrival = () => {
       const pixelsPerSecond = (Math.abs(distance) / time) * 1000;
       cursorSpeedRef.current = Math.min(
         Math.max(pixelsPerSecond, MIN_CURSOR_SPEED),
-        MAX_CURSOR_SPEED
+        MAX_CURSOR_SPEED,
       );
     }
 
@@ -365,10 +367,7 @@ const Arrival = () => {
               Handpicked collections from distinguished artisans
             </p>
           </div>
-          <Button
-            className="view-premium"
-            onClick={() => navigate("/product")}
-          >
+          <Button className="view-premium" onClick={() => navigate("/product")}>
             View All <FaArrowRight size={13} />
           </Button>
         </div>
@@ -401,12 +400,14 @@ const Arrival = () => {
                         className="brand-logo-image"
                         onError={(e) => {
                           const currentSrc = e.currentTarget.src;
+                          // જો એડમિન URL ફેલ થાય, તો વેન્ડર ટ્રાય કરો
                           if (currentSrc.includes("api-admin.native91.com")) {
                             e.currentTarget.src = currentSrc.replace(
                               "api-admin.native91.com",
-                              "api-vendor.native91.com"
+                              "api-vendor.native91.com",
                             );
                           } else {
+                            // જો વેન્ડર પણ ફેલ થાય તો ફોલબેક દેખાડો
                             e.currentTarget.style.display = "none";
                             const parent = e.currentTarget.parentElement;
                             const fallback = parent.querySelector(".brand-name-fallback");

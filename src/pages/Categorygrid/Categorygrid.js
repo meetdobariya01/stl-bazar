@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
 import {
@@ -45,7 +43,7 @@ const PLACEHOLDER_IMG =
     `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
       <rect width="100%" height="100%" fill="#f5f1ea"/>
       <text x="50%" y="50%" font-family="serif" font-size="28" fill="#b8a98c" text-anchor="middle" dominant-baseline="middle">Native91</text>
-    </svg>`
+    </svg>`,
   );
 
 const formatImagePath = (image) => {
@@ -321,14 +319,22 @@ const CategoryProducts = () => {
             const allSubs = [];
             if (p.subCategory) allSubs.push(p.subCategory);
             if (p.subcategory) allSubs.push(p.subcategory);
-            if (Array.isArray(p.subCategories)) allSubs.push(...p.subCategories);
-            if (Array.isArray(p.subcategories)) allSubs.push(...p.subcategories);
-            if (p.categorySubcategoryMap && typeof p.categorySubcategoryMap === "object") {
+            if (Array.isArray(p.subCategories))
+              allSubs.push(...p.subCategories);
+            if (Array.isArray(p.subcategories))
+              allSubs.push(...p.subcategories);
+            if (
+              p.categorySubcategoryMap &&
+              typeof p.categorySubcategoryMap === "object"
+            ) {
               Object.values(p.categorySubcategoryMap).forEach((arr) => {
                 if (Array.isArray(arr)) allSubs.push(...arr);
               });
             }
-            const cleanSubs = allSubs.filter(Boolean).map((s) => cleanSubcategoryName(s).toLowerCase()).filter(Boolean);
+            const cleanSubs = allSubs
+              .filter(Boolean)
+              .map((s) => cleanSubcategoryName(s).toLowerCase())
+              .filter(Boolean);
             return cleanSubs.includes(targetSub);
           });
         }
@@ -336,10 +342,11 @@ const CategoryProducts = () => {
         // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
         if (searchQuery) {
           const lowerQ = searchQuery.toLowerCase();
-          allProducts = allProducts.filter(p =>
-            (p.name && p.name.toLowerCase().includes(lowerQ)) ||
-            (p.company && p.company.toLowerCase().includes(lowerQ)) ||
-            (p.category && p.category.toLowerCase().includes(lowerQ))
+          allProducts = allProducts.filter(
+            (p) =>
+              (p.name && p.name.toLowerCase().includes(lowerQ)) ||
+              (p.company && p.company.toLowerCase().includes(lowerQ)) ||
+              (p.category && p.category.toLowerCase().includes(lowerQ)),
           );
         }
 
@@ -356,7 +363,13 @@ const CategoryProducts = () => {
     };
 
     fetchProducts();
-  }, [decodedCategory, decodedSubCategory, resolvingNames, fetchWishlist, searchQuery]);
+  }, [
+    decodedCategory,
+    decodedSubCategory,
+    resolvingNames,
+    fetchWishlist,
+    searchQuery,
+  ]);
 
   useEffect(() => {
     const fetchCategoriesAndSubs = async () => {
@@ -549,7 +562,8 @@ const CategoryProducts = () => {
 
     if (Number(item.stock) < requestedQty) {
       alert(
-        `Only ${item.stock} item${item.stock === 1 ? "" : "s"
+        `Only ${item.stock} item${
+          item.stock === 1 ? "" : "s"
         } available in stock.`,
       );
       return;
@@ -588,7 +602,7 @@ const CategoryProducts = () => {
       console.error("Error adding to cart:", error);
       alert(
         error.response?.data?.message ||
-        "Failed to add to cart. Please try again.",
+          "Failed to add to cart. Please try again.",
       );
     } finally {
       setIsAddingToCart((prev) => ({ ...prev, [item._id]: false }));
@@ -677,7 +691,9 @@ const CategoryProducts = () => {
   const categorySubCategories = getCategorySubCategories();
 
   // ✅ FIX #1: show the category hero even on subcategory pages
-  const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
+  const activeCategoryKey = decodedCategory
+    ? decodedCategory.toLowerCase()
+    : "";
   const isSpecificCategory = activeCategoryKey !== "all";
 
   const currentHeroData =
@@ -717,22 +733,24 @@ const CategoryProducts = () => {
         data={
           decodedCategory !== "All" && !searchQuery
             ? listingSchema({
-              name: decodedCategory,
-              path: pathname,
-              products: sortedProducts.map((p) => ({
-                ...p,
-                slug: createSlug(p.name),
-              })),
-            })
+                name: decodedCategory,
+                path: pathname,
+                products: sortedProducts.map((p) => ({
+                  ...p,
+                  slug: createSlug(p.name),
+                })),
+              })
             : null
         }
       />
       <MetaTags
-  title={`${decodedCategory} | Native91`}
-  description={`Shop ${decodedCategory} from premium Indian brands on Native91.`}
-  image={sortedProducts[0]?.image || "https://native91.com/images/native.png"}
-  url={`https://native91.com/category/${categoryName}`}
-/>
+        title={`${decodedCategory} | Native91`}
+        description={`Shop ${decodedCategory} from premium Indian brands on Native91.`}
+        image={
+          sortedProducts[0]?.image || "https://native91.com/images/native.png"
+        }
+        url={`https://native91.com/category/${encodeURIComponent(decodedCategory)}`}
+      />
       <section className="beauty-hero-section">
         {/* DESKTOP HERO */}
         <div className="beauty-hero-desktop">
@@ -918,7 +936,7 @@ const CategoryProducts = () => {
                                 selectedSubCategories.includes(sub) ||
                                 (decodedSubCategory &&
                                   decodedSubCategory.toLowerCase() ===
-                                  sub.toLowerCase())
+                                    sub.toLowerCase())
                               }
                               onChange={() => handleSubCategoryToggle(sub)}
                             />

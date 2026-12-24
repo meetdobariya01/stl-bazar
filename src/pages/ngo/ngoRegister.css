@@ -1,277 +1,690 @@
-/* NGO registration page styles – mirror of sell.css */
+/* =========================================
+   NATIVE91 NGO REGISTRATION - LIGHT THEME
+========================================= */
+
+.ngo-page {
+  background: #faf8f3;
+  min-height: 100vh;
+  font-family: "Lexend", sans-serif;
+}
 
 .ngo-register-section {
-  padding: 60px 0;
-  background: #faf6ef;
+  padding: 65px 0 55px;
+  background: #faf8f3;
 }
 
-.ngo-wrapper {
-  background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(8, 40, 31, 0.08);
+/* Page Heading */
+
+.ngo-page-heading {
+  max-width: 760px;
+  margin: 0 auto 48px;
 }
 
-.ngo-form-box {
-  padding: 40px;
+.ngo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 17px;
+  /* background: #edf3ee; */
+  color: #245b43;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
 }
 
-.ngo-info-box {
-  background: #08281f;
-  color: #fff;
+.ngo-page-heading h1 {
+  color: #173e32;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.2;
+  font-weight: 700;
+  margin-bottom: 17px;
+  letter-spacing: -1.5px;
+}
+
+.ngo-page-heading h1 span {
+  color: #c09b5b;
+}
+
+.ngo-page-heading p {
+  max-width: 650px;
+  margin: auto;
+  color: #747c75;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Main Form Card */
+
+.ngo-form-card {
   height: 100%;
-  border-radius: 0 16px 16px 0;
-}
-
-.ngo-info-box h2,
-.ngo-info-box h5 {
-  color: #c8a96b;
-}
-
-.ngo-info-box p {
-  color: #d6e0dc;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-.ngo-info-box .top-icon {
-  color: #c8a96b;
-}
-
-.ngo-info-box .icon-box-ordercomplate {
-  background: rgba(200, 169, 107, 0.15);
-  color: #c8a96b;
-  border-radius: 10px;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  height: 48px;
-}
-
-.ngo-info-box .support-card a {
-  color: #c8a96b;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.ngo-banner {
-  width: 100%;
-  max-height: 320px;
-  overflow: hidden;
-}
-
-.ngo-banner .banner-image {
-  width: 100%;
-  height: 320px;
-  object-fit: cover;
-}
-
-.input-details label {
-  font-weight: 600;
-  color: #08281f;
-  margin-bottom: 6px;
-}
-
-.input-details .form-control,
-.input-details .form-select {
-  border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  padding: 12px 14px;
-}
-
-.input-details .form-control:focus,
-.input-details .form-select:focus {
-  border-color: #c8a96b;
-  box-shadow: 0 0 0 0.2rem rgba(200, 169, 107, 0.25);
-}
-
-.privacy-note {
-  font-size: 0.85rem;
-  color: #718096;
-}
-
-.terms-checkbox {
-  margin-top: 4px;
-  width: 18px;
-  height: 18px;
-  accent-color: #08281f;
-}
-
-.terms-label {
-  font-size: 0.85rem;
-  color: #4a5568;
-}
-
-.terms-label a {
-  color: #08281f;
-  font-weight: 600;
-}
-
-.create-btn {
-  background: #08281f;
-  border: none;
-  border-radius: 10px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  transition: all 0.25s ease;
-}
-
-.create-btn:hover {
-  background: #0f5132;
-  transform: translateY(-1px);
-}
-
-.create-btn:disabled {
-  background: #94a3b8;
-  transform: none;
-}
-
-.success-container {
   background: #fff;
-  border-radius: 16px;
-  padding: 60px 30px;
-  box-shadow: 0 10px 40px rgba(8, 40, 31, 0.08);
+  border: 1px solid #eee9df;
+  border-radius: 20px;
+  padding: 38px;
+  box-shadow: 0 12px 45px rgba(29, 55, 43, 0.055);
 }
 
-/* Benefits section – reuse from sell.css if available */
-.benefits-section {
-  padding: 60px 0;
-  background: #fff;
-}
-
-.benefits-heading {
+.ngo-card-heading {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #f0eee8;
 }
 
-.benefits-heading .line {
-  flex: 1;
-  height: 1px;
-  background: #c8a96b;
-}
-
-.heading-center-pricing {
-  text-align: center;
-}
-
-.heading-center-pricing h2 {
-  font-size: 1.5rem;
-  letter-spacing: 2px;
-  color: #08281f;
-  margin: 6px 0 0;
-}
-
-.heading-center-pricing p {
-  color: #c8a96b;
-  font-size: 0.8rem;
-  letter-spacing: 3px;
-  margin: 0;
-}
-
-.heading-icon {
-  color: #c8a96b;
-  font-size: 1.6rem;
-}
-
-.benefit-card {
-  text-align: center;
-  padding: 24px 12px;
-}
-
-.benefit-icon {
-  font-size: 2rem;
-  color: #c8a96b;
+.ngo-step-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #b28c4f;
   margin-bottom: 10px;
 }
 
-.benefit-card h5 {
-  color: #08281f;
-  font-size: 0.95rem;
+.ngo-card-heading h2 {
+  color: #173e32;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.ngo-card-heading p {
+  color: #818781;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.ngo-heading-icon {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 14px;
+  background: #f6f1e6;
+  color: #b28c4f;
+  font-size: 22px;
+}
+
+/* Form Grid */
+
+.ngo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+}
+
+.ngo-field {
+  min-width: 0;
+}
+
+.ngo-field-full {
+  grid-column: 1 / -1;
+}
+
+.ngo-field .form-label {
+  color: #284438;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.ngo-field .form-control,
+.ngo-field .form-select {
+  min-height: 49px;
+  border: 1px solid #e6e8e2;
+  border-radius: 9px;
+  background-color: #fff;
+  color: #263a30;
+  font-size: 13px;
+  padding: 12px 14px;
+  box-shadow: none;
+  transition: all 0.25s ease;
+}
+
+.ngo-field .form-control::placeholder {
+  color: #a4aaa5;
+}
+
+.ngo-field textarea.form-control {
+  min-height: 135px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.ngo-field .form-control:focus,
+.ngo-field .form-select:focus {
+  border-color: #779b84;
+  box-shadow: 0 0 0 3px rgba(58, 112, 76, 0.09);
+  outline: none;
+}
+
+.ngo-text-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  color: #929991;
+  font-size: 10px;
+}
+
+/* Privacy */
+
+.ngo-privacy-box {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  background: #f5f8f4;
+  border: 1px solid #e8eee6;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 26px;
+  color: #3b7651;
+}
+
+.ngo-privacy-box > svg {
+  font-size: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+}
+
+.ngo-privacy-box strong {
+  display: block;
+  color: #315c41;
+  font-size: 12px;
   margin-bottom: 4px;
 }
 
-.benefit-card p {
-  color: #718096;
-  font-size: 0.82rem;
+.ngo-privacy-box p {
+  color: #7b877d;
+  font-size: 11px;
+  line-height: 1.6;
   margin: 0;
 }
 
-/* Journey section */
-.native-journey-section {
-  padding: 60px 0;
-  background: #faf6ef;
+/* Terms */
+
+.ngo-terms {
+  margin: 23px 0;
 }
 
-.native-journey-heading h2 {
-  color: #08281f;
+.ngo-terms .form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.ngo-terms .form-check-input {
+  margin-top: 3px;
+  min-width: 16px;
+  cursor: pointer;
+  accent-color: #173e32;
+}
+
+.ngo-terms .form-check-input:checked {
+  background-color: #173e32;
+  border-color: #173e32;
+}
+
+.ngo-terms .form-check-label {
+  color: #727b74;
+  font-size: 11px;
+  line-height: 1.8;
+  cursor: pointer;
+}
+
+.ngo-terms a {
+  color: #245b43;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Submit Button */
+
+.ngo-submit-btn {
+  min-height: 52px;
+  border: 1px solid #173e32 !important;
+  border-radius: 9px;
+  background: #173e32 !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.ngo-submit-btn:hover:not(:disabled) {
+  background: #245b43 !important;
+  border-color: #245b43 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(23, 62, 50, 0.15);
+}
+
+.ngo-submit-btn:disabled {
+  background: #aab7ad !important;
+  border-color: #aab7ad !important;
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.ngo-form-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #9a9f99;
+  line-height: 1.6;
+  margin: 14px 0 0;
+}
+
+/* =========================================
+   BENEFITS SIDE CARD
+========================================= */
+
+.ngo-benefits-card {
+  height: 100%;
+  padding: 35px 30px;
+  background: #fff;
+  border: 1px solid #eee9df;
+  border-radius: 20px;
+  box-shadow: 0 12px 45px rgba(29, 55, 43, 0.055);
+}
+
+.ngo-benefits-label {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #b28c4f;
+  margin-bottom: 13px;
+}
+
+.ngo-benefits-top h2 {
+  color: #173e32;
+  font-size: 28px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.ngo-benefits-top h2 span {
+  color: #bd985b;
+}
+
+.ngo-benefits-top > p {
+  color: #818981;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+/* Benefit Items */
+
+.ngo-benefit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ngo-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.ngo-benefit-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 11px;
+  background: #f5f1e8;
+  color: #a9854b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.3s ease;
+}
+
+.ngo-benefit-item:hover .ngo-benefit-icon {
+  background: #173e32;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.ngo-benefit-item h5 {
+  color: #294538;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ngo-benefit-item p {
+  color: #838a83;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Partnership Journey */
+
+.ngo-process-box {
+  margin-top: 32px;
+  padding: 22px;
+  background: #f8f7f2;
+  border: 1px solid #efede5;
+  border-radius: 13px;
+}
+
+.ngo-process-box h4 {
+  color: #173e32;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 19px;
+}
+
+.ngo-process-step {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 13px;
+}
+
+.ngo-process-step:last-child {
+  margin-bottom: 0;
+}
+
+.ngo-process-step span {
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  border-radius: 50%;
+  background: #e9eee7;
+  color: #245b43;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
   font-weight: 700;
 }
 
-.native-journey-heading p {
-  color: #718096;
-  font-size: 0.85rem;
-  letter-spacing: 1.5px;
-}
-
-.native-journey-card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 28px 22px;
-  margin-top: 24px;
-  box-shadow: 0 6px 24px rgba(8, 40, 31, 0.06);
-  height: 100%;
-}
-
-.native-journey-number {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: #c8a96b;
-}
-
-.native-journey-card h3 {
-  color: #08281f;
-  font-size: 1.1rem;
-  margin: 8px 0;
-}
-
-.native-journey-card p {
-  color: #718096;
-  font-size: 0.88rem;
+.ngo-process-step p {
+  color: #626e65;
+  font-size: 11px;
   margin: 0;
 }
 
-/* Interested CTA */
-.interested-section {
-  padding: 70px 0;
-  background: #08281f;
-  color: #fff;
+/* Support */
+
+.ngo-support-box {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 19px;
+  margin-top: 23px;
+  border: 1px solid #eee9df;
+  border-radius: 12px;
 }
 
-.interested-subtitle {
-  color: #c8a96b;
-  letter-spacing: 3px;
-  font-size: 0.8rem;
+.ngo-support-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background: #edf3ee;
+  color: #245b43;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
 }
 
-.interested-content h2 {
-  font-size: 2rem;
-  margin: 12px 0;
+.ngo-support-box h5 {
+  color: #294538;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
 }
 
-.interested-content p {
-  color: #d6e0dc;
-  max-width: 560px;
-  margin: 0 auto 24px;
+.ngo-support-box p {
+  color: #858c85;
+  font-size: 10px;
+  margin-bottom: 7px;
 }
+
+.ngo-support-box a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #245b43;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ngo-support-box a:hover,
+.ngo-faq-link a:hover {
+  color: #b28c4f;
+}
+
+.ngo-faq-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 19px;
+  color: #899189;
+  font-size: 11px;
+}
+
+.ngo-faq-link > svg {
+  color: #b28c4f;
+}
+
+.ngo-faq-link a {
+  margin-left: auto;
+  color: #245b43;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Bottom Note */
+
+.ngo-bottom-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 40px;
+  color: #7d887e;
+  font-size: 12px;
+}
+
+.ngo-bottom-note svg {
+  color: #73977c;
+}
+
+/* =========================================
+   SUCCESS SCREEN
+========================================= */
+
+.success-container {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 55px 35px;
+  background: #fff;
+  border: 1px solid #eee9df;
+  border-radius: 20px;
+  box-shadow: 0 12px 45px rgba(29, 55, 43, 0.06);
+}
+
+.success-container h2 {
+  color: #173e32;
+  font-weight: 700;
+}
+
+.success-container p {
+  color: #778078;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.success-container .btn-dark {
+  background: #173e32;
+  border-color: #173e32;
+}
+
+.success-container .btn-outline-dark {
+  color: #173e32;
+  border-color: #173e32;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 991px) {
-  .ngo-info-box {
-    border-radius: 0 0 16px 16px;
+  .ngo-register-section {
+    padding: 45px 0;
   }
-  .ngo-form-box {
-    padding: 28px 20px;
+
+  .ngo-page-heading {
+    margin-bottom: 35px;
+  }
+
+  .ngo-benefits-card {
+    padding: 30px 25px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ngo-register-section {
+    padding: 35px 0;
+  }
+
+  .ngo-page-heading {
+    margin-bottom: 28px;
+    padding: 0 10px;
+  }
+
+  .ngo-page-heading h1 {
+    font-size: 32px;
+    letter-spacing: -0.8px;
+  }
+
+  .ngo-page-heading p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .ngo-eyebrow {
+    font-size: 9px;
+    padding: 8px 12px;
+    letter-spacing: 1px;
+  }
+
+  .ngo-form-card {
+    padding: 25px 19px;
+    border-radius: 15px;
+  }
+
+  .ngo-card-heading {
+    margin-bottom: 25px;
+  }
+
+  .ngo-card-heading h2 {
+    font-size: 20px;
+  }
+
+  .ngo-card-heading p {
+    font-size: 11px;
+  }
+
+  .ngo-heading-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 18px;
+  }
+
+  .ngo-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ngo-field-full {
+    grid-column: auto;
+  }
+
+  .ngo-field .form-control,
+  .ngo-field .form-select {
+    font-size: 12px;
+    min-height: 46px;
+  }
+
+  .ngo-field textarea.form-control {
+    min-height: 120px;
+  }
+
+  .ngo-privacy-box {
+    padding: 12px;
+  }
+
+  .ngo-benefits-card {
+    padding: 27px 20px;
+    border-radius: 15px;
+  }
+
+  .ngo-benefits-top h2 {
+    font-size: 24px;
+  }
+
+  .ngo-benefit-list {
+    gap: 20px;
+  }
+
+  .ngo-process-box {
+    padding: 18px;
+  }
+
+  .ngo-bottom-note {
+    font-size: 10px;
+    margin-top: 28px;
+  }
+
+  .success-container {
+    padding: 40px 20px;
+  }
+
+  .success-container .d-flex {
+    flex-direction: column;
+  }
+
+  .success-container .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .ngo-form-card {
+    padding: 22px 15px;
+  }
+
+  .ngo-card-heading h2 {
+    font-size: 18px;
+  }
+
+  .ngo-page-heading h1 {
+    font-size: 28px;
+  }
+
+  .ngo-benefits-top h2 {
+    font-size: 21px;
   }
 }

@@ -1,7 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, NavLink, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Container, Row, Col, Form, Button, Alert, Spinner } from "react-bootstrap";
+import {
+  Container,
+  Row,
+  Col,
+  Form,
+  Button,
+  Alert,
+  Spinner,
+} from "react-bootstrap";
 import {
   FaHandsHelping,
   FaHeart,
@@ -191,7 +199,7 @@ const NgoRegister = () => {
       console.error("NGO registration error:", err);
       setError(
         err.response?.data?.message ||
-          "Failed to submit application. Please try again."
+          "Failed to submit application. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -220,9 +228,8 @@ const NgoRegister = () => {
               </p>
               <p>
                 We have sent a confirmation email to{" "}
-                <strong>{formData.email}</strong>. Our curation team will
-                review your application and get back to you within 3–5 business
-                days.
+                <strong>{formData.email}</strong>. Our curation team will review
+                your application and get back to you within 3–5 business days.
               </p>
               {submittedData?.id && (
                 <p className="text-muted small">
@@ -256,49 +263,74 @@ const NgoRegister = () => {
   // ============================================================
   // REGISTRATION FORM
   // ============================================================
+
   return (
-    <div>
+    <div className="ngo-page">
       <Header />
 
-      <section className="ngo-banner">
-        <img
-          src="./images/sell.webp"
-          alt="NGO Partnership Banner"
-          className="banner-image"
-        />
-      </section>
-
-      <section
-        ref={registrationRef}
-        id="ngo-registration-form"
-        className="ngo-register-section lexend"
-      >
+      <section className="ngo-register-section">
         <Container>
-          <div className="ngo-wrapper">
-            <Row className="g-0 align-items-center">
-              <Col lg={7}>
-                <div className="ngo-form-box">
-                  <h1 className="funnel-sans">
-                    Partner With Native91 Social Impact
-                  </h1>
-                  <p>
-                    Share your organization's details and tell us about your
-                    cause. Our curation team will review your application.
-                  </p>
+          {/* Page heading */}
+          <motion.div
+            className="ngo-page-heading text-center"
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="ngo-eyebrow">
+              {/* F<FaHandsHelping /> */}
+               NATIVE91 SOCIAL IMPACT INITIATIVE
+            </span>
 
-                  {error && (
-                    <Alert
-                      variant="danger"
-                      onClose={() => setError("")}
-                      dismissible
-                    >
-                      {error}
-                    </Alert>
-                  )}
+            <h1>
+              Create Impact.
+              <span> Grow Together.</span>
+            </h1>
 
-                  <Form onSubmit={handleSubmit}>
-                    <Form.Group className="mb-4 input-details">
-                      <Form.Label>Your Full Name *</Form.Label>
+            <p>
+              Partner with Native91 and bring your purpose-driven products to a
+              community that believes in meaningful change.
+            </p>
+          </motion.div>
+
+          <Row className="g-4 align-items-stretch">
+            {/* Registration Form */}
+            <Col lg={7}>
+              <motion.div
+                className="ngo-form-card"
+                initial={{ opacity: 0, x: -35 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7 }}
+              >
+                <div className="ngo-card-heading">
+                  <div>
+                    <span className="ngo-step-label">PARTNER REGISTRATION</span>
+                    <h2>Tell us about your organization</h2>
+                    <p>
+                      Complete the details below to begin your partnership
+                      journey.
+                    </p>
+                  </div>
+
+                  <div className="ngo-heading-icon">
+                    <FaHeart />
+                  </div>
+                </div>
+
+                {error && (
+                  <Alert
+                    variant="danger"
+                    dismissible
+                    onClose={() => setError("")}
+                  >
+                    {error}
+                  </Alert>
+                )}
+
+                <Form onSubmit={handleSubmit}>
+                  <div className="ngo-form-grid">
+                    <Form.Group className="ngo-field">
+                      <Form.Label>Full Name *</Form.Label>
                       <Form.Control
                         type="text"
                         name="fullName"
@@ -312,32 +344,39 @@ const NgoRegister = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 input-details">
+                    <Form.Group className="ngo-field">
                       <Form.Label>Email Address *</Form.Label>
                       <Form.Control
                         type="email"
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder="Enter your email address"
+                        placeholder="name@example.com"
                         isInvalid={!!validationErrors.email}
                       />
                       <Form.Control.Feedback type="invalid">
                         {validationErrors.email}
                       </Form.Control.Feedback>
-                      <Form.Text className="text-muted">
-                        We'll send a confirmation and updates to this email.
-                      </Form.Text>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 input-details">
+                    <Form.Group className="ngo-field">
                       <Form.Label>Phone Number *</Form.Label>
                       <Form.Control
                         type="tel"
                         name="phoneNumber"
                         value={formData.phoneNumber}
-                        onChange={handleChange}
-                        placeholder="Enter your 10-digit phone number"
+                        onChange={(e) => {
+                          const value = e.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, 10);
+                          handleChange({
+                            target: {
+                              name: "phoneNumber",
+                              value,
+                            },
+                          });
+                        }}
+                        placeholder="Enter 10-digit mobile number"
                         isInvalid={!!validationErrors.phoneNumber}
                       />
                       <Form.Control.Feedback type="invalid">
@@ -345,14 +384,14 @@ const NgoRegister = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 input-details">
+                    <Form.Group className="ngo-field">
                       <Form.Label>Organization Name *</Form.Label>
                       <Form.Control
                         type="text"
                         name="organizationName"
                         value={formData.organizationName}
                         onChange={handleChange}
-                        placeholder="Enter your NGO / organization name"
+                        placeholder="Enter organization name"
                         isInvalid={!!validationErrors.organizationName}
                       />
                       <Form.Control.Feedback type="invalid">
@@ -360,7 +399,7 @@ const NgoRegister = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 input-details">
+                    <Form.Group className="ngo-field ngo-field-full">
                       <Form.Label>Primary Product Category *</Form.Label>
                       <Form.Select
                         name="category"
@@ -368,7 +407,7 @@ const NgoRegister = () => {
                         onChange={handleChange}
                         isInvalid={!!validationErrors.category}
                       >
-                        <option value="">Select a category</option>
+                        <option value="">Choose your primary category</option>
                         {NGO_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
                             {cat}
@@ -380,256 +419,221 @@ const NgoRegister = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group className="mb-4 input-details">
-                      <Form.Label>Cause / Mission Description *</Form.Label>
+                    <Form.Group className="ngo-field ngo-field-full">
+                      <Form.Label>Tell us about your mission *</Form.Label>
                       <Form.Control
                         as="textarea"
-                        rows={4}
+                        rows={5}
                         name="causeDescription"
                         value={formData.causeDescription}
                         onChange={handleChange}
-                        placeholder="Tell us about your organization's mission, the communities you support, and the impact you create."
+                        placeholder="Share your organization's mission, the communities you support, and the positive impact you create..."
                         isInvalid={!!validationErrors.causeDescription}
                       />
+                      <div className="ngo-text-count">
+                        {formData.causeDescription.length} characters
+                        <span>Minimum 20 characters</span>
+                      </div>
                       <Form.Control.Feedback type="invalid">
                         {validationErrors.causeDescription}
                       </Form.Control.Feedback>
                     </Form.Group>
-
-                    <div className="privacy-note d-flex align-items-center gap-2">
-                      <FaShieldAlt />
-                      <span>
-                        We respect your privacy. Your information is safe with
-                        us.
-                      </span>
-                    </div>
-
-                    <div className="privacy-note d-flex align-items-start gap-2 mb-4">
-                      <input
-                        type="checkbox"
-                        id="termsAgreement"
-                        className="terms-checkbox"
-                        checked={agreed}
-                        onChange={(e) => setAgreed(e.target.checked)}
-                        required
-                      />
-                      <label htmlFor="termsAgreement" className="terms-label">
-                        I agree to the{" "}
-                        <a
-                          href="/terms-and-conditions"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Terms & Conditions
-                        </a>{" "}
-                        and{" "}
-                        <a
-                          href="/privacypolicy"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Privacy Policy
-                        </a>
-                        .
-                      </label>
-                    </div>
-
-                    <Button
-                      type="submit"
-                      className="create-btn w-100"
-                      disabled={loading || !agreed}
-                      style={{ padding: "12px" }}
-                    >
-                      {loading ? (
-                        <Spinner size="sm" animation="border" />
-                      ) : (
-                        "Submit Application"
-                      )}
-                    </Button>
-                  </Form>
-                </div>
-              </Col>
-
-              <Col lg={5}>
-                <div className="ngo-info-box p-4">
-                  <div className="top-icon mb-3">
-                    <FaHandsHelping size={40} />
                   </div>
 
-                  <h2 className="mb-4">Why partner with Native91?</h2>
-
-                  <div className="info-item d-flex gap-3 mb-4">
-                    <div className="icon-box-ordercomplate">
-                      <FaHeart size={24} />
-                    </div>
+                  <div className="ngo-privacy-box">
+                    <FaShieldAlt />
                     <div>
-                      <h5>Purpose-driven marketplace</h5>
-                      <p>Every sale contributes to meaningful impact</p>
+                      <strong>Your information is secure</strong>
+                      <p>
+                        We respect your privacy and use your information only
+                        for partnership-related communication.
+                      </p>
                     </div>
                   </div>
 
-                  <div className="info-item d-flex gap-3 mb-4">
-                    <div className="icon-box-ordercomplate">
-                      <FaLeaf size={24} />
-                    </div>
-                    <div>
-                      <h5>Curated to maintain quality</h5>
-                      <p>Carefully selected organizations and products</p>
-                    </div>
+                  <div className="ngo-terms">
+                    <Form.Check
+                      type="checkbox"
+                      id="termsAgreement"
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      label={
+                        <span>
+                          I agree to the{" "}
+                          <a
+                            href="/terms-and-conditions"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Terms & Conditions
+                          </a>{" "}
+                          and{" "}
+                          <a
+                            href="/privacypolicy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Privacy Policy
+                          </a>
+                          .
+                        </span>
+                      }
+                    />
                   </div>
 
-                  <div className="info-item d-flex gap-3 mb-4">
-                    <div className="icon-box-ordercomplate">
-                      <FaShoppingBag size={24} />
-                    </div>
-                    <div>
-                      <h5>Better visibility</h5>
-                      <p>Reach customers with enhanced exposure</p>
-                    </div>
-                  </div>
-
-                  <div className="info-item d-flex gap-3 mb-4">
-                    <div className="icon-box-ordercomplate">
-                      <FaUsers size={24} />
-                    </div>
-                    <div>
-                      <h5>Community of changemakers</h5>
-                      <p>Join a network of purpose-led brands</p>
-                    </div>
-                  </div>
-
-                  <div className="support-card d-flex gap-3 p-3 bg-light rounded mt-4">
-                    <FaHeadset size={30} />
-                    <div>
-                      <h5>Need help getting started?</h5>
-                      <p>Our team is here for you.</p>
-                      <Link to="/contactus">Contact Support →</Link>
-                    </div>
-                  </div>
-
-                  <div className="support-card d-flex gap-3 p-3 bg-light rounded mt-4">
-                    <FaQuestion size={30} />
-                    <div>
-                      <h5>Frequently Asked Questions</h5>
-                      <NavLink to="/faqseller" className="your-class-name">
-                        FAQs → 
-                      </NavLink>
-                    </div>
-                  </div>
-                </div>
-              </Col>
-            </Row>
-          </div>
-        </Container>
-      </section>
-
-      <section className="benefits-section lexend">
-        <Container>
-          <motion.div
-            className="benefits-wrapper"
-            initial={{ opacity: 0, y: 70 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div className="benefits-heading">
-              <div className="line"></div>
-              <div className="heading-center-pricing">
-                <div className="heading-icon">
-                  <FaMedal />
-                </div>
-                <h2>FOUNDING PARTNER BENEFITS</h2>
-                <p>PERMANENT</p>
-              </div>
-              <div className="line"></div>
-            </div>
-
-            <Row className="g-0 mt-5">
-              {benefits.map((item, index) => (
-                <Col lg={true} md={4} sm={3} xs={true} key={index}>
-                  <motion.div
-                    className="benefit-card"
-                    whileHover={{ y: -10, scale: 1.05 }}
-                    transition={{ duration: 0.3 }}
+                  <Button
+                    type="submit"
+                    className="ngo-submit-btn w-100"
+                    disabled={loading || !agreed}
                   >
-                    <div className="benefit-icon">{item.icon}</div>
-                    <h5>{item.title}</h5>
-                    <p>{item.subtitle}</p>
-                  </motion.div>
-                </Col>
-              ))}
-            </Row>
-          </motion.div>
-        </Container>
-      </section>
+                    {loading ? (
+                      <>
+                        <Spinner size="sm" animation="border" />
+                        <span>Submitting Application...</span>
+                      </>
+                    ) : (
+                      <>
+                        Submit Partnership Application
+                        <FaArrowRight />
+                      </>
+                    )}
+                  </Button>
 
-      <section className="native-journey-section">
-        <div className="container-fluid px-4 px-lg-5">
-          <motion.div
-            className="native-journey-heading text-center"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2>Your Journey to Native91</h2>
-            <p>
-              A SIMPLE, CURATED PROCESS TO BRING YOUR ORGANIZATION TO A WIDER
-              AUDIENCE.
-            </p>
-          </motion.div>
+                  <p className="ngo-form-footer">
+                    By submitting, you agree to be contacted by the Native91
+                    partnership team.
+                  </p>
+                </Form>
+              </motion.div>
+            </Col>
 
-          <div className="row native-journey-row">
-            {journeySteps.map((step, index) => (
+            {/* Information Panel */}
+            <Col lg={5}>
               <motion.div
-                className="col-12 col-sm-6 col-lg-3 native-journey-column"
-                key={step.number}
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: index * 0.15 }}
+                className="ngo-benefits-card"
+                initial={{ opacity: 0, x: 35 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7 }}
               >
-                <div className="native-journey-card">
-                  <div className="native-journey-number">{step.number}</div>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                <div className="ngo-benefits-top">
+                  <span className="ngo-benefits-label">WHY NATIVE91?</span>
+
+                  <h2>
+                    Your purpose deserves
+                    <span> a bigger platform.</span>
+                  </h2>
+
+                  <p>
+                    Join a curated community where thoughtful products,
+                    meaningful stories, and positive impact come together.
+                  </p>
+                </div>
+
+                <div className="ngo-benefit-list">
+                  <div className="ngo-benefit-item">
+                    <div className="ngo-benefit-icon">
+                      <FaHeart />
+                    </div>
+                    <div>
+                      <h5>Purpose-Driven Marketplace</h5>
+                      <p>
+                        Connect with customers who value meaningful products and
+                        responsible businesses.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="ngo-benefit-item">
+                    <div className="ngo-benefit-icon">
+                      <FaLeaf />
+                    </div>
+                    <div>
+                      <h5>Curated Product Experience</h5>
+                      <p>
+                        Showcase your products in a marketplace focused on
+                        quality and authenticity.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="ngo-benefit-item">
+                    <div className="ngo-benefit-icon">
+                      <FaShoppingBag />
+                    </div>
+                    <div>
+                      <h5>Greater Brand Visibility</h5>
+                      <p>
+                        Introduce your organization and products to a wider
+                        audience.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="ngo-benefit-item">
+                    <div className="ngo-benefit-icon">
+                      <FaUsers />
+                    </div>
+                    <div>
+                      <h5>Community & Collaboration</h5>
+                      <p>
+                        Become part of a network of organizations working
+                        towards positive change.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ngo-process-box">
+                  <h4>Your Partnership Journey</h4>
+
+                  <div className="ngo-process-step">
+                    <span>01</span>
+                    <p>Submit your application</p>
+                  </div>
+
+                  <div className="ngo-process-step">
+                    <span>02</span>
+                    <p>Application review by our team</p>
+                  </div>
+
+                  <div className="ngo-process-step">
+                    <span>03</span>
+                    <p>Complete onboarding</p>
+                  </div>
+
+                  <div className="ngo-process-step">
+                    <span>04</span>
+                    <p>Get approved and go live</p>
+                  </div>
+                </div>
+
+                <div className="ngo-support-box">
+                  <div className="ngo-support-icon">
+                    <FaHeadset />
+                  </div>
+                  <div>
+                    <h5>Need assistance?</h5>
+                    <p>Our team is happy to help you get started.</p>
+                    <Link to="/contactus">
+                      Contact Support <FaArrowRight />
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="ngo-faq-link">
+                  <FaQuestion />
+                  <span>Have questions?</span>
+                  <NavLink to="/faqseller">Explore FAQs</NavLink>
                 </div>
               </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </Col>
+          </Row>
 
-      <section className="interested-section">
-        <div className="container">
-          <div className="interested-content text-center">
-            <span className="interested-subtitle">LET'S MAKE IT SPECIAL</span>
-            <h2>
-              Discover Something
-              <span className="ms-2">Truly Meaningful.</span>
-            </h2>
-            <p>
-              Let us help you find the perfect piece. Share your interest with
-              us and we'll help you make it yours.
-            </p>
-            <button
-              type="button"
-              className="create-btn w-auto text-light px-3"
-              onClick={() => {
-                registrationRef.current?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }}
-            >
-              I'm Interested{" "}
-              <span className="ms-2">
-                {" "}
-                <FaArrowRight />{" "}
-              </span>
-            </button>
+          <div className="ngo-bottom-note text-center">
+            <FaCheckCircle />
+            <span>Building a more conscious marketplace, together.</span>
           </div>
-        </div>
+        </Container>
       </section>
 
       <Footer />

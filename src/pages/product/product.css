@@ -1,6 +1,10 @@
+/* =========================================
+   VALUES SECTION
+========================================= */
+
 .values-section {
-  /* padding: 4rem 0; */
   background-color: #faf8f4;
+  overflow: hidden;
 }
 
 .value-row {
@@ -21,16 +25,16 @@
 
 .buy-btn:hover {
   background: #b08a5c;
+  color: #fff;
 }
 
 .value-image-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
   padding: 1rem;
-  /* background: #fff; */
   border-radius: 20px;
-  /* box-shadow: 0 10px 30px rgba(0,0,0,0.1); */
   transition: transform 0.3s ease;
 }
 
@@ -42,6 +46,25 @@
   max-width: 100%;
   height: auto;
   border-radius: 16px;
+}
+
+.brand-image-container {
+  width: 100%;
+  max-width: 280px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 16px;
+  padding: 15px;
+  overflow: hidden;
+}
+
+.brand-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .value-content {
@@ -69,25 +92,13 @@
   line-height: 1.6;
 }
 
-.buy-btn {
-  background: #c8a96b;
-  color: #fff;
-  border: none;
-  padding: 0.75rem 1.8rem;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-}
+/* =========================================
+   COMPANY PLACEHOLDER
+========================================= */
 
-.buy-btn:hover {
-  background: #b08a5c;
-}
-/* Minimalist Company Name Placeholder - Small with Border Only */
 .company-placeholder-minimal {
   width: 100%;
-  max-width: 280px; /* Smaller size */
+  max-width: 280px;
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   border: 2px solid #e0e0e0;
@@ -97,9 +108,7 @@
   justify-content: center;
   padding: 1rem;
   background: #fafafa;
-  transition:
-    border-color 0.3s ease,
-    background 0.3s ease;
+  transition: all 0.3s ease;
   position: relative;
 }
 
@@ -116,41 +125,13 @@
   font-family: "Lexend", sans-serif;
   letter-spacing: 0.3px;
   line-height: 1.3;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
   padding: 0.5rem;
 }
 
-/* Responsive adjustments for smaller sizes */
-@media (max-width: 768px) {
-  .company-placeholder-minimal {
-    max-width: 220px;
-  }
-
-  .company-name-text {
-    font-size: 0.9rem;
-  }
-}
-
-@media (max-width: 576px) {
-  .company-placeholder-minimal {
-    max-width: 180px;
-  }
-
-  .company-name-text {
-    font-size: 0.8rem;
-  }
-}
-
-/* Ensure the image wrapper maintains proper sizing */
-.value-image-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
-/* ================================
+/* =========================================
    FILTER BUTTON
-================================ */
+========================================= */
 
 .filter-trigger-wrapper {
   display: flex;
@@ -159,18 +140,18 @@
 
 .filter-trigger-btn {
   border: 1px solid #d8cfc5 !important;
-  background: #ffffff !important;
+  background: #fff !important;
   color: #29231f !important;
-  /* padding: 11px 22px !important; */
   border-radius: 50px !important;
   font-weight: 600 !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
   transition: all 0.3s ease !important;
+  white-space: nowrap;
 }
 
 .filter-trigger-btn:hover {
   background: #29231f !important;
-  color: #ffffff !important;
+  color: #fff !important;
   border-color: #29231f !important;
   transform: translateY(-2px);
 }
@@ -179,37 +160,19 @@
   margin-left: 12px;
 }
 
-/* ================================
+/* =========================================
    FILTER PANEL
-================================ */
+========================================= */
 
 .filters-section {
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e7dfd7;
   border-radius: 20px;
   padding: 25px;
   margin-bottom: 30px;
-
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
-
-  animation: filterSlideDown 0.3s ease;
+  overflow: hidden;
 }
-
-@keyframes filterSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ================================
-   FILTER HEADER
-================================ */
 
 .filter-header-product {
   display: flex;
@@ -218,6 +181,7 @@
   margin-bottom: 25px;
   padding-bottom: 18px;
   border-bottom: 1px solid #eee7e0;
+  gap: 12px;
 }
 
 .filter-header-product h5 {
@@ -227,7 +191,8 @@
   color: #29231f;
 }
 
-.filter-header-product h5 i {
+.filter-header-product h5 i,
+.filter-label i {
   color: #8b6f47;
 }
 
@@ -249,17 +214,18 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
 .filter-close-btn:hover {
   background: #29231f;
-  color: #ffffff;
+  color: #fff;
   transform: rotate(90deg);
 }
 
-/* ================================
-   LABELS
-================================ */
+/* =========================================
+   FILTER LABELS
+========================================= */
 
 .filter-label {
   font-size: 13px !important;
@@ -268,13 +234,9 @@
   margin-bottom: 8px !important;
 }
 
-.filter-label i {
-  color: #8b6f47;
-}
-
-/* ================================
+/* =========================================
    SEARCH INPUT
-================================ */
+========================================= */
 
 .filter-input-wrapper {
   position: relative;
@@ -293,10 +255,10 @@
   height: 60px;
   border-radius: 12px !important;
   border: 1px solid #ddd5ce;
-  /* padding-left: 45px; */
   font-size: 14px;
   box-shadow: none !important;
   transition: all 0.3s ease;
+  padding-left: 45px;
 }
 
 .filter-input-wrapper .form-control:focus {
@@ -304,9 +266,9 @@
   box-shadow: 0 0 0 3px rgba(139, 111, 71, 0.08) !important;
 }
 
-/* ================================
-   SELECT
-================================ */
+/* =========================================
+   FILTER SELECT
+========================================= */
 
 .filter-select {
   height: 46px;
@@ -323,16 +285,12 @@
   box-shadow: 0 0 0 3px rgba(139, 111, 71, 0.08) !important;
 }
 
-/* ================================
+/* =========================================
    RESET BUTTON
-================================ */
+========================================= */
 
 .filter-reset-btn {
-  /* width: 100%; */
-  /* height: 46px; */
-  /* border-radius: 12px !important; */
-  border: none;
-  /* border-bottom: 1px solid #29231f !important; */
+  border: none !important;
   background: none !important;
   color: #29231f !important;
   font-size: 14px !important;
@@ -342,59 +300,23 @@
 
 .filter-reset-btn:hover {
   background: transparent !important;
-  /* color:  !important; */
   border: 1px solid #29231f !important;
 }
 
-/* ================================
-   MOBILE
-================================ */
+/* =========================================
+   OUR BRANDS HEADER
+========================================= */
 
-@media (max-width: 767px) {
-  .filter-trigger-wrapper {
-    justify-content: stretch;
-  }
-
-  .filter-trigger-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .filters-section {
-    padding: 18px;
-    border-radius: 16px;
-  }
-
-  .filter-header-product {
-    margin-bottom: 20px;
-  }
-
-  .filter-header-product h5 {
-    font-size: 16px;
-  }
-
-  .filter-header-product p {
-    font-size: 12px;
-  }
-
-  .filter-input-wrapper .form-control,
-  .filter-select,
-  .filter-reset-btn {
-    height: 44px;
-  }
-}
 .our-brands-header {
   position: relative;
   width: 100%;
 }
 
-/* Keep Our Brands exactly in center */
 .our-brands-header h2 {
   width: 100%;
   margin: 0;
 }
 
-/* Filter button on right */
 .our-brands-header .filter-trigger-wrapper {
   position: absolute;
   right: 0;
@@ -403,32 +325,10 @@
   margin: 0 !important;
 }
 
-.filter-trigger-btn {
-  white-space: nowrap;
-}
-@media (max-width: 767px) {
-  .our-brands-header {
-    padding-bottom: 60px;
-  }
+/* =========================================
+   READ MORE
+========================================= */
 
-  .our-brands-header h2 {
-    font-size: 42px;
-  }
-
-  .our-brands-header .filter-trigger-wrapper {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    transform: none;
-    width: 100%;
-    justify-content: end;
-    align-items: center;
-  }
-
-  .our-brands-header .filter-trigger-btn {
-    width: auto;
-  }
-}
 .read-more-btn {
   border: none;
   background: transparent;
@@ -442,4 +342,422 @@
 
 .read-more-btn:hover {
   text-decoration: underline;
+}
+
+/* =========================================
+   MOBILE BRAND GRID - DEFAULT HIDDEN
+========================================= */
+
+.mobile-brand-view {
+  display: none;
+}
+
+.mobile-brand-card {
+  border: none;
+  outline: none;
+}
+
+/* =========================================
+   MOBILE MODAL - DEFAULT HIDDEN
+========================================= */
+
+.mobile-brand-modal-overlay {
+  display: none;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 991px) {
+  .value-row {
+    margin: 2rem 0;
+  }
+
+  .value-content {
+    padding: 1.5rem;
+  }
+
+  .value-content h4 {
+    font-size: 1.4rem;
+  }
+
+  .company-placeholder-minimal {
+    max-width: 220px;
+  }
+
+  .company-name-text {
+    font-size: 2rem;
+  }
+
+  .filters-section {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .values-section {
+    padding: 1.5rem 0;
+  }
+
+  /* Hide desktop layout only on mobile */
+
+  .desktop-brand-view {
+    display: none !important;
+  }
+
+  /* Display image grid */
+
+  .mobile-brand-view {
+    display: block;
+  }
+
+  .mobile-brand-card {
+    width: 100%;
+    height: 165px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #eee5da;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+  }
+
+  .mobile-brand-card:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-brand-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  .mobile-brand-fallback {
+    font-family: "Lexend", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    color: #403832;
+  }
+
+  /* Brand header */
+
+  .our-brands-header {
+    padding-bottom: 42px;
+  }
+
+  .our-brands-header h2 {
+    font-size: 1.65rem;
+    line-height: 1.25;
+  }
+
+  .our-brands-header .filter-trigger-wrapper {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .filter-trigger-btn {
+    padding: 7px 13px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .filter-trigger-arrow {
+    margin-left: 6px;
+  }
+
+  /* Grid spacing */
+
+  .values-section .row.g-4 {
+    /* row-gap: 14px !important; */
+  }
+
+  /* Filter panel */
+
+  .filters-section {
+    padding: 14px;
+    margin-bottom: 18px;
+    border-radius: 13px;
+  }
+
+  .filter-header-product {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    align-items: center;
+  }
+
+  .filter-header-product h5 {
+    font-size: 0.95rem;
+  }
+
+  .filter-header-product p {
+    font-size: 0.75rem;
+    margin-top: 3px;
+  }
+
+  .filter-close-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .filter-label {
+    font-size: 0.78rem !important;
+    margin-bottom: 5px !important;
+  }
+
+  .filter-input-wrapper > i {
+    left: 12px;
+    font-size: 0.85rem;
+  }
+
+  .filter-input-wrapper .form-control {
+    height: 42px;
+    font-size: 0.82rem;
+    border-radius: 9px !important;
+    padding-left: 35px;
+  }
+
+  .filter-select {
+    height: 42px;
+    font-size: 0.82rem !important;
+    border-radius: 9px !important;
+  }
+
+  .filter-reset-btn {
+    height: 38px;
+    font-size: 0.8rem !important;
+    padding: 5px 10px;
+  }
+
+  .mobile-brand-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .mobile-brand-modal {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fffdf9;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Close button */
+
+  .mobile-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #29231f;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+    transition: all 0.3s ease;
+  }
+
+  .mobile-modal-close:hover {
+    background: #29231f;
+    color: #fff;
+  }
+
+  /* Modal image */
+
+  .mobile-modal-image {
+    width: 100%;
+    height: 200px;
+    padding: 22px;
+    background: #faf8f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .mobile-modal-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .mobile-modal-image h3 {
+    font-size: 22px;
+    text-align: center;
+    color: #29231f;
+  }
+
+  /* Modal content */
+
+  .mobile-modal-content {
+    padding: 22px;
+  }
+
+  .mobile-modal-label {
+    display: inline-block;
+    color: #a18a60;
+    font-family: "Lexend", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+  }
+
+  .mobile-modal-content h4 {
+    font-family: "Funnel Sans", sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: #29231f;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .mobile-modal-content p {
+    font-family: "Lexend", sans-serif;
+    color: #6b6259;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    white-space: pre-line;
+  }
+
+  /* Explore CTA */
+
+  .mobile-modal-cta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #c8a96b;
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 18px;
+    border-radius: 11px;
+    font-family: "Lexend", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .mobile-modal-cta:hover {
+    background: #b08a5c;
+    color: #fff;
+  }
+}
+
+@media (max-width: 480px) {
+  .values-section {
+    padding: 1rem 0;
+  }
+
+  .our-brands-header {
+    padding-bottom: 38px;
+  }
+
+  .our-brands-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .mobile-brand-card {
+    height: 140px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .mobile-brand-modal {
+    max-width: 340px;
+    border-radius: 17px;
+  }
+
+  .mobile-modal-image {
+    height: 165px;
+  }
+
+  .mobile-modal-content {
+    padding: 18px;
+  }
+
+  .mobile-modal-content h4 {
+    font-size: 20px;
+  }
+
+  .mobile-modal-content p {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .mobile-modal-cta {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .filters-section {
+    padding: 11px;
+  }
+
+  .filter-header-product h5 {
+    font-size: 0.88rem;
+  }
+
+  .filter-header-product p {
+    font-size: 0.7rem;
+  }
+
+  .filter-trigger-btn {
+    font-size: 0.78rem !important;
+    padding: 6px 11px !important;
+  }
+
+  .filter-input-wrapper .form-control,
+  .filter-select {
+    height: 39px;
+    font-size: 0.78rem !important;
+  }
+
+  .filter-label {
+    font-size: 0.74rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-brand-card {
+    height: 120px;
+  }
+
+  .mobile-brand-modal-overlay {
+    padding: 14px;
+  }
+
+  .mobile-modal-content {
+    padding: 16px;
+  }
 }
