@@ -400,3 +400,38 @@
     transition: none;
   }
 }
+/* ========================================= NGO BADGE ========================================= */
+.logo-premium {
+  position: relative; /* required for absolute-positioned badge */
+}
+
+.ngo-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  background: linear-gradient(135deg, #c8a96b 0%, #f5d98a 100%);
+  color: #08281f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ngo-badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
