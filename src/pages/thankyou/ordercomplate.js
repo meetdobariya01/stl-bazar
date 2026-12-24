@@ -1,64 +1,16 @@
 import React, { useEffect, useState, useRef } from "react";
 import "./ordercomplate.css";
 import { NavLink, useSearchParams } from "react-router-dom";
-import { Container, Row, Col, Button } from "react-bootstrap";
+import { Container, Button } from "react-bootstrap";
 import { motion } from "framer-motion";
 import axios from "axios";
-import {
-  FaBoxOpen,
-  FaShieldAlt,
-  FaLeaf,
-  FaUsers,
-  FaEnvelope,
-  FaPhoneAlt,
-  FaStore,
-  FaArrowRight,
-} from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 
-const API_BASE = process.env.REACT_APP_API_URL || "https://api.native91.com";
-
-const features = [
-  {
-    icon: <FaBoxOpen />,
-    title: "Quality Marketplace",
-    desc: "We welcome only authentic, high-quality products.",
-  },
-  {
-    icon: <FaShieldAlt />,
-    title: "Secure & Trusted",
-    desc: "Safe payments, clear policies and dedicated support.",
-  },
-  {
-    icon: <FaLeaf />,
-    title: "Grow Together",
-    desc: "We support sellers in growing their brand.",
-  },
-  {
-    icon: <FaUsers />,
-    title: "Community First",
-    desc: "Be a part of a community that values craftsmanship.",
-  },
-];
-
-const steps = [
-  {
-    icon: <FaEnvelope />,
-    title: "1. Review",
-    desc: "We'll review your application and details carefully.",
-  },
-  {
-    icon: <FaPhoneAlt />,
-    title: "2. Get in Touch",
-    desc: "Our team will contact you within 2 business days.",
-  },
-  {
-    icon: <FaStore />,
-    title: "3. Onboard & Start Selling",
-    desc: "Once approved, we'll help you set up your store.",
-  },
-];
+// ✅ Ensure API_BASE does NOT end with /api (we append /api/orders/... below)
+const RAW_BASE = (process.env.REACT_APP_API_URL || "https://api.native91.com").replace(/\/+$/, "");
+const API_BASE = RAW_BASE.endsWith("/api") ? RAW_BASE : `${RAW_BASE}/api`;
 
 const pushPurchase = (order) => {
   window.dataLayer = window.dataLayer || [];
@@ -76,7 +28,8 @@ const pushPurchase = (order) => {
         item_name: item.name || "Product",
         item_brand: item.company || "Native91",
         item_category: "Handmade Home Decor",
-        item_variant: [item.selectedColor, item.selectedSize].filter(Boolean).join(" / ") || undefined,
+        item_variant:
+          [item.selectedColor, item.selectedSize].filter(Boolean).join(" / ") || undefined,
         price: Number(item.variantPrice || item.price || 0),
         quantity: Number(item.quantity || 1),
       })),
@@ -103,9 +56,11 @@ const Ordercomplate = () => {
 
     let cancelled = false;
 
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
     const loadOrder = async () => {
       try {
-        // 1. If Fastrr redirected with ost=SUCCESS, confirm payment on backend
+        // 1. Confirm payment if redirected with ost=SUCCESS
         if (ost === "SUCCESS") {
           try {
             await axios.post(`${API_BASE}/orders/shiprocket-confirm`, {
@@ -114,16 +69,45 @@ const Ordercomplate = () => {
               status: "success",
             });
           } catch (confirmErr) {
-            console.warn("Confirm call warning:", confirmErr?.response?.data || confirmErr.message);
+            console.warn(
+              "Confirm call warning:",
+              confirmErr?.response?.data || confirmErr.message
+            );
           }
         }
 
-        // 2. Fetch full order details (includes vendor company + shouldTrackPurchase)
-        const res = await axios.get(`${API_BASE}/orders/single/${orderId}`);
-        if (!cancelled) setOrder(res.data);
+        // 2. Fetch order details (retry up to 3 times in case webhook is still processing)
+        let res = null;
+        let lastErr = null;
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            res = await axios.get(`${API_BASE}/orders/single/${orderId}`);
+            break;
+          } catch (fetchErr) {
+            lastErr = fetchErr;
+            if (fetchErr?.response?.status === 404 && attempt < 3) {
+              await sleep(1500); // wait 1.5s and retry
+              continue;
+            }
+            throw fetchErr;
+          }
+        }
+
+        if (!cancelled && res) {
+          const data = res.data?.order || res.data;
+          setOrder(data);
+          setError(null);
+        }
       } catch (err) {
         console.error("Order fetch failed:", err);
-        if (!cancelled) setError("Unable to load order details.");
+        if (!cancelled) {
+          setError(
+            err?.response?.status === 404
+              ? `Order #${orderId} not found yet. Please refresh in a few seconds.`
+              : "Unable to load order details."
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -148,7 +132,6 @@ const Ordercomplate = () => {
     sessionStorage.setItem(dedupeKey, "1");
 
     pushPurchase(order);
-
     axios.post(`${API_BASE}/orders/mark-purchase-sent/${order._id}`).catch(() => {});
   }, [order]);
 
@@ -203,7 +186,7 @@ const Ordercomplate = () => {
                       <br />
                       {order.shippingAddress.country}
                       <br />
-                       {order.shippingAddress.phone}
+                      {order.shippingAddress.phone}
                       <br />
                       {order.shippingAddress.email}
                     </p>
@@ -221,13 +204,19 @@ const Ordercomplate = () => {
                         )}
                         {(item.selectedColor || item.selectedSize) && (
                           <span className="order-item-variant">
-                            {[item.selectedColor, item.selectedSize].filter(Boolean).join(" / ")}
+                            {[item.selectedColor, item.selectedSize]
+                              .filter(Boolean)
+                              .join(" / ")}
                           </span>
                         )}
                       </div>
                       <div className="order-item-qty">× {item.quantity}</div>
                       <div className="order-item-price">
-                        ₹{(Number(item.variantPrice || item.price || 0) * Number(item.quantity || 1)).toFixed(2)}
+                        ₹
+                        {(
+                          Number(item.variantPrice || item.price || 0) *
+                          Number(item.quantity || 1)
+                        ).toFixed(2)}
                       </div>
                     </div>
                   ))}
@@ -261,9 +250,13 @@ const Ordercomplate = () => {
                     <h5 className="mb-2">Shipments</h5>
                     {order.shipments.map((s, idx) => (
                       <div key={idx} className="shipment-row">
-                        <span><strong>{s.company}</strong></span>
+                        <span>
+                          <strong>{s.company}</strong>
+                        </span>
                         <span>Status: {s.status}</span>
-                        {s.awbCode && s.awbCode !== "UNKNOWN" && <span>AWB: {s.awbCode}</span>}
+                        {s.awbCode && s.awbCode !== "UNKNOWN" && (
+                          <span>AWB: {s.awbCode}</span>
+                        )}
                         {s.trackingUrl && (
                           <a href={s.trackingUrl} target="_blank" rel="noreferrer">
                             Track
