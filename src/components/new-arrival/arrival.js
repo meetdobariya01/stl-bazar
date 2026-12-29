@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { FaArrowRight, FaStar } from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import axios from "axios";
 import "./arrival.css";
 
@@ -11,8 +11,9 @@ const OLD_IMAGE_BASE_URL = "https://native91.com";
 const ADMIN_IMAGE_BASE_URL = "https://api-admin.native91.com";
 const VENDOR_IMAGE_BASE_URL = "https://api-vendor.native91.com";
 
-// ✅ NGO detection (works with whatever the API returns)
-const isNgoBrand = (brand) =>
+// ✅ NGO detection (only used for the star)
+const isNgoCompany = (brand) =>
+  brand?.companyType?.toUpperCase() === "NGO" ||
   brand?.isNgoCompany === true ||
   brand?.isNgoFounder === true ||
   (brand?.plan && String(brand.plan).toLowerCase() === "founding");
@@ -50,7 +51,6 @@ const Arrival = () => {
 
     let image = Array.isArray(logo) ? logo[0] : logo;
 
-    // Handle object format if present
     if (typeof image === "object" && image !== null) {
       if (image.image) image = image.image;
       else if (image.url) image = image.url;
@@ -60,7 +60,6 @@ const Arrival = () => {
 
     let s = image.trim();
 
-    // 🚨 FORCE VENDOR URL TO ADMIN URL
     if (s.includes("api-vendor.native91.com")) {
       const parts = s.split("/uploads/");
       if (parts.length > 1) {
@@ -107,13 +106,11 @@ const Arrival = () => {
           .filter(Boolean),
       );
 
-      // 4️⃣ ફક્ત એવી કંપનીઓ રાખો જેમાં પ્રોડક્ટ છે — સિવાય કે NGO હોય
+      // 4️⃣ ફક્ત એવી કંપનીઓ રાખો જેમાં પ્રોડક્ટ છે
+      //    (NGO હોય કે સામાન્ય — બંનેને 0 products હોય તો hide કરો)
       const filteredBrands = fetchedBrands.filter((brand) => {
         const brandName = (brand.name || "").trim().toLowerCase();
         if (!brandName) return false;
-
-        // ✅ NGO companies હંમેશા દેખાડો (products ના હોય તો પણ)
-        if (isNgoBrand(brand)) return true;
 
         // જો products API ફેલ થયું હોય, તો બધી બ્રાન્ડ દેખાડો
         if (allProducts.length === 0) return true;
@@ -123,7 +120,7 @@ const Arrival = () => {
 
       console.log("✅ Brands with products:", filteredBrands.length);
 
-      // 5️⃣ ફોર્મેટ કરો — NGO flag સાથે
+      // 5️⃣ ફોર્મેટ કરો
       const formattedBrands = filteredBrands.map((brand) => {
         const logoUrl = getImageUrl(brand.logo);
         return {
@@ -131,7 +128,7 @@ const Arrival = () => {
           name: brand.name,
           logo: logoUrl || null,
           hasValidLogo: !!logoUrl,
-          isNgo: isNgoBrand(brand), // ✅ NGO flag
+          isNGO: isNgoCompany(brand),
         };
       });
 
@@ -385,10 +382,10 @@ const Arrival = () => {
                   onClick={() => handleBrandClick(brand.name)}
                 >
                   <div className="logo-premium">
-                    {/* ✅ NGO STAR — ફક્ત NGO companies પર */}
-                    {brand.isNgo && (
-                      <span className="ngo-star" title="NGO Partner">
-                        <FaStar size={14} />
+                    {/* ✅ NGO STAR ON LOGO */}
+                    {brand.isNGO && (
+                      <span className="ngo-star-logo" title="NGO Partner">
+                        ★
                       </span>
                     )}
 
@@ -399,14 +396,12 @@ const Arrival = () => {
                         className="brand-logo-image"
                         onError={(e) => {
                           const currentSrc = e.currentTarget.src;
-                          // જો એડમિન URL ફેલ થાય, તો વેન્ડર ટ્રાય કરો
                           if (currentSrc.includes("api-admin.native91.com")) {
                             e.currentTarget.src = currentSrc.replace(
                               "api-admin.native91.com",
                               "api-vendor.native91.com",
                             );
                           } else {
-                            // જો વેન્ડર પણ ફેલ થાય તો ફોલબેક દેખાડો
                             e.currentTarget.style.display = "none";
                             const parent = e.currentTarget.parentElement;
                             const fallback = parent.querySelector(
@@ -432,7 +427,23 @@ const Arrival = () => {
                   </div>
 
                   <div className="info-premium text-center">
-                    <h6 className="name-premium"> {brand.name} </h6>
+                    <h6 className="name-premium">
+                      {brand.name}
+                      {/* ✅ NGO STAR NEXT TO NAME */}
+                      {brand.isNGO && (
+                        <span
+                          className="ngo-star-name"
+                          title="NGO"
+                          style={{
+                            color: "#D4AF37",
+                            marginLeft: "6px",
+                            fontSize: "16px",
+                          }}
+                        >
+                          ★
+                        </span>
+                      )}
+                    </h6>
                     <Button
                       variant="link"
                       className="shop-premium"

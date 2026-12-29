@@ -505,6 +505,9 @@ const Footer = () => {
                 <li className="footer-links">
                   <NavLink to="/careers"> Careers</NavLink>
                 </li>
+                <li className="footer-links">
+                  <NavLink to="/ngo-register"> NGO Registration</NavLink>
+                </li>
               </ul>
               <div className="d-flex align-items-center gap-3 mt-4 social-icons">
                 <h5 className="mb-0 lexend ">FOLLOW US ON</h5>
@@ -623,6 +626,9 @@ const Footer = () => {
                     </li>
                     <li className="footer-links">
                       <NavLink to="/careers"> Careers</NavLink>
+                    </li>
+                    <li className="footer-links">
+                      <NavLink to="/ngo-register"> NGO Registration</NavLink>
                     </li>
                   </ul>
                 </details>
