@@ -95,7 +95,7 @@ const CATEGORY_HERO_DATA = {
     desktopImg: "/images/home-decor-handmade-living-desktop.webp",
     mobileImg: "/images/home-decor-handmade-living-mobile.webp",
   },
-  "ethnic fashion": {
+  "fashion": {
     copy: "Celebrate Indian textiles, craftsmanship and contemporary style in pieces made to be treasured.",
     desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
     mobileImg: "/images/ethnic-wear-fashion-mobile.webp",

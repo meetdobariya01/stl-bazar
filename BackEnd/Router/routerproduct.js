@@ -90,7 +90,7 @@ const CATEGORY_ALIASES = {
   "organic food": ["organic food", "organic foods", "healthy snacks"],
   "beauty and wellness": ["beauty", "wellness", "beauty and wellness"],
   "handmade home decor": ["home decor", "handmade decor", "home decoration"],
-  "ethnic fashion": ["ethnic fashion", "traditional fashion"],
+  "fashion": ["fashion", "traditional fashion"],
 };
 
 async function getRequestedCategory(message) {

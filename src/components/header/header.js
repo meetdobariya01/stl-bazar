@@ -38,7 +38,7 @@ const HEADER_CATEGORIES = [
   "Organic Food & Healthy Snacks",
   "Jewellery & Accessories",
   "Handmade Home Decor",
-  "Ethnic Fashion",
+  "Fashion",
   "Kids Fashion & Toys",
 ];
 
@@ -50,8 +50,8 @@ const MOBILE_CATEGORY_ORDER = [
   "Gifts & Hampers",
   "Handmade Home Decor",
   "Home Decor & Handmade Living",
-  "Ethnic Fashion",
-  "Ethnic Wear & Fashion",
+  "Fashion",
+  "Wear & Fashion",
   "Sustainable Lifestyle",
   "Sustainable Living",
   "Kids Fashion & Toys",

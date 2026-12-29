@@ -55,6 +55,7 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ReletedProduct from "../../components/reletedproduct/reletedproduct";
 import JsonLd from "../../components/JsonLd";
 import MetaTags from "../../components/MetaTags";
+import { PRODUCT_SEO } from "./productSeo";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
@@ -798,6 +799,31 @@ const Productdetails = () => {
     [getVideoUrl]
   );
 
+  const fetchReviews = async (productId) => {
+    try {
+      const id = productId || product?._id;
+      if (!id) return;
+      const response = await axios.get(`${API_URL}/products/${id}/reviews`);
+
+      const reviewsData = response.data.reviews || [];
+      const sanitizedReviews = reviewsData.map((review) => ({
+        _id: String(review._id || ""),
+        userName: String(review.userName || "Anonymous"),
+        rating: typeof review.rating === "number" ? review.rating : 0,
+        review: String(review.review || ""),
+        createdAt: review.createdAt || new Date().toISOString(),
+      }));
+
+      setReviews(sanitizedReviews);
+      setAverageRating(response.data.averageRating || 0);
+      setTotalReviews(response.data.totalReviews || 0);
+    } catch (err) {
+      setReviews([]);
+      setAverageRating(0);
+      setTotalReviews(0);
+    }
+  };
+
   useEffect(() => {
     const fetchProduct = async () => {
       if (!slug) return;
@@ -885,6 +911,7 @@ const Productdetails = () => {
       }
     };
     fetchProduct();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     slug,
     getAllImagesFromProduct,
@@ -906,31 +933,6 @@ const Productdetails = () => {
     };
     checkWishlist();
   }, [product, isInWishlist]);
-
-  const fetchReviews = async (productId) => {
-    try {
-      const id = productId || product?._id;
-      if (!id) return;
-      const response = await axios.get(`${API_URL}/products/${id}/reviews`);
-
-      const reviewsData = response.data.reviews || [];
-      const sanitizedReviews = reviewsData.map((review) => ({
-        _id: String(review._id || ""),
-        userName: String(review.userName || "Anonymous"),
-        rating: typeof review.rating === "number" ? review.rating : 0,
-        review: String(review.review || ""),
-        createdAt: review.createdAt || new Date().toISOString(),
-      }));
-
-      setReviews(sanitizedReviews);
-      setAverageRating(response.data.averageRating || 0);
-      setTotalReviews(response.data.totalReviews || 0);
-    } catch (err) {
-      setReviews([]);
-      setAverageRating(0);
-      setTotalReviews(0);
-    }
-  };
 
   const toggleWishlist = async () => {
     if (!product || isTogglingWishlist) return;
@@ -1442,6 +1444,9 @@ const Productdetails = () => {
     );
   }
 
+  // =====================================
+  // PRODUCT PRICE AND STOCK FOR SEO
+  // =====================================
   const basePrice =
     selectedVariant && selectedVariant.price > 0
       ? selectedVariant.price
@@ -1520,31 +1525,94 @@ const Productdetails = () => {
     return undefined;
   })();
 
+  // =====================================
+  // DYNAMIC PRODUCT SEO
+  // =====================================
+  const seoData = PRODUCT_SEO[`/product/${slug}`];
+
+  const seoTitle =
+    seoData?.title ||
+    product?.metaTitle ||
+    `${product?.name || "Product"} | Buy Online | Native91`;
+
+  const cleanDescription = (value = "") =>
+    String(value)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const seoDescription = cleanDescription(
+    seoData?.description ||
+      product?.metaDescription ||
+      product?.shortDescription ||
+      product?.description ||
+      `Buy ${product?.name || "this product"} online at Native91.`
+  ).slice(0, 160);
+
+  const canonicalUrl = `https://native91.com/product/${slug}`;
+
+  const seoImage =
+    productImages.find(
+      (img) => typeof img === "string" && img.startsWith("https://")
+    ) || "https://native91.com/images/native.png";
+
+  const seoKeywords = [
+    product?.name,
+    product?.company,
+    product?.category,
+    product?.subcategory,
+    "buy online",
+    "Native91",
+    "Indian brands",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  // =====================================
+  // PRODUCT STRUCTURED DATA (JSON-LD)
+  // =====================================
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
-    description: product.description
-      ? String(product.description).replace(/<[^>]*>/g, " ").trim()
-      : undefined,
-    image: productImages.filter(
-      (img) => typeof img === "string" && img.startsWith("https://")
+
+    name: product?.name || "Product",
+
+    description: cleanDescription(
+      seoData?.description ||
+        product?.metaDescription ||
+        product?.description ||
+        product?.name ||
+        "Buy online at Native91."
     ),
-    sku: product.sku || undefined,
-    brand: product.company
-      ? { "@type": "Brand", name: product.company }
-      : undefined,
+
+    image:
+      productImages.filter(
+        (img) => typeof img === "string" && img.startsWith("https://")
+      ).length > 0
+        ? productImages.filter(
+            (img) => typeof img === "string" && img.startsWith("https://")
+          )
+        : [seoImage],
+
+    sku: product?.sku || product?._id || undefined,
+
+    brand: {
+      "@type": "Brand",
+      name: product?.company || product?.vendor || "Native91",
+    },
+
     offers: {
       "@type": "Offer",
-      url: `https://native91.com/product/${slug}`,
+      url: canonicalUrl,
       priceCurrency: "INR",
-      price: Number(basePrice),
+      price: Number(basePrice) || 0,
       availability:
         Number(effectiveStock) > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     },
+
     ...(Number(averageRating) > 0 && Number(totalReviews) > 0
       ? {
           aggregateRating: {
@@ -1560,32 +1628,22 @@ const Productdetails = () => {
 
   const cleanProductSchema = JSON.parse(JSON.stringify(productSchema));
 
-  // ✅ NEW: Meta Title / Description / Image
-  const metaTitle = `${product.name} | Native91`;
-  const metaDescription = product.description
-    ? String(product.description)
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 160)
-    : `Buy ${product.name} online at Native91 — premium homegrown Indian brands.`;
-
-  const metaImage =
-    productImages.find(
-      (img) => typeof img === "string" && img.startsWith("https://")
-    ) || "https://native91.com/images/native.png";
-
   return (
     <>
       <JsonLd id="ld-product" data={cleanProductSchema} />
 
-      {/* ✅ NEW: Dynamic Meta Tags */}
       <MetaTags
-        title={metaTitle}
-        description={metaDescription}
-        image={metaImage}
-        url={`https://native91.com/product/${slug}`}
+        title={seoTitle}
+        description={seoDescription}
+        image={seoImage}
+        url={canonicalUrl}
         type="product"
+        robots="index, follow"
+        keywords={seoKeywords}
+        price={basePrice}
+        currency="INR"
+        availability={Number(effectiveStock) > 0 ? "in stock" : "out of stock"}
+        brand={product?.company || product?.vendor || "Native91"}
       />
 
       <Header />
@@ -1811,18 +1869,14 @@ const Productdetails = () => {
                           }}
                         >
                           <video
-                            key={activeVideo}
-                            src={activeVideo}
-                            poster={productImages[0]}
-                            controls
-                            autoPlay
+                            src={vid}
                             muted
                             playsInline
-                            preload="auto"
+                            preload="metadata"
                             style={{
                               width: "100%",
                               height: "100%",
-                              objectFit: "contain",
+                              objectFit: "cover",
                             }}
                           />
                           <div

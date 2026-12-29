@@ -155,7 +155,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
   }
 
   return (
-    <div className="brand-image-container mb-3">
+    <div className="brand-image-container-grid mb-3">
       <img
         src={fallbackUrl || logoUrl}
         alt={companyName}

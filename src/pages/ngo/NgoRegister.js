@@ -14,7 +14,7 @@ import {
   FaHandsHelping,
   FaHeart,
   FaLeaf,
-  FaShoppingBag,
+  FaShoppingBag,  
   FaShieldAlt,
   FaHeadset,
   FaCheckCircle,
