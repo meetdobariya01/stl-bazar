@@ -1,13 +1,5 @@
-import React, { useEffect, useState, useRef } from "react";
-import {
-  Container,
-  Row,
-  Col,
-  Spinner,
-  Alert,
-  Button,
-  Form,
-} from "react-bootstrap";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import { Container, Row, Col, Spinner, Alert, Button, Form } from "react-bootstrap";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
@@ -16,6 +8,7 @@ import axios from "axios";
 import "./product.css";
 import { FaXmark } from "react-icons/fa6";
 import MetaTags from "../../components/MetaTags";
+import COMPANY_SEO from "./companySeo";
 
 // ============================================================
 // API URLs
@@ -40,6 +33,37 @@ const COMPANIES_API_CANDIDATES = [
     : null,
   "https://api-vendor.native91.com/api/companies",
 ].filter(Boolean);
+
+// ============================================================
+// SEO LOOKUP HELPERS  (title + description ઉમેરવા માટે)
+// ============================================================
+
+// companySeo.js ના keys lowercase map — case-insensitive lookup માટે
+const SEO_BY_LOWER = Object.fromEntries(
+  Object.entries(COMPANY_SEO).map(([k, v]) => [k.toLowerCase(), v])
+);
+
+// brand object માંથી SEO key બનાવો: /company/<encoded name>
+const buildSeoKey = (brand) => {
+  const name = brand?.name || brand?._id || "";
+  return `/company/${encodeURIComponent(name)}`;
+};
+
+// brand માટે SEO object મેળવો (નહીં મળે તો fallback)
+const getBrandSeo = (brand) => {
+  const key = buildSeoKey(brand);
+  const found = SEO_BY_LOWER[key.toLowerCase()];
+
+  if (found) return found;
+
+  const name = brand?.name || "Brand";
+  return {
+    title: `${name} | Native91`,
+    description:
+      brand?.description ||
+      `Shop ${name} products online on Native91 – delivery across India.`,
+  };
+};
 
 // ============================================================
 // ANIMATIONS
@@ -103,13 +127,8 @@ const buildImageCandidates = (rawLogo) => {
     }
   }
 
-  if (source === "admin") {
-    return [`${ADMIN_IMAGE_BASE}${path}`];
-  }
-
-  if (source === "vendor") {
-    return [`${VENDOR_BACKEND_URL}${path}`];
-  }
+  if (source === "admin") return [`${ADMIN_IMAGE_BASE}${path}`];
+  if (source === "vendor") return [`${VENDOR_BACKEND_URL}${path}`];
 
   if (path.startsWith("/")) {
     return [`${ADMIN_IMAGE_BASE}${path}`, `${VENDOR_BACKEND_URL}${path}`];
@@ -122,26 +141,23 @@ const buildImageCandidates = (rawLogo) => {
 };
 
 // ============================================================
-// SMART IMAGE COMPONENT
+// SMART IMAGE COMPONENT  (stale-candidate bug fixed)
 // ============================================================
 
 const SmartImage = ({ src, alt, className, onError, style, ...props }) => {
-  const candidatesRef = useRef([]);
+  const candidates = useMemo(() => buildImageCandidates(src), [src]);
+
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(candidates.length === 0);
   const [imgKey, setImgKey] = useState(0);
 
   useEffect(() => {
-    const list = buildImageCandidates(src);
-
-    candidatesRef.current = list;
     setCurrentIdx(0);
-    setFailed(list.length === 0);
+    setFailed(candidates.length === 0);
     setImgKey((k) => k + 1);
-  }, [src]);
+  }, [candidates]);
 
   const handleError = () => {
-    const candidates = candidatesRef.current;
     const nextIdx = currentIdx + 1;
 
     if (nextIdx < candidates.length) {
@@ -153,7 +169,7 @@ const SmartImage = ({ src, alt, className, onError, style, ...props }) => {
     }
   };
 
-  if (failed || candidatesRef.current.length === 0) {
+  if (failed || candidates.length === 0) {
     return (
       <div
         className={className}
@@ -171,7 +187,7 @@ const SmartImage = ({ src, alt, className, onError, style, ...props }) => {
     );
   }
 
-  const currentSrc = candidatesRef.current[currentIdx];
+  const currentSrc = candidates[currentIdx];
 
   return (
     <img
@@ -188,13 +204,109 @@ const SmartImage = ({ src, alt, className, onError, style, ...props }) => {
 };
 
 // ============================================================
+// CATEGORY EXTRACTION (pure)
+// ============================================================
+
+const extractCategories = (brandsData) => {
+  const categorySet = new Set();
+
+  brandsData.forEach((brand) => {
+    if (brand.category) {
+      if (Array.isArray(brand.category)) {
+        brand.category.forEach((cat) => {
+          if (cat && cat.trim()) categorySet.add(cat.trim());
+        });
+      } else if (typeof brand.category === "string") {
+        brand.category.split(",").forEach((cat) => {
+          if (cat.trim()) categorySet.add(cat.trim());
+        });
+      }
+    }
+
+    if (Array.isArray(brand.categories)) {
+      brand.categories.forEach((cat) => {
+        if (cat && cat.trim()) categorySet.add(cat.trim());
+      });
+    }
+  });
+
+  return Array.from(categorySet).sort();
+};
+
+// ============================================================
+// FILTER AND SORT (pure)
+// ============================================================
+
+const applyFiltersAndSort = (
+  brandsData,
+  { selectedCategory, searchTerm, sortBy }
+) => {
+  let result = [...brandsData];
+
+  if (selectedCategory !== "all") {
+    result = result.filter((brand) => {
+      const category = brand.category;
+
+      if (Array.isArray(category)) {
+        return category.some(
+          (cat) => cat.toLowerCase() === selectedCategory.toLowerCase()
+        );
+      }
+
+      if (typeof category === "string") {
+        return category
+          .toLowerCase()
+          .split(",")
+          .map((cat) => cat.trim())
+          .includes(selectedCategory.toLowerCase());
+      }
+
+      return false;
+    });
+  }
+
+  if (searchTerm.trim()) {
+    const term = searchTerm.toLowerCase().trim();
+
+    result = result.filter(
+      (brand) =>
+        brand.name?.toLowerCase().includes(term) ||
+        brand.description?.toLowerCase().includes(term) ||
+        brand.category?.toString().toLowerCase().includes(term)
+    );
+  }
+
+  switch (sortBy) {
+    case "newest":
+      result.sort(
+        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+      );
+      break;
+    case "oldest":
+      result.sort(
+        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0)
+      );
+      break;
+    case "name_asc":
+      result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      break;
+    case "name_desc":
+      result.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+      break;
+    default:
+      break;
+  }
+
+  return result;
+};
+
+// ============================================================
 // MAIN PRODUCT COMPONENT
 // ============================================================
 
 const Product = () => {
   const [brands, setBrands] = useState([]);
   const [expandedDescriptions, setExpandedDescriptions] = useState({});
-  const [filteredBrands, setFilteredBrands] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -210,119 +322,30 @@ const Product = () => {
   // MOBILE MODAL
   const [selectedBrand, setSelectedBrand] = useState(null);
 
-  const [brandStats, setBrandStats] = useState({
-    totalBrands: 0,
-    totalCategories: 0,
-  });
-
   // ============================================================
-  // CATEGORY EXTRACTION
+  // DERIVED: filtered + sorted brands
   // ============================================================
 
-  const extractCategories = (brandsData) => {
-    const categorySet = new Set();
-
-    brandsData.forEach((brand) => {
-      if (brand.category) {
-        if (Array.isArray(brand.category)) {
-          brand.category.forEach((cat) => {
-            if (cat && cat.trim()) categorySet.add(cat.trim());
-          });
-        } else if (typeof brand.category === "string") {
-          brand.category.split(",").forEach((cat) => {
-            if (cat.trim()) categorySet.add(cat.trim());
-          });
-        }
-      }
-
-      if (Array.isArray(brand.categories)) {
-        brand.categories.forEach((cat) => {
-          if (cat && cat.trim()) categorySet.add(cat.trim());
-        });
-      }
-    });
-
-    return Array.from(categorySet).sort();
-  };
+  const filteredBrands = useMemo(
+    () =>
+      applyFiltersAndSort(brands, {
+        selectedCategory,
+        searchTerm,
+        sortBy,
+      }),
+    [brands, selectedCategory, searchTerm, sortBy]
+  );
 
   // ============================================================
-  // FILTER AND SORT
+  // FETCH BRANDS (logic અકબંધ)
   // ============================================================
 
-  const applyFiltersAndSort = (brandsData) => {
-    let result = [...brandsData];
-
-    if (selectedCategory !== "all") {
-      result = result.filter((brand) => {
-        const category = brand.category;
-
-        if (Array.isArray(category)) {
-          return category.some(
-            (cat) => cat.toLowerCase() === selectedCategory.toLowerCase(),
-          );
-        }
-
-        if (typeof category === "string") {
-          return category
-            .toLowerCase()
-            .split(",")
-            .map((cat) => cat.trim())
-            .includes(selectedCategory.toLowerCase());
-        }
-
-        return false;
-      });
-    }
-
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase().trim();
-
-      result = result.filter(
-        (brand) =>
-          brand.name?.toLowerCase().includes(term) ||
-          brand.description?.toLowerCase().includes(term) ||
-          brand.category?.toString().toLowerCase().includes(term),
-      );
-    }
-
-    switch (sortBy) {
-      case "newest":
-        result.sort(
-          (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-        );
-        break;
-
-      case "oldest":
-        result.sort(
-          (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
-        );
-        break;
-
-      case "name_asc":
-        result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-        break;
-
-      case "name_desc":
-        result.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
-        break;
-
-      default:
-        break;
-    }
-
-    return result;
-  };
-
-  // ============================================================
-  // FETCH BRANDS — ✅ FIXED LOGIC
-  // ============================================================
-
-  const fetchBrands = async () => {
+  const fetchBrands = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      // 1️⃣ કંપનીઓ લાવો (candidates થી)
+      // 1️⃣ કંપનીઓ લાવો
       let response = null;
       let lastError = null;
 
@@ -335,7 +358,6 @@ const Product = () => {
               Accept: "application/json",
             },
           });
-
           break;
         } catch (err) {
           lastError = err;
@@ -360,30 +382,26 @@ const Product = () => {
 
       console.log(`📂 Fetched ${brandsData.length} brands`);
 
-      // 2️⃣ ✅ પ્રોડક્ટ્સ લાવો — actual matching માટે
+      // 2️⃣ પ્રોડક્ટ્સ લાવો
       let allProducts = [];
 
       try {
         const productsRes = await axios.get(`${API_URL}/products`, {
           timeout: 10000,
         });
-
         allProducts = productsRes.data?.products || productsRes.data || [];
-
         console.log(`📦 Fetched ${allProducts.length} products`);
       } catch (prodErr) {
         console.warn("⚠️ Products fetch failed:", prodErr.message);
       }
 
-      // 3️⃣ ✅ ID + NAME બંને થી Set બનાવો
+      // 3️⃣ ID + NAME sets
       const companyIdsWithProducts = new Set();
       const companyNamesWithProducts = new Set();
 
       allProducts.forEach((p) => {
-        // ID-based (companyId field)
         if (p.companyId) companyIdsWithProducts.add(String(p.companyId));
 
-        // ID-based (populated company object)
         if (p.company && typeof p.company === "object") {
           if (p.company._id) companyIdsWithProducts.add(String(p.company._id));
           if (p.company.name) {
@@ -391,16 +409,23 @@ const Product = () => {
           }
         }
 
-        // Name-based (company string)
         if (typeof p.company === "string") {
           companyNamesWithProducts.add(p.company.trim().toLowerCase());
         }
+
+        // Fallback field names
+        if (p.company_id) companyIdsWithProducts.add(String(p.company_id));
+        if (p.brandId) companyIdsWithProducts.add(String(p.brandId));
+        if (p.brand) {
+          if (typeof p.brand === "string") {
+            companyNamesWithProducts.add(p.brand.trim().toLowerCase());
+          } else if (p.brand.name) {
+            companyNamesWithProducts.add(p.brand.name.trim().toLowerCase());
+          }
+        }
       });
 
-      console.log("🔑 IDs with products:", companyIdsWithProducts.size);
-      console.log("🔑 Names with products:", companyNamesWithProducts.size);
-
-      // 4️⃣ ✅ ફિલ્ટર — ID અથવા NAME થી મેચ કરો
+      // 4️⃣ ફિલ્ટર — ID અથવા NAME થી
       let brandsWithProducts = brandsData;
 
       if (allProducts.length > 0) {
@@ -416,13 +441,6 @@ const Product = () => {
           );
         });
 
-        console.log("✅ Brands with products:", brandsWithProducts.length);
-        console.log(
-          "📋 Matched brand names:",
-          brandsWithProducts.map((b) => b.name),
-        );
-
-        // ✅ જો ફિલ્ટર પછી કંઈ ન બચે તો fallback — બધી બ્રાન્ડ દેખાડો
         if (brandsWithProducts.length === 0) {
           console.warn("⚠️ All filtered — showing all as fallback");
           brandsWithProducts = brandsData;
@@ -432,17 +450,7 @@ const Product = () => {
       }
 
       setBrands(brandsWithProducts);
-
-      const extractedCategories = extractCategories(brandsWithProducts);
-
-      setCategories(extractedCategories);
-
-      setBrandStats({
-        totalBrands: brandsWithProducts.length,
-        totalCategories: extractedCategories.length,
-      });
-
-      setFilteredBrands(applyFiltersAndSort(brandsWithProducts));
+      setCategories(extractCategories(brandsWithProducts));
 
       if (brandsWithProducts.length === 0) {
         setError("No brands with products found.");
@@ -451,40 +459,21 @@ const Product = () => {
       console.error("Brand loading error:", err);
 
       let errorMessage = "Failed to load brands. ";
-
-      if (err.code === "ECONNABORTED") {
-        errorMessage += "Request timed out.";
-      } else if (err.response) {
-        errorMessage += `Status ${err.response.status}.`;
-      } else if (err.request) {
-        errorMessage += "No response from server.";
-      } else {
-        errorMessage += err.message || "Unknown error.";
-      }
+      if (err.code === "ECONNABORTED") errorMessage += "Request timed out.";
+      else if (err.response) errorMessage += `Status ${err.response.status}.`;
+      else if (err.request) errorMessage += "No response from server.";
+      else errorMessage += err.message || "Unknown error.";
 
       setError(errorMessage);
       setBrands([]);
-      setFilteredBrands([]);
     } finally {
       setLoading(false);
     }
-  };
-
-  // ============================================================
-  // FILTER EFFECT
-  // ============================================================
-
-  useEffect(() => {
-    if (brands.length > 0) {
-      setFilteredBrands(applyFiltersAndSort(brands));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sortBy, searchTerm, selectedCategory, brands]);
+  }, []);
 
   useEffect(() => {
     fetchBrands();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchBrands]);
 
   // ============================================================
   // MODAL BODY SCROLL LOCK + ESCAPE
@@ -494,13 +483,10 @@ const Product = () => {
     if (!selectedBrand) return;
 
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setSelectedBrand(null);
-      }
+      if (event.key === "Escape") setSelectedBrand(null);
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -512,7 +498,7 @@ const Product = () => {
   }, [selectedBrand]);
 
   // ============================================================
-  // RETRY
+  // HANDLERS
   // ============================================================
 
   const handleRetry = () => {
@@ -520,14 +506,17 @@ const Product = () => {
     fetchBrands();
   };
 
-  // ============================================================
-  // RESET FILTERS
-  // ============================================================
-
   const resetFilters = () => {
     setSearchTerm("");
     setSelectedCategory("all");
     setSortBy("newest");
+  };
+
+  const toggleDescription = (id) => {
+    setExpandedDescriptions((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
   // ============================================================
@@ -538,12 +527,10 @@ const Product = () => {
     return (
       <div>
         <Header />
-
         <Container className="py-5 text-center">
           <Spinner animation="border" variant="primary" />
           <p className="mt-3">Loading brands...</p>
         </Container>
-
         <Footer />
       </div>
     );
@@ -557,33 +544,22 @@ const Product = () => {
     return (
       <div>
         <Header />
-
         <Container className="py-5">
           <Alert variant="danger">
             <Alert.Heading>Error Loading Brands</Alert.Heading>
-
             <p>{error}</p>
-
             <hr />
-
             <div className="d-flex flex-column flex-sm-row justify-content-between gap-2">
               <div>
                 <small className="text-muted d-block">API URL: {API_URL}</small>
-
                 <small className="text-muted d-block">
                   Brands found: {brands.length}
                 </small>
               </div>
-
               <div className="d-flex gap-2">
-                <Button
-                  variant="outline-danger"
-                  size="sm"
-                  onClick={handleRetry}
-                >
+                <Button variant="outline-danger" size="sm" onClick={handleRetry}>
                   Retry
                 </Button>
-
                 <Button
                   variant="outline-secondary"
                   size="sm"
@@ -595,7 +571,6 @@ const Product = () => {
             </div>
           </Alert>
         </Container>
-
         <Footer />
       </div>
     );
@@ -609,17 +584,13 @@ const Product = () => {
     return (
       <div>
         <Header />
-
         <Container className="py-5 text-center">
           <h4>No brands available</h4>
-
           <p className="text-muted">Check back soon for new brands.</p>
-
           <Button variant="outline-primary" size="sm" onClick={handleRetry}>
             Refresh
           </Button>
         </Container>
-
         <Footer />
       </div>
     );
@@ -638,9 +609,9 @@ const Product = () => {
         image="https://native91.com/images/native.png"
         url="https://native91.com/product"
       />
+
       <section className="values-section">
         {/* BANNER */}
-
         <motion.img
           src="./images/product-banner.png"
           alt="Nature"
@@ -653,7 +624,6 @@ const Product = () => {
 
         <Container>
           {/* HEADER */}
-
           <div className="our-brands-header position-relative my-5">
             <h2 className="text-center funnel-sans display-2 mb-0">
               Our Brands
@@ -678,7 +648,6 @@ const Product = () => {
           </div>
 
           {/* FILTER PANEL */}
-
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -692,9 +661,8 @@ const Product = () => {
                   <div>
                     <h5>
                       <i className="bi bi-sliders me-2"></i>
-                      Filter & Sort
+                      Filter &amp; Sort
                     </h5>
-
                     <p>Find exactly what you're looking for</p>
                   </div>
 
@@ -706,6 +674,7 @@ const Product = () => {
                     type="button"
                     className="filter-close-btn"
                     onClick={() => setShowFilters(false)}
+                    aria-label="Close filters"
                   >
                     <FaXmark />
                   </button>
@@ -718,10 +687,8 @@ const Product = () => {
                         <i className="bi bi-search me-2"></i>
                         Search Brands
                       </Form.Label>
-
                       <div className="filter-input-wrapper">
                         <i className="bi bi-search"></i>
-
                         <Form.Control
                           type="text"
                           placeholder="Search by name, category..."
@@ -738,14 +705,12 @@ const Product = () => {
                         <i className="bi bi-tag me-2"></i>
                         Category
                       </Form.Label>
-
                       <Form.Select
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
                         className="filter-select"
                       >
                         <option value="all">All Categories</option>
-
                         {categories.map((cat, idx) => (
                           <option key={idx} value={cat}>
                             {cat}
@@ -761,7 +726,6 @@ const Product = () => {
                         <i className="bi bi-sort-down me-2"></i>
                         Sort By
                       </Form.Label>
-
                       <Form.Select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
@@ -780,15 +744,12 @@ const Product = () => {
           </AnimatePresence>
 
           {/* BRAND GRID */}
-
           {filteredBrands.length === 0 ? (
             <div className="text-center py-5">
               <h5>No brands match your filters</h5>
-
               <p className="text-muted">
                 Try adjusting your search or filter criteria
               </p>
-
               <Button
                 variant="outline-primary"
                 className="rounded-pill"
@@ -802,18 +763,26 @@ const Product = () => {
               {filteredBrands.map((item, index) => {
                 const isEven = index % 2 !== 0;
 
+                // ✅ SEO title + description દરેક brand માટે
+                const seo = getBrandSeo(item);
+
+                // Description માટે SEO description ને પ્રાધાન્ય આપો
                 const description =
+                  seo.description ||
                   item.description ||
                   `${item.name || "This brand"} - Premium brand on Native91`;
 
                 const isLong = description.trim().split(/\s+/).length > 100;
+                const isExpanded = !!expandedDescriptions[item._id];
+
+                const displayDescription =
+                  isLong && !isExpanded
+                    ? `${description.trim().split(/\s+/).slice(0, 50).join(" ")}...`
+                    : description;
 
                 return (
                   <React.Fragment key={item._id || index}>
-                    {/* =================================
-                        DESKTOP BRAND DESIGN
-                    ================================= */}
-
+                    {/* DESKTOP BRAND DESIGN */}
                     <Row
                       className={`align-items-center value-row mb-5 desktop-brand-view ${
                         isEven ? "flex-row-reverse" : ""
@@ -832,7 +801,7 @@ const Product = () => {
                             <div className="brand-image-container">
                               <SmartImage
                                 src={item.logo}
-                                alt={item.name}
+                                alt={seo.title}
                                 className="brand-image"
                               />
                             </div>
@@ -849,33 +818,20 @@ const Product = () => {
                           transition={{ duration: 0.8 }}
                           viewport={{ once: true }}
                         >
+                          {/* ✅ SEO title ને heading તરીકે (fallback: brand name) */}
                           <h4 className="funnel-sans mb-0">
-                            {item.name || "Unnamed Brand"}
+                            {item.name || seo.title || "Unnamed Brand"}
                           </h4>
 
                           <p className="lexend mt-2">
-                            {isLong && !expandedDescriptions[item._id]
-                              ? `${description
-                                  .trim()
-                                  .split(/\s+/)
-                                  .slice(0, 50)
-                                  .join(" ")}...`
-                              : description}
-
+                            {displayDescription}
                             {isLong && (
                               <button
                                 type="button"
                                 className="read-more-btn"
-                                onClick={() =>
-                                  setExpandedDescriptions((prev) => ({
-                                    ...prev,
-                                    [item._id]: !prev[item._id],
-                                  }))
-                                }
+                                onClick={() => toggleDescription(item._id)}
                               >
-                                {expandedDescriptions[item._id]
-                                  ? " Read Less"
-                                  : " Read More"}
+                                {isExpanded ? " Read Less" : " Read More"}
                               </button>
                             )}
                           </p>
@@ -883,7 +839,7 @@ const Product = () => {
                           <div className="d-flex flex-wrap gap-3 align-items-center mt-3">
                             <NavLink
                               to={`/company/${encodeURIComponent(
-                                item.name || item._id,
+                                item.name || item._id
                               )}`}
                               className="nav-link p-0"
                             >
@@ -900,10 +856,7 @@ const Product = () => {
                       </Col>
                     </Row>
 
-                    {/* =================================
-                        MOBILE IMAGE ONLY
-                    ================================= */}
-
+                    {/* MOBILE IMAGE ONLY */}
                     <Col xs={6} className="mobile-brand-view">
                       <motion.button
                         type="button"
@@ -915,7 +868,7 @@ const Product = () => {
                         {item.logo ? (
                           <SmartImage
                             src={item.logo}
-                            alt={item.name}
+                            alt={seo.title}
                             className="mobile-brand-image"
                           />
                         ) : (
@@ -933,10 +886,7 @@ const Product = () => {
         </Container>
       </section>
 
-      {/* =================================
-          MOBILE BRAND MODAL
-      ================================= */}
-
+      {/* MOBILE BRAND MODAL */}
       <AnimatePresence>
         {selectedBrand && (
           <motion.div
@@ -951,17 +901,12 @@ const Product = () => {
               initial={{ opacity: 0, scale: 0.85, y: 35 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: 25 }}
-              transition={{
-                duration: 0.3,
-                ease: "easeOut",
-              }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
               aria-labelledby="mobile-brand-title"
             >
-              {/* CLOSE BUTTON */}
-
               <button
                 type="button"
                 className="mobile-modal-close"
@@ -971,20 +916,16 @@ const Product = () => {
                 <FaXmark />
               </button>
 
-              {/* BRAND IMAGE */}
-
               <div className="mobile-modal-image">
                 {selectedBrand.logo ? (
                   <SmartImage
                     src={selectedBrand.logo}
-                    alt={selectedBrand.name}
+                    alt={getBrandSeo(selectedBrand).title}
                   />
                 ) : (
                   <h3>{selectedBrand.name}</h3>
                 )}
               </div>
-
-              {/* BRAND CONTENT */}
 
               <div className="mobile-modal-content">
                 <span className="mobile-modal-label">NATIVE91 COLLECTION</span>
@@ -994,21 +935,19 @@ const Product = () => {
                 </h4>
 
                 <p>
-                  {selectedBrand.description ||
+                  {getBrandSeo(selectedBrand).description ||
+                    selectedBrand.description ||
                     `${selectedBrand.name} - Premium brand on Native91`}
                 </p>
 
-                {/* CTA */}
-
                 <NavLink
                   to={`/company/${encodeURIComponent(
-                    selectedBrand.name || selectedBrand._id,
+                    selectedBrand.name || selectedBrand._id
                   )}`}
                   className="mobile-modal-cta"
                   onClick={() => setSelectedBrand(null)}
                 >
-                  Explore Brand
-                  <span> →</span>
+                  Explore Brand <span>→</span>
                 </NavLink>
               </div>
             </motion.div>
