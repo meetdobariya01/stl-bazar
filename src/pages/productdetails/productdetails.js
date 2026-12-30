@@ -880,30 +880,7 @@ const Productdetails = () => {
     }
   };
 
-  const fetchReviews = async (productId) => {
-    try {
-      const id = productId || product?._id;
-      if (!id) return;
-      const response = await axios.get(`${API_URL}/products/${id}/reviews`);
 
-      const reviewsData = response.data.reviews || [];
-      const sanitizedReviews = reviewsData.map((review) => ({
-        _id: String(review._id || ""),
-        userName: String(review.userName || "Anonymous"),
-        rating: typeof review.rating === "number" ? review.rating : 0,
-        review: String(review.review || ""),
-        createdAt: review.createdAt || new Date().toISOString(),
-      }));
-
-      setReviews(sanitizedReviews);
-      setAverageRating(response.data.averageRating || 0);
-      setTotalReviews(response.data.totalReviews || 0);
-    } catch (err) {
-      setReviews([]);
-      setAverageRating(0);
-      setTotalReviews(0);
-    }
-  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -1676,16 +1653,12 @@ const Productdetails = () => {
     ),
 
     image:
-      productImages
-        .map((arr) =>
-          arr.find((u) => typeof u === "string" && u.startsWith("https://"))
-        )
-        .filter(Boolean).length > 0
-        ? productImages
-            .map((arr) =>
-              arr.find((u) => typeof u === "string" && u.startsWith("https://"))
-            )
-            .filter(Boolean)
+      productImages.filter(
+        (img) => typeof img === "string" && img.startsWith("https://")
+      ).length > 0
+        ? productImages.filter(
+            (img) => typeof img === "string" && img.startsWith("https://")
+          )
         : [seoImage],
 
     sku: product?.sku || product?._id || undefined,
