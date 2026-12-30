@@ -123,3 +123,4 @@ const JewelleryCarousel = () => {
 };
 
 export default JewelleryCarousel;
+

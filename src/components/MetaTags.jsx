@@ -80,6 +80,7 @@ export default function MetaTags({
 }) {
   const siteUrl = "https://native91.com";
 
+<<<<<<< HEAD
   const fullUrl = url
     ? url.startsWith("http")
       ? url
@@ -90,6 +91,20 @@ export default function MetaTags({
     ? image.startsWith("http")
       ? image
       : `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`
+=======
+  const currentUrl =
+    url || (typeof window !== "undefined" ? window.location.href : siteUrl);
+
+  // Always use non-www as the preferred canonical domain
+  const parsedUrl = new URL(currentUrl, siteUrl);
+  const fullUrl = `${siteUrl}${parsedUrl.pathname}`;
+
+  // Support both string and array product images
+  const imageValue = Array.isArray(image) ? image[0] : image;
+
+  const fullImage = imageValue
+    ? new URL(imageValue, siteUrl).href
+>>>>>>> 175879a80b91da185ef9ce6e4561ecfdad7a2498
     : `${siteUrl}/images/native.png`;
 
   const cleanDescription = String(description || "")
@@ -97,6 +112,7 @@ export default function MetaTags({
     .replace(/\s+/g, " ")
     .trim();
 
+<<<<<<< HEAD
   return (
     <Helmet>
       {/* Primary SEO */}
@@ -105,6 +121,21 @@ export default function MetaTags({
       <meta name="robots" content={robots} />
       <meta name="googlebot" content={robots} />
       {keywords && <meta name="keywords" content={keywords} />}
+=======
+    const setMeta = (attr, key, content) => {
+      if (content == null) return;
+
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+
+      el.setAttribute("content", String(content));
+    };
+>>>>>>> 175879a80b91da185ef9ce6e4561ecfdad7a2498
 
       <meta name="author" content="Native91" />
       <meta name="publisher" content="Native91" />
@@ -122,6 +153,7 @@ export default function MetaTags({
       <meta property="og:image:alt" content={title || "Native91"} />
       <meta property="og:locale" content="en_IN" />
 
+<<<<<<< HEAD
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title || "Native91"} />
@@ -146,3 +178,22 @@ export default function MetaTags({
     </Helmet>
   );
 }
+=======
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+
+    canonical.href = fullUrl;
+
+  }, [title, description, robots, type, fullUrl, fullImage]);
+
+  return null;
+}
+
+>>>>>>> 175879a80b91da185ef9ce6e4561ecfdad7a2498

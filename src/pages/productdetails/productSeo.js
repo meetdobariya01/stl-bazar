@@ -899,4 +899,9 @@ export function getProductSeo(slug) {
   );
 }
 
+<<<<<<< HEAD
 export default PRODUCT_SEO;
+=======
+export default PRODUCT_SEO;
+
+>>>>>>> 175879a80b91da185ef9ce6e4561ecfdad7a2498

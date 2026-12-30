@@ -24,7 +24,9 @@ import CuratedCollections from "../../components/curatedCollections/CuratedColle
 import JewelleryCarousel from "../../components/banner/banner";
 import JsonLd from "../../components/JsonLd";
 import { organizationSchema } from "../../utils/schema";
+
 import MetaTags from "../../components/MetaTags";
+
 const Home = () => {
   return (
     <div> 
@@ -37,8 +39,6 @@ const Home = () => {
         url="https://native91.com/"
       />
       <Header />
-     
-
       {/* <Native91HeroBanner /> */}
       {/* <Mainnavbar />/ */}
       <JewelleryCarousel />
