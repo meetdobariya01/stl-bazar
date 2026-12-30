@@ -32,7 +32,6 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import JsonLd from "../../components/JsonLd";
 import { listingSchema } from "../../utils/schema";
 import MetaTags from "../../components/MetaTags";
-
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
 const ADMIN_CATEGORY_API = "https://api-admin.native91.com/api/category";
@@ -44,7 +43,7 @@ const PLACEHOLDER_IMG =
     `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
       <rect width="100%" height="100%" fill="#f5f1ea"/>
       <text x="50%" y="50%" font-family="serif" font-size="28" fill="#b8a98c" text-anchor="middle" dominant-baseline="middle">Native91</text>
-    </svg>`
+    </svg>`,
   );
 
 const formatImagePath = (image) => {
@@ -88,7 +87,7 @@ const CATEGORY_HERO_DATA = {
   },
   "gifts & hampers": {
     copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
-    desktopImg: "/images/gifts-hampers-desktop.webp",
+    desktopImg: "/images/gifts-hampers-desktop.webp", // ✅ removed trailing space
     mobileImg: "/images/gifts-hampers-mobile.webp",
   },
   "handmade home decor": {
@@ -96,7 +95,7 @@ const CATEGORY_HERO_DATA = {
     desktopImg: "/images/home-decor-handmade-living-desktop.webp",
     mobileImg: "/images/home-decor-handmade-living-mobile.webp",
   },
-  "ethnic fashion": {
+  "fashion": {
     copy: "Celebrate Indian textiles, craftsmanship and contemporary style in pieces made to be treasured.",
     desktopImg: "/images/ethnic-wear-fashion-desktop.webp",
     mobileImg: "/images/ethnic-wear-fashion-mobile.webp",
@@ -130,7 +129,7 @@ const DEFAULT_HERO_DATA = {
 };
 
 const CategoryProducts = () => {
-  const { pathname, search } = useLocation();
+  const { pathname, search } = useLocation(); // 🆕 Added 'search' from useLocation
   const { categoryName: categorySlug, subCategoryName: subCategorySlug } =
     useParams();
   const navigate = useNavigate();
@@ -202,7 +201,7 @@ const CategoryProducts = () => {
     setFilteredProducts([]);
     setLoading(true);
     setResolvingNames(true);
-  }, [categorySlug, subCategorySlug, searchQuery]);
+  }, [categorySlug, subCategorySlug, searchQuery]); // 🆕 Added searchQuery dependency
 
   useEffect(() => {
     const resolveSlugs = async () => {
@@ -280,6 +279,7 @@ const CategoryProducts = () => {
   }, [categorySlug, subCategorySlug]);
 
   // 🆕 UPDATED FETCH LOGIC
+  // 🆕 UPDATED FETCH LOGIC
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -290,20 +290,24 @@ const CategoryProducts = () => {
       try {
         const params = {};
 
+        // 🆕 FIX 1: Only send category if it's NOT "All"
         if (decodedCategory && decodedCategory !== "All") {
           params.category = decodedCategory;
         }
 
+        // 🆕 FIX 2: Only send subcategory if it actually exists
         if (decodedSubCategory) {
           params.subcategory = decodedSubCategory;
         }
 
+        // 🆕 FIX 3: Send Search Query as 'q'
         if (searchQuery) {
           params.q = searchQuery;
         }
 
-        console.log("API Request Params:", params);
+        console.log("API Request Params:", params); // Check console to verify 'q' is sent
 
+        // Send params to backend
         const response = await axios.get(`${API_URL}/products`, { params });
 
         let allProducts = response.data || [];
@@ -315,8 +319,10 @@ const CategoryProducts = () => {
             const allSubs = [];
             if (p.subCategory) allSubs.push(p.subCategory);
             if (p.subcategory) allSubs.push(p.subcategory);
-            if (Array.isArray(p.subCategories)) allSubs.push(...p.subCategories);
-            if (Array.isArray(p.subcategories)) allSubs.push(...p.subcategories);
+            if (Array.isArray(p.subCategories))
+              allSubs.push(...p.subCategories);
+            if (Array.isArray(p.subcategories))
+              allSubs.push(...p.subcategories);
             if (
               p.categorySubcategoryMap &&
               typeof p.categorySubcategoryMap === "object"
@@ -333,7 +339,7 @@ const CategoryProducts = () => {
           });
         }
 
-        // 🆕 Frontend Safety Net for Search
+        // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
         if (searchQuery) {
           const lowerQ = searchQuery.toLowerCase();
           allProducts = allProducts.filter(
@@ -685,7 +691,9 @@ const CategoryProducts = () => {
   const categorySubCategories = getCategorySubCategories();
 
   // ✅ FIX #1: show the category hero even on subcategory pages
-  const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
+  const activeCategoryKey = decodedCategory
+    ? decodedCategory.toLowerCase()
+    : "";
   const isSpecificCategory = activeCategoryKey !== "all";
 
   const currentHeroData =
@@ -741,7 +749,7 @@ const CategoryProducts = () => {
         image={
           sortedProducts[0]?.image || "https://native91.com/images/native.png"
         }
-        url={`https://native91.com/category/${categorySlug || ""}`}
+        url={`https://native91.com/category/${encodeURIComponent(decodedCategory)}`}
       />
       <section className="beauty-hero-section">
         {/* DESKTOP HERO */}
@@ -1001,8 +1009,8 @@ const CategoryProducts = () => {
                     {searchQuery
                       ? `No products found for "${searchQuery}"`
                       : decodedSubCategory
-                      ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
-                      : `No products found in "${decodedCategory}"`}
+                        ? `No products found in "${decodedSubCategory}" under "${decodedCategory}"`
+                        : `No products found in "${decodedCategory}"`}
                   </p>
 
                   <Button
@@ -1010,11 +1018,7 @@ const CategoryProducts = () => {
                     onClick={() => {
                       if (decodedSubCategory) {
                         navigate(
-                          `/category/${createSlug(
-                            decodedCategory,
-                          )}?subcategory=${encodeURIComponent(
-                            decodedSubCategory,
-                          )}`,
+                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`,
                         );
                       } else {
                         navigate(`/category/${createSlug(decodedCategory)}`);

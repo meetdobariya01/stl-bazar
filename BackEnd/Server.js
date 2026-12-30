@@ -35,7 +35,7 @@ app.use(cors({
     "https://vendor.native91.com",
     "https://api-admin.native91.com",
     "https://api-vendor.native91.com",
-    "https://admin.native91.com"
+    "https://admin.native91.com",
   ],
   credentials: true                                            
 }));

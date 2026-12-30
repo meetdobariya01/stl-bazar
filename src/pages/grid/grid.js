@@ -37,12 +37,11 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import JsonLd from "../../components/JsonLd";
 import { listingSchema } from "../../utils/schema";
 import MetaTags from "../../components/MetaTags";
-
 const API_URL = process.env.REACT_APP_API_URL;
 const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
 const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
 
-// ✅ 1. LOGO URL RESOLVER (TRY ADMIN FIRST)
+// ✅ 1. LOGO URL RESOLVER (TRYS ADMIN FIRST)
 const getImageUrl = (logo) => {
   if (!logo) return null;
 
@@ -63,7 +62,7 @@ const getImageUrl = (logo) => {
   return `${ADMIN_IMAGE_BASE}/uploads/${s}`;
 };
 
-// ✅ 2. PRODUCT URL RESOLVER (TRY ADMIN FIRST)
+// ✅ 2. PRODUCT URL RESOLVER (TRYS ADMIN FIRST)
 const getPrimaryImageUrl = (image) => {
   if (!image) return null;
 
@@ -85,89 +84,6 @@ const getPrimaryImageUrl = (image) => {
   return `${ADMIN_IMAGE_BASE}/uploads/${s}`;
 };
 
-// ✅ 3. Strip HTML for schema description
-const plainText = (html) =>
-  String(html || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-// ✅ 4. Build aggregateRating + review[] for a product
-const buildRatingSchema = (reviewInfo) => {
-  if (!reviewInfo) return {};
-
-  const rawReviews = Array.isArray(reviewInfo.reviews)
-    ? reviewInfo.reviews
-    : [];
-
-  const validReviews = rawReviews
-    .map((r) => {
-      const rating = Number(r.rating);
-      const text = String(r.review || "").trim();
-      if (!Number.isFinite(rating) || rating < 1 || rating > 5 || !text)
-        return null;
-      const parsedDate = r.createdAt ? new Date(r.createdAt) : null;
-      return {
-        "@type": "Review",
-        author: {
-          "@type": "Person",
-          name: String(r.userName || "Anonymous"),
-        },
-        reviewBody: text,
-        reviewRating: {
-          "@type": "Rating",
-          ratingValue: rating,
-          bestRating: 5,
-          worstRating: 1,
-        },
-        ...(parsedDate && !Number.isNaN(parsedDate.getTime())
-          ? { datePublished: parsedDate.toISOString().split("T")[0] }
-          : {}),
-      };
-    })
-    .filter(Boolean);
-
-  const apiAvg = Number(reviewInfo.averageRating);
-  const apiCount = Number(reviewInfo.totalReviews);
-
-  const derivedCount = validReviews.length;
-  const derivedAvg =
-    derivedCount > 0
-      ? validReviews.reduce(
-          (sum, r) => sum + Number(r.reviewRating.ratingValue),
-          0
-        ) / derivedCount
-      : 0;
-
-  const ratingValue =
-    Number.isFinite(apiAvg) && apiAvg > 0 ? apiAvg : derivedAvg;
-  const reviewCount =
-    Number.isFinite(apiCount) && apiCount > 0 ? apiCount : derivedCount;
-
-  const hasValidAggregate =
-    Number.isFinite(ratingValue) &&
-    ratingValue >= 1 &&
-    ratingValue <= 5 &&
-    Number.isFinite(reviewCount) &&
-    reviewCount > 0;
-
-  return {
-    ...(hasValidAggregate
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: Number(ratingValue.toFixed(1)),
-            reviewCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
-    ...(validReviews.length > 0 ? { review: validReviews } : {}),
-  };
-};
-
 const sanitizeSubCategory = (raw) => {
   if (!raw) return "";
   let s = String(raw);
@@ -180,7 +96,7 @@ const sanitizeSubCategory = (raw) => {
   return s;
 };
 
-// ✅ 5. Extract all sub-categories from a product
+// ✅ 3. Helper: Extract all sub-categories from a product (ONLY DEFINED ONCE)
 const getProductSubCategories = (product) => {
   const allSubs = [];
 
@@ -188,35 +104,31 @@ const getProductSubCategories = (product) => {
   if (product.subcategory) allSubs.push(product.subcategory);
 
   if (Array.isArray(product.subCategories)) {
-    product.subCategories.forEach((s) => allSubs.push(s));
+    product.subCategories.forEach(s => allSubs.push(s));
   }
 
   if (Array.isArray(product.subcategories)) {
-    product.subcategories.forEach((s) => allSubs.push(s));
+    product.subcategories.forEach(s => allSubs.push(s));
   }
 
-  if (
-    product.categorySubcategoryMap &&
-    typeof product.categorySubcategoryMap === "object"
-  ) {
-    Object.values(product.categorySubcategoryMap).forEach((arr) => {
+  if (product.categorySubcategoryMap && typeof product.categorySubcategoryMap === "object") {
+    Object.values(product.categorySubcategoryMap).forEach(arr => {
       if (Array.isArray(arr)) {
-        arr.forEach((s) => allSubs.push(s));
+        arr.forEach(s => allSubs.push(s));
       }
     });
   }
 
-  return [
-    ...new Set(
-      allSubs
-        .filter(Boolean)
-        .map((s) => sanitizeSubCategory(s))
-        .filter(Boolean)
-    ),
-  ];
+  // Clean strings, remove brackets/quotes, and return unique values
+  return [...new Set(
+    allSubs
+      .filter(Boolean)
+      .map(s => sanitizeSubCategory(s))
+      .filter(Boolean)
+  )];
 };
 
-// ✅ 6. COMPANY LOGO COMPONENT (WITH AUTO-SWITCH FALLBACK)
+// ✅ 4. COMPANY LOGO COMPONENT (WITH AUTO-SWITCH FALLBACK)
 const CompanyLogo = ({ logoUrl, companyName }) => {
   const [hasError, setHasError] = useState(false);
   const [fallbackUrl, setFallbackUrl] = useState(null);
@@ -243,20 +155,22 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
   }
 
   return (
-    <div className="brand-image-container mb-3">
+    <div className="brand-image-container-grid mb-3">
       <img
         src={fallbackUrl || logoUrl}
         alt={companyName}
         className="company-logo-grid d-block mx-auto"
         style={{ maxHeight: "120px", objectFit: "contain" }}
         onError={() => {
+
           if (!fallbackUrl && logoUrl.includes("api-admin.native91.com")) {
             const vendorUrl = logoUrl.replace(
               "api-admin.native91.com",
-              "api-vendor.native91.com"
+              "api-vendor.native91.com",
             );
             setFallbackUrl(vendorUrl);
           } else {
+
             setHasError(true);
           }
         }}
@@ -272,10 +186,8 @@ const Grid = () => {
   }, [pathname]);
 
   const { companyName } = useParams();
+  const decodedName = decodeURIComponent(companyName || "");
   const navigate = useNavigate();
-
-  const decodedParam = decodeURIComponent(companyName || "");
-  const slugParam = createSlug(decodedParam);
 
   const { setShowCart, fetchCart } = useCart();
   const { isInWishlist, toggleWishlist, fetchWishlist } = useWishlist();
@@ -283,14 +195,11 @@ const Grid = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [companyInfo, setCompanyInfo] = useState({
-    name: decodedParam || "",
+    name: decodedName || "",
     description: "",
     logo: null,
     loading: true,
   });
-
-  const [resolvedCompanyName, setResolvedCompanyName] = useState("");
-  const [productRatings, setProductRatings] = useState({});
 
   const [qtyMap, setQtyMap] = useState({});
   const [sort, setSort] = useState("popular");
@@ -306,6 +215,7 @@ const Grid = () => {
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
 
+  // ✅ These states are now only declared ONCE
   const [selectedSubCategories, setSelectedSubCategories] = useState([]);
   const [selectedPriceRange, setSelectedPriceRange] = useState("");
   const [allSubCategories, setAllSubCategories] = useState([]);
@@ -313,14 +223,6 @@ const Grid = () => {
   const [categories, setCategories] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [brands, setBrands] = useState([]);
-
-  useEffect(() => {
-    const raw = companyName || "";
-    const slug = createSlug(decodeURIComponent(raw));
-    if (raw && raw !== slug) {
-      navigate(`/company/${slug}`, { replace: true });
-    }
-  }, [companyName, navigate]);
 
   const getQty = (productId) => qtyMap[productId] || 1;
 
@@ -337,7 +239,7 @@ const Grid = () => {
   };
 
   useEffect(() => {
-    if (!slugParam) {
+    if (!decodedName) {
       setCompanyInfo((prev) => ({ ...prev, loading: false }));
       return;
     }
@@ -360,8 +262,9 @@ const Grid = () => {
             companiesData = response.data.companies;
         }
 
+        const targetName = decodedName.trim().toLowerCase();
         const matched = companiesData.find(
-          (c) => createSlug(c.name || "") === slugParam
+          (c) => (c.name || "").trim().toLowerCase() === targetName,
         );
 
         if (cancelled) return;
@@ -375,38 +278,34 @@ const Grid = () => {
           ) {
             logoStr = logoStr.replace(
               "api-vendor.native91.com",
-              "api-admin.native91.com"
+              "api-admin.native91.com",
             );
           }
 
           setCompanyInfo({
-            name: matched.name || decodedParam,
+            name: matched.name || decodedName,
             description:
               matched.description ||
               `${matched.name} - Premium brand on Native91`,
             logo: logoStr ? getImageUrl(logoStr) : null,
             loading: false,
           });
-          setResolvedCompanyName(matched.name || decodedParam);
         } else {
           setCompanyInfo({
-            name: decodedParam,
-            description: `${decodedParam} - Premium brand on Native91`,
+            name: decodedName,
+            description: `${decodedName} - Premium brand on Native91`,
             logo: null,
             loading: false,
           });
-          setResolvedCompanyName(decodedParam);
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled)
           setCompanyInfo({
-            name: decodedParam,
-            description: `${decodedParam} - Premium brand on Native91`,
+            name: decodedName,
+            description: `${decodedName} - Premium brand on Native91`,
             logo: null,
             loading: false,
           });
-          setResolvedCompanyName(decodedParam);
-        }
       }
     };
 
@@ -414,30 +313,27 @@ const Grid = () => {
     return () => {
       cancelled = true;
     };
-  }, [slugParam, decodedParam]);
+  }, [decodedName]);
 
   useEffect(() => {
-    if (!resolvedCompanyName) return;
+    if (!decodedName) return;
     setLoading(true);
     axios
-      .get(`${API_URL}/products`, {
-        params: { company: resolvedCompanyName },
-      })
+      .get(`${API_URL}/products`, { params: { company: decodedName } })
       .then((res) => {
-        const data = Array.isArray(res.data) ? res.data : [];
-        setProducts(data);
-        setFilteredProducts(data);
+        setProducts(res.data);
+        setFilteredProducts(res.data);
         const uniqueCategories = [
-          ...new Set(data.map((p) => p.category).filter(Boolean)),
+          ...new Set(res.data.map((p) => p.category).filter(Boolean)),
         ];
         const uniqueMaterials = [
-          ...new Set(data.map((p) => p.material).filter(Boolean)),
+          ...new Set(res.data.map((p) => p.material).filter(Boolean)),
         ];
         const uniqueBrands = [
-          ...new Set(data.map((p) => p.brand).filter(Boolean)),
+          ...new Set(res.data.map((p) => p.brand).filter(Boolean)),
         ];
         const subSet = new Set();
-        data.forEach((p) => {
+        res.data.forEach((p) => {
           getProductSubCategories(p).forEach((s) => subSet.add(s));
         });
         setCategories(uniqueCategories);
@@ -448,70 +344,13 @@ const Grid = () => {
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
-  }, [resolvedCompanyName, fetchWishlist]);
-
-  // ✅ Fetch reviews for each product in parallel
-  useEffect(() => {
-    if (!products.length) return;
-    let cancelled = false;
-
-    const fetchAllRatings = async () => {
-      const entries = await Promise.all(
-        products.map(async (p) => {
-          if (
-            Array.isArray(p.ratings) ||
-            Number(p.averageRating) > 0 ||
-            Number(p.totalReviews) > 0
-          ) {
-            return [
-              p._id,
-              {
-                reviews: p.ratings || [],
-                averageRating: Number(p.averageRating) || 0,
-                totalReviews: Number(p.totalReviews) || 0,
-              },
-            ];
-          }
-
-          try {
-            const res = await axios.get(`${API_URL}/products/${p._id}/reviews`, {
-              timeout: 8000,
-            });
-            const reviews = Array.isArray(res.data?.reviews)
-              ? res.data.reviews
-              : Array.isArray(res.data)
-              ? res.data
-              : [];
-            return [
-              p._id,
-              {
-                reviews,
-                averageRating: Number(res.data?.averageRating) || 0,
-                totalReviews: Number(res.data?.totalReviews) || reviews.length,
-              },
-            ];
-          } catch (err) {
-            return [p._id, { reviews: [], averageRating: 0, totalReviews: 0 }];
-          }
-        })
-      );
-
-      if (!cancelled) {
-        setProductRatings(Object.fromEntries(entries));
-      }
-    };
-
-    fetchAllRatings();
-    return () => {
-      cancelled = true;
-    };
-  }, [products]);
+  }, [decodedName, fetchWishlist]);
 
   useEffect(() => {
     let filtered = [...products];
     if (selectedCategories.length > 0)
       filtered = filtered.filter((p) =>
-        selectedCategories.includes(p.category)
+        selectedCategories.includes(p.category),
       );
     if (selectedMaterials.length > 0)
       filtered = filtered.filter((p) => selectedMaterials.includes(p.material));
@@ -520,10 +359,10 @@ const Grid = () => {
     if (selectedSubCategories.length > 0) {
       filtered = filtered.filter((p) => {
         const productSubs = getProductSubCategories(p).map((s) =>
-          s.toLowerCase()
+          s.toLowerCase(),
         );
         return selectedSubCategories.some((sel) =>
-          productSubs.includes(sel.toLowerCase())
+          productSubs.includes(sel.toLowerCase()),
         );
       });
     }
@@ -554,10 +393,9 @@ const Grid = () => {
         filtered = filtered.filter((p) => p.price <= Number(priceMax));
     }
     if (selectedRating > 0)
-      filtered = filtered.filter((p) => {
-        const r = productRatings[p._id]?.averageRating ?? p.averageRating ?? 0;
-        return Number(r) >= selectedRating;
-      });
+      filtered = filtered.filter(
+        (p) => (p.averageRating || 0) >= selectedRating,
+      );
     setFilteredProducts(filtered);
   }, [
     selectedCategories,
@@ -569,7 +407,6 @@ const Grid = () => {
     priceMax,
     selectedRating,
     products,
-    productRatings,
   ]);
 
   const isOutOfStock = (item) => {
@@ -643,30 +480,16 @@ const Grid = () => {
     setSelectedPriceRange("");
   };
 
-  const handleCategoryChange = (category) =>
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    );
-  const handleMaterialChange = (material) =>
-    setSelectedMaterials((prev) =>
-      prev.includes(material)
-        ? prev.filter((m) => m !== material)
-        : [...prev, material]
-    );
-  const handleBrandChange = (brand) =>
-    setSelectedBrands((prev) =>
-      prev.includes(brand)
-        ? prev.filter((b) => b !== brand)
-        : [...prev, brand]
-    );
+  const handleCategoryChange = (category) => setSelectedCategories((prev) => prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]);
+  const handleMaterialChange = (material) => setSelectedMaterials((prev) => prev.includes(material) ? prev.filter((m) => m !== material) : [...prev, material]);
+  const handleBrandChange = (brand) => setSelectedBrands((prev) => prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]);
 
+  // ✅ These handlers are now only declared ONCE
   const handleSubCategoryToggle = (subCategory) => {
     setSelectedSubCategories((prev) =>
       prev.includes(subCategory)
         ? prev.filter((s) => s !== subCategory)
-        : [...prev, subCategory]
+        : [...prev, subCategory],
     );
   };
 
@@ -683,14 +506,12 @@ const Grid = () => {
         return sorted.sort((a, b) => b.price - a.price);
       case "newest":
         return sorted.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
       case "rating":
-        return sorted.sort((a, b) => {
-          const rA = productRatings[a._id]?.averageRating ?? a.averageRating ?? 0;
-          const rB = productRatings[b._id]?.averageRating ?? b.averageRating ?? 0;
-          return Number(rB) - Number(rA);
-        });
+        return sorted.sort(
+          (a, b) => (b.averageRating || 0) - (a.averageRating || 0),
+        );
       default:
         return sorted;
     }
@@ -712,103 +533,72 @@ const Grid = () => {
   return (
     <>
       <Header />
-
-      {/* ✅ FIXED — never null, always emits valid CollectionPage + ItemList */}
       <JsonLd
         id="ld-brand"
-        data={{
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: companyInfo.name || decodedParam,
-          description:
-            companyInfo.description ||
-            `Shop ${companyInfo.name || decodedParam} products on Native91.`,
-          url: `https://native91.com/company/${createSlug(
-            companyInfo.name || decodedParam
-          )}`,
-          mainEntity: {
-            "@type": "ItemList",
-            numberOfItems: sortedProducts.length,
-            itemListElement: sortedProducts.map((item, index) => {
-              const productUrl = `https://native91.com/product/${createSlug(
-                item.name
-              )}`;
-              const price = Number(item.price);
-              const stock = Number(item.stock);
+        data={
+          !loading && !companyInfo.loading
+            ? {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: companyInfo.name,
+              description: companyInfo.description,
+              url: `https://native91.com/company/${encodeURIComponent(
+                companyInfo.name
+              )}`,
 
-              const ratingInfo = productRatings[item._id] || {
-                reviews: item.ratings || [],
-                averageRating: item.averageRating,
-                totalReviews: item.totalReviews,
-              };
-              const ratingSchema = buildRatingSchema(ratingInfo);
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: sortedProducts.map((item, index) => {
+                  const productUrl = `https://native91.com/product/${createSlug(
+                    item.name
+                  )}`;
 
-              const description = plainText(
-                item.seoDescription ||
-                  item.metaDescription ||
-                  item.description
-              );
+                  const price = Number(item.price);
+                  const stock = Number(item.stock);
 
-              return {
-                "@type": "ListItem",
-                position: index + 1,
-                item: {
-                  "@type": "Product",
-                  name: item.name,
-                  url: productUrl,
-                  ...(description ? { description } : {}),
-                  ...(item.image
-                    ? {
-                        image: Array.isArray(item.image)
-                          ? item.image
-                          : [item.image],
-                      }
-                    : {}),
-                  ...(item.sku || item._id
-                    ? { sku: String(item.sku || item._id) }
-                    : {}),
-                  ...(item.company
-                    ? {
-                        brand: {
-                          "@type": "Brand",
-                          name: item.company,
-                        },
-                      }
-                    : {}),
-                  ...(Number.isFinite(price) && price > 0
-                    ? {
-                        offers: {
-                          "@type": "Offer",
-                          url: productUrl,
-                          price: price.toFixed(2),
-                          priceCurrency: "INR",
-                          availability:
-                            Number.isFinite(stock) && stock <= 0
-                              ? "https://schema.org/OutOfStock"
-                              : "https://schema.org/InStock",
-                          itemCondition:
-                            "https://schema.org/NewCondition",
-                        },
-                      }
-                    : {}),
-                  ...ratingSchema,
-                },
-              };
-            }),
-          },
-        }}
-      />
-
-      <MetaTags
-        title={`${companyInfo.name || decodedParam} | Native91`}
-        description={
-          companyInfo.description ||
-          `Shop ${companyInfo.name || decodedParam} on Native91.`
+                  return {
+                    "@type": "ListItem",
+                    position: index + 1,
+                    item: {
+                      "@type": "Product",
+                      name: item.name,
+                      url: productUrl,
+                      ...(item.image
+                        ? {
+                          image: Array.isArray(item.image)
+                            ? item.image
+                            : [item.image],
+                        }
+                        : {}),
+                      ...(Number.isFinite(price) && price > 0
+                        ? {
+                          offers: {
+                            "@type": "Offer",
+                            url: productUrl,
+                            price: price.toFixed(2),
+                            priceCurrency: "INR",
+                            availability:
+                              Number.isFinite(stock) && stock <= 0
+                                ? "https://schema.org/OutOfStock"
+                                : "https://schema.org/InStock",
+                            itemCondition:
+                              "https://schema.org/NewCondition",
+                          },
+                        }
+                        : {}),
+                    },
+                  };
+                }),
+              }
+            }
+            : null
         }
+      />
+      <MetaTags
+        title={`${companyInfo.name} | Native91`}
+        description={companyInfo.description || `Shop ${companyInfo.name} on Native91.`}
         image={companyInfo.logo || "https://native91.com/images/native.png"}
-        url={`https://native91.com/company/${createSlug(
-          companyInfo.name || decodedParam
-        )}`}
+        url={`https://native91.com/company/${encodeURIComponent(companyInfo.name)}`}
       />
       <Breadcrumb />
 
@@ -827,13 +617,11 @@ const Grid = () => {
                 />
               )}
               <h2 className="h4 m-3 funnel-sans">
-                {companyInfo.name || decodedParam}
+                {companyInfo.name || decodedName}
               </h2>
               <p className="text-muted mb-0 company-description-grid">
                 {companyInfo.description ||
-                  `Explore our collection of premium ${(
-                    companyInfo.name || decodedParam
-                  ).toLowerCase()} products.`}
+                  `Explore our collection of premium ${(companyInfo.name || decodedName).toLowerCase()} products.`}
               </p>
             </div>
           )}
@@ -906,9 +694,7 @@ const Grid = () => {
                         <Form.Check
                           key={cat}
                           type="checkbox"
-                          label={`${cat} (${
-                            products.filter((p) => p.category === cat).length
-                          })`}
+                          label={`${cat} (${products.filter((p) => p.category === cat).length})`}
                           checked={selectedCategories.includes(cat)}
                           onChange={() => handleCategoryChange(cat)}
                         />
@@ -942,9 +728,7 @@ const Grid = () => {
                         <Form.Check
                           key={mat}
                           type="checkbox"
-                          label={`${mat} (${
-                            products.filter((p) => p.material === mat).length
-                          })`}
+                          label={`${mat} (${products.filter((p) => p.material === mat).length})`}
                           checked={selectedMaterials.includes(mat)}
                           onChange={() => handleMaterialChange(mat)}
                         />
@@ -960,9 +744,7 @@ const Grid = () => {
                         <Form.Check
                           key={brand}
                           type="checkbox"
-                          label={`${brand} (${
-                            products.filter((p) => p.brand === brand).length
-                          })`}
+                          label={`${brand} (${products.filter((p) => p.brand === brand).length})`}
                           checked={selectedBrands.includes(brand)}
                           onChange={() => handleBrandChange(brand)}
                         />
@@ -993,7 +775,7 @@ const Grid = () => {
                         checked={selectedRating === rating}
                         onChange={() =>
                           setSelectedRating(
-                            rating === selectedRating ? 0 : rating
+                            rating === selectedRating ? 0 : rating,
                           )
                         }
                       />
@@ -1003,6 +785,7 @@ const Grid = () => {
               </div>
             </Col>
 
+            {/* ✅ UPDATED: Mobile Filters Drawer with Sub-Categories + Price Range */}
             {showMobileFilters && (
               <div
                 className="mobile-filters-overlay"
@@ -1023,6 +806,7 @@ const Grid = () => {
                     </Button>
                   </div>
                   <div className="drawer-body">
+                    {/* Categories */}
                     <div className="filter-group">
                       <h6>Categories</h6>
                       {categories.map((cat) => (
@@ -1085,6 +869,34 @@ const Grid = () => {
                         onChange={() => setSelectedPriceRange("")}
                       />
                     </div>
+
+                    {/* ✅ NEW: Sub-Categories */}
+                    {allSubCategories.length > 0 && (
+                      <div className="filter-group">
+                        <h6>
+                          <FaSitemap className="me-1" /> Sub-Categories
+                        </h6>
+                        <div className="sub-category-filter-list">
+                          <Form.Check
+                            type="checkbox"
+                            label="All Sub-Categories"
+                            checked={selectedSubCategories.length === 0}
+                            onChange={handleAllSubCategoriesToggle}
+                          />
+                          {allSubCategories.map((sub, index) => (
+                            <Form.Check
+                              key={index}
+                              type="checkbox"
+                              label={sub}
+                              checked={selectedSubCategories.includes(sub)}
+                              onChange={() => handleSubCategoryToggle(sub)}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ✅ NEW: Price Range (Radio) */}
                     <div className="filter-group">
                       <h6>Custom Price</h6>
                       <div className="price-inputs">
@@ -1161,9 +973,6 @@ const Grid = () => {
                     const isAdding = isAddingToCart[item._id] || false;
                     const outOfStock = isOutOfStock(item);
                     const qty = getQty(item._id);
-                    const ratingInfo = productRatings[item._id];
-                    const ratingAvg =
-                      ratingInfo?.averageRating ?? item.averageRating ?? 0;
 
                     return (
                       <Col key={item._id} xs={6} md={4} lg={3}>
@@ -1176,6 +985,7 @@ const Grid = () => {
                             onClick={() => navigate(`/product/${productSlug}`)}
                           >
                             <div className="product-image-wrapper">
+                              {/* PRODUCT IMAGE WITH AUTO-FALLBACK */}
                               <Card.Img
                                 className="product-card"
                                 src={
@@ -1185,16 +995,11 @@ const Grid = () => {
                                 alt={item.name || "Product"}
                                 onError={(e) => {
                                   const currentSrc = e.currentTarget.src;
-                                  if (
-                                    currentSrc.includes(
-                                      "api-admin.native91.com"
-                                    )
-                                  ) {
-                                    e.currentTarget.src = currentSrc.replace(
-                                      "api-admin.native91.com",
-                                      "api-vendor.native91.com"
-                                    );
+
+                                  if (currentSrc.includes("api-admin.native91.com")) {
+                                    e.currentTarget.src = currentSrc.replace("api-admin.native91.com", "api-vendor.native91.com");
                                   } else {
+
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src =
                                       "/images/placeholder.png";
@@ -1254,7 +1059,7 @@ const Grid = () => {
                                   <FaStar
                                     key={i}
                                     color={
-                                      i < Math.round(Number(ratingAvg) || 0)
+                                      i < Math.round(item.averageRating || 0)
                                         ? "#ffc107"
                                         : "#e4e5e9"
                                     }

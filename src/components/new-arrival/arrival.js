@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import axios from "axios";
 import "./arrival.css";
-import { createSlug } from "../../utils/slugUtils";
 
 const API_URL = process.env.REACT_APP_API_URL;
 const OLD_IMAGE_BASE_URL = "https://native91.com";
@@ -37,25 +36,25 @@ const Arrival = () => {
   /* ========================================= FETCH BRANDS ========================================= */
   useEffect(() => {
     fetchAllBrands();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* ========================================= IMAGE HELPER (FORCE ADMIN URL) ========================================= */
+  /* ========================================= IMAGE HELPER ========================================= */
   const getImageUrl = (logo) => {
     if (!logo) return null;
 
     let image = Array.isArray(logo) ? logo[0] : logo;
 
-    // Handle object format if present
     if (typeof image === "object" && image !== null) {
       if (image.image) image = image.image;
       else if (image.url) image = image.url;
+      else if (image.path) image = image.path;
     }
 
     if (!image || typeof image !== "string") return null;
 
     let s = image.trim();
 
-    // Force vendor URL to admin URL
     if (s.includes("api-vendor.native91.com")) {
       const parts = s.split("/uploads/");
       if (parts.length > 1) {
@@ -65,63 +64,77 @@ const Arrival = () => {
 
     if (s.startsWith("http://") || s.startsWith("https://")) return s;
     if (s.startsWith("/images")) return `${ADMIN_IMAGE_BASE_URL}${s}`;
-    if (s.startsWith("/uploads") || s.startsWith("/public"))
-      return `${ADMIN_IMAGE_BASE_URL}${s}`;
+    if (s.startsWith("/uploads") || s.startsWith("/public")) return `${ADMIN_IMAGE_BASE_URL}${s}`;
     if (s.startsWith("images/")) return `${OLD_IMAGE_BASE_URL}/${s}`;
 
     return `${ADMIN_IMAGE_BASE_URL}/uploads/${s}`;
   };
 
-  /* ========================================= FETCH ALL BRANDS (WITH PRODUCTS FILTER) ========================================= */
+  /* ========================================= FETCH ALL BRANDS WITH PRODUCTS ========================================= */
   const fetchAllBrands = async () => {
     try {
       setLoading(true);
 
-      // Fetch all companies
+      // 1. Fetch all companies
       const companiesRes = await axios.get(`${API_URL}/companies`);
-      const fetchedBrands = companiesRes.data.companies || [];
-      console.log("✅ Brands fetched:", fetchedBrands.length);
+      const fetchedBrands = companiesRes.data.companies || companiesRes.data || [];
+      console.log("Brands fetched:", fetchedBrands.length);
 
-      // Fetch all products
+      // 2. Fetch all products
       let allProducts = [];
       try {
         const productsRes = await axios.get(`${API_URL}/products`);
-        allProducts = productsRes.data || [];
-        console.log("✅ Products fetched:", allProducts.length);
+        allProducts = productsRes.data?.products || productsRes.data || [];
+        console.log("Products fetched:", allProducts.length);
       } catch (prodErr) {
-        console.warn(
-          "⚠️ Products fetch failed, showing all brands:",
-          prodErr.message
-        );
+        console.warn("Products fetch failed, showing all brands:", prodErr.message);
       }
 
-      // Build a Set of companies that have products (lowercase + trim)
-      const companiesWithProducts = new Set(
-        allProducts
-          .map((p) => (p.company || "").trim().toLowerCase())
-          .filter(Boolean)
-      );
+      // 3. Build sets of company IDs and names that have products
+      const companyIdsWithProducts = new Set();
+      const companyNamesWithProducts = new Set();
 
-      // Keep only companies that have products
+      allProducts.forEach((p) => {
+        if (p.companyId) companyIdsWithProducts.add(String(p.companyId));
+
+        if (p.company && typeof p.company === "object") {
+          if (p.company._id) companyIdsWithProducts.add(String(p.company._id));
+          if (p.company.name) {
+            companyNamesWithProducts.add(p.company.name.trim().toLowerCase());
+          }
+        }
+
+        if (typeof p.company === "string") {
+          companyNamesWithProducts.add(p.company.trim().toLowerCase());
+        }
+      });
+
+      console.log("IDs with products:", companyIdsWithProducts.size);
+      console.log("Names with products:", companyNamesWithProducts.size);
+
+      // 4. Filter brands that have products (match by ID OR name)
       const filteredBrands = fetchedBrands.filter((brand) => {
         const brandName = (brand.name || "").trim().toLowerCase();
         if (!brandName) return false;
 
-        // If products API failed, show all brands
         if (allProducts.length === 0) return true;
 
-        return companiesWithProducts.has(brandName);
+        const brandId = String(brand._id || "");
+        return (
+          companyIdsWithProducts.has(brandId) ||
+          companyNamesWithProducts.has(brandName)
+        );
       });
 
-      console.log("✅ Brands with products:", filteredBrands.length);
+      console.log("Brands with products:", filteredBrands.length);
+      console.log("Matched brand names:", filteredBrands.map((b) => b.name));
 
-      // Format brands
+      // 5. Format brands
       const formattedBrands = filteredBrands.map((brand) => {
         const logoUrl = getImageUrl(brand.logo);
         return {
           id: brand._id,
           name: brand.name,
-          slug: createSlug(brand.name),
           logo: logoUrl || null,
           hasValidLogo: !!logoUrl,
         };
@@ -129,7 +142,7 @@ const Arrival = () => {
 
       setBrands(formattedBrands);
     } catch (error) {
-      console.error("❌ Error fetching brands:", error);
+      console.error("Error fetching brands:", error);
       setBrands([]);
     } finally {
       setLoading(false);
@@ -138,7 +151,7 @@ const Arrival = () => {
 
   /* ========================================= BRAND CLICK ========================================= */
   const handleBrandClick = (brandName) => {
-    navigate(`/company/${createSlug(brandName)}`);
+    navigate(`/company/${encodeURIComponent(brandName)}`);
   };
 
   /* ========================================= GET LOOP WIDTH ========================================= */
@@ -188,7 +201,7 @@ const Arrival = () => {
       if (mouseInsideRef.current && cursorSpeedRef.current > 0) {
         speed = Math.max(
           MIN_CURSOR_SPEED,
-          Math.min(cursorSpeedRef.current, MAX_CURSOR_SPEED)
+          Math.min(cursorSpeedRef.current, MAX_CURSOR_SPEED),
         );
       }
 
@@ -250,7 +263,7 @@ const Arrival = () => {
       const pixelsPerSecond = (Math.abs(distance) / time) * 1000;
       cursorSpeedRef.current = Math.min(
         Math.max(pixelsPerSecond, MIN_CURSOR_SPEED),
-        MAX_CURSOR_SPEED
+        MAX_CURSOR_SPEED,
       );
     }
 
@@ -361,10 +374,7 @@ const Arrival = () => {
               Handpicked collections from distinguished artisans
             </p>
           </div>
-          <Button
-            className="view-premium"
-            onClick={() => navigate("/product")}
-          >
+          <Button className="view-premium" onClick={() => navigate("/product")}>
             View All <FaArrowRight size={13} />
           </Button>
         </div>
@@ -390,19 +400,15 @@ const Arrival = () => {
                         className="brand-logo-image"
                         onError={(e) => {
                           const currentSrc = e.currentTarget.src;
-                          // If admin URL fails, try vendor URL
                           if (currentSrc.includes("api-admin.native91.com")) {
                             e.currentTarget.src = currentSrc.replace(
                               "api-admin.native91.com",
-                              "api-vendor.native91.com"
+                              "api-vendor.native91.com",
                             );
                           } else {
-                            // If vendor also fails, show fallback
                             e.currentTarget.style.display = "none";
                             const parent = e.currentTarget.parentElement;
-                            const fallback = parent.querySelector(
-                              ".brand-name-fallback"
-                            );
+                            const fallback = parent.querySelector(".brand-name-fallback");
                             if (fallback) {
                               fallback.style.display = "flex";
                             }
@@ -423,7 +429,7 @@ const Arrival = () => {
                   </div>
 
                   <div className="info-premium text-center">
-                    <h6 className="name-premium"> {brand.name} </h6>
+                    <h6 className="name-premium">{brand.name}</h6>
                     <Button
                       variant="link"
                       className="shop-premium"

@@ -56,6 +56,11 @@ const CuratedCollections = () => {
               Festive gatherings, winter escapes and wedding celebrations,
               thoughtfully brought together.
             </p>
+
+
+            {/* <NavLink to="/category/All" className="section-text-link">
+              Explore All Collections →
+            </NavLink> */}
           </div>
 
           {/* Collection Cards */}

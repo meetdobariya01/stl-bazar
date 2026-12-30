@@ -1,10 +1,6 @@
-
-
-
 const express = require("express");
 const router = express.Router();
 const crypto = require("crypto");
-const mongoose = require("mongoose");
 const Order = require("../Models/Order");
 const Cart = require("../Models/Cart");
 const Vendor = require("../Models/Vendor");
@@ -13,13 +9,35 @@ const Product = require("../Models/Product");
 const Coupon = require("../Models/Coupon");
 const axios = require("axios");
 
+// ✅ Direct require to avoid destructuring issues
 const emailConfig = require("../Comfig/emailConfig");
 const sendEmail = emailConfig.sendEmail;
 const getCustomerOrderEmail = emailConfig.getCustomerOrderEmail;
 const getAdminOrderEmail = emailConfig.getAdminOrderEmail;
 const getVendorOrderEmail = emailConfig.getVendorOrderEmail;
+const emailMode = emailConfig.emailMode;
 
 const shiprocketService = require("../utils/shiprocketService");
+
+const VENDOR_API_URL =
+  process.env.VENDOR_API_URL ||
+  "https://api.brandelvendor.starlighttechlabsindia.com/api";
+
+// ============================================
+// ✅ COD CHARGES CONFIG: ₹100 flat + 5%
+// ============================================
+const COD_FLAT_CHARGE = 100;
+const COD_PERCENT_CHARGE = 5; // 5%
+
+const calculateCODCharges = (baseAmount) => {
+  const percentCharge = (Number(baseAmount || 0) * COD_PERCENT_CHARGE) / 100;
+  const total = Number((COD_FLAT_CHARGE + percentCharge).toFixed(2));
+  return {
+    flat: COD_FLAT_CHARGE,
+    percent: Number(percentCharge.toFixed(2)),
+    total,
+  };
+};
 
 // ============================================
 // HELPER: Order visibility filter
@@ -57,35 +75,53 @@ const getVisibleOrdersFilter = (extraFilter = {}) => {
 };
 
 // ============================================
-// HELPER: Find product safely by ObjectId OR slug
+// HELPER: Detect placeholder addresses
 // ============================================
-async function findProductSafe(productIdOrSlug) {
-  if (!productIdOrSlug) return null;
+const isPlaceholderAddress = (addr) => {
+  if (!addr) return true;
+  const a = String(addr.address || "").toLowerCase();
+  const e = String(addr.email || "").toLowerCase();
+  const p = String(addr.phone || "");
+  return (
+    !a ||
+    a.includes("pending") ||
+    a.includes("will be provided") ||
+    a.includes("will be captured") ||
+    e === "pending@fastrr-checkout.com" ||
+    e === "guest@native91.com" ||
+    p === "0000000000" ||
+    p === "9999999999"
+  );
+};
 
-  const val = String(productIdOrSlug).trim();
+// ============================================
+// PAYU HELPER FUNCTIONS
+// ============================================
+const generatePayUHash = (data) => {
+  const { key, txnid, amount, productinfo, firstname, email, salt } = data;
+  const hashString = `${key}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${salt}`;
+  return crypto.createHash("sha512").update(hashString).digest("hex");
+};
 
-  if (mongoose.Types.ObjectId.isValid(val)) {
-    const byId = await Product.findById(val).populate({
-      path: "vendorId",
-      select: "company name email _id",
-    });
-    if (byId) return byId;
+const verifyPayUHash = (data) => {
+  const { key, salt, status, txnid, amount, productinfo, firstname, email, hash, additionalCharges } = data;
+
+  let hashString;
+  if (additionalCharges) {
+    hashString = `${additionalCharges}|${salt}|${status}||||||${data.udf5 || ""}|${data.udf4 || ""}|${data.udf3 || ""}|${data.udf2 || ""}|${data.udf1 || ""}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`;
+  } else {
+    hashString = `${salt}|${status}||||||${data.udf5 || ""}|${data.udf4 || ""}|${data.udf3 || ""}|${data.udf2 || ""}|${data.udf1 || ""}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`;
   }
 
-  // Fallback: slug lookup so "ruby-bloom-suzani-jacket" doesn't throw CastError
-  const bySlug = await Product.findOne({ slug: val }).populate({
-    path: "vendorId",
-    select: "company name email _id",
-  });
-  return bySlug;
-}
+  const calculatedHash = crypto.createHash("sha512").update(hashString).digest("hex");
+  return calculatedHash === hash;
+};
 
 // ============================================
 // HELPER: Get complete vendor data
 // ============================================
 async function getCompleteVendorData(vendorId) {
   try {
-    if (!vendorId || !mongoose.Types.ObjectId.isValid(String(vendorId))) return null;
     const vendor = await Vendor.findById(vendorId);
     if (!vendor) return null;
 
@@ -116,95 +152,6 @@ const normalizeString = (s) =>
   (s || "").toString().trim().toLowerCase().replace(/[^\w\s]/g, "").replace(/\s+/g, " ");
 
 // ============================================
-// HELPER: Send order emails (Customer + Admin + Vendor)
-// ============================================
-async function sendOrderEmails(order) {
-  console.log("=========================================");
-  console.log(`📧 SENDING ORDER EMAILS for Order #${order._id}`);
-  console.log(`   Shipping email: ${order.shippingAddress?.email || "MISSING"}`);
-  console.log("=========================================");
-
-  // ---- 1. CUSTOMER EMAIL ----
-  try {
-    const customerEmail = order.shippingAddress?.email;
-    if (!customerEmail || !customerEmail.includes("@") || customerEmail === "pending@fastrr-checkout.com") {
-      console.warn("⚠️ Customer email skipped — no valid email on order");
-    } else if (typeof getCustomerOrderEmail === "function") {
-      const html = getCustomerOrderEmail(order, order._id);
-      const result = await sendEmail(customerEmail, `Order Confirmed! - Order #${order._id}`, html);
-      console.log(result.success ? `✅ Customer email SENT to ${customerEmail}` : `❌ Customer email FAILED: ${result.error}`);
-    }
-  } catch (err) {
-    console.error("❌ Customer email exception:", err.message);
-  }
-
-  // ---- 2. ADMIN EMAIL ----
-  try {
-    const adminEmail = process.env.ADMIN_EMAIL || "orders@native91.com";
-    if (typeof getAdminOrderEmail === "function") {
-      const adminHtml = getAdminOrderEmail(order, order._id);
-      const result = await sendEmail(adminEmail, `New Order - #${order._id}`, adminHtml);
-      console.log(result.success ? `✅ Admin email SENT to ${adminEmail}` : `❌ Admin email FAILED: ${result.error}`);
-    }
-  } catch (err) {
-    console.error("❌ Admin email exception:", err.message);
-  }
-
-  // ---- 3. VENDOR EMAIL (Group items by vendor) ----
-  try {
-    if (typeof getVendorOrderEmail !== "function") {
-      console.error("❌ getVendorOrderEmail is not a function");
-    } else {
-      const vendorItemsMap = {};
-      for (const item of order.items || []) {
-        const vid = item.vendorId?.toString();
-        if (!vid) continue;
-        if (!vendorItemsMap[vid]) vendorItemsMap[vid] = [];
-        vendorItemsMap[vid].push(item);
-      }
-
-      const vendorIds = Object.keys(vendorItemsMap);
-      console.log(`📧 Sending vendor emails to ${vendorIds.length} vendor(s)...`);
-
-      for (const vendorId of vendorIds) {
-        try {
-          const vendorData = await getCompleteVendorData(vendorId);
-          if (!vendorData || !vendorData.email || !vendorData.email.includes("@")) {
-            console.warn(`⚠️ Vendor ${vendorId} has no valid email — skipping`);
-            continue;
-          }
-
-          const vendorOrder = {
-            ...(order.toObject ? order.toObject() : order),
-            items: vendorItemsMap[vendorId],
-            vendor: vendorData,
-          };
-
-          const vendorHtml = getVendorOrderEmail(vendorOrder, order._id);
-          const result = await sendEmail(
-            vendorData.email,
-            `New Order - #${order._id} - ${vendorData.company}`,
-            vendorHtml
-          );
-
-          if (result.success) {
-            console.log(`✅ Vendor email SENT to ${vendorData.email} (${vendorData.company})`);
-          } else {
-            console.error(`❌ Vendor email FAILED for ${vendorData.company}: ${result.error}`);
-          }
-        } catch (vendorErr) {
-          console.error(`❌ Vendor email exception (${vendorId}):`, vendorErr.message);
-        }
-      }
-    }
-  } catch (err) {
-    console.error("❌ Vendor email block error:", err.message);
-  }
-
-  console.log("=========================================");
-}
-
-// ============================================
 // HELPER: Push order to Shiprocket Logistics (with AWB)
 // ============================================
 async function pushOrderToShiprocket(order) {
@@ -219,6 +166,7 @@ async function pushOrderToShiprocket(order) {
     console.log(`🚀 Pushing order ${order._id} to Shiprocket Logistics...`);
     console.log(`💰 Order Total: ₹${order.totalPrice}, COD Charges: ₹${order.codCharges || 0}`);
 
+    // Group items by vendor
     const vendorItemsMap = {};
     for (const item of order.items) {
       const vid = item.vendorId?.toString();
@@ -228,6 +176,7 @@ async function pushOrderToShiprocket(order) {
     }
 
     const vendorIds = Object.keys(vendorItemsMap);
+
     if (vendorIds.length === 0) {
       console.warn("⚠️ No vendor IDs found — skipping Shiprocket push");
       order.shiprocketSyncStatus = "skipped";
@@ -247,6 +196,8 @@ async function pushOrderToShiprocket(order) {
         }
 
         const vendorItems = vendorItemsMap[vendorId];
+
+        // ✅ Pass COD charges to Shiprocket
         const result = await shiprocketService.createVendorShipment(
           order,
           vendorData,
@@ -268,8 +219,8 @@ async function pushOrderToShiprocket(order) {
     }
 
     const successfulShipments = shipmentResults.filter((r) => r.success);
-    const shipmentsWithAWB = [];
 
+    const shipmentsWithAWB = [];
     for (const r of successfulShipments) {
       let awbCode = r.awbCode || "UNKNOWN";
       let labelUrl = r.labelUrl || "";
@@ -321,6 +272,7 @@ async function pushOrderToShiprocket(order) {
     }
 
     await order.save();
+
     console.log(`📦 Shiprocket sync: ${successfulShipments.length}/${shipmentResults.length} — status: ${order.shiprocketSyncStatus}`);
   } catch (err) {
     console.error("❌ Shiprocket push error:", err.message);
@@ -331,97 +283,12 @@ async function pushOrderToShiprocket(order) {
 }
 
 // ============================================
-// ✅ CHECK FASTRR COMPATIBILITY (Restored)
-// ============================================
-router.post("/check-fastrr-compatibility", async (req, res) => {
-  try {
-    const { cartItems } = req.body || {};
-
-    if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
-      return res.status(400).json({ compatible: false, reason: "Cart is empty" });
-    }
-
-    const BASE_URL = process.env.BACKEND_URL || "https://api.native91.com";
-    let apiProducts = [];
-
-    try {
-      const apiRes = await axios.get(`${BASE_URL}/api/v2/products?page=1&limit=500`, { timeout: 10000 });
-      apiProducts = apiRes.data?.data?.products || [];
-    } catch (apiErr) {
-      console.error("Fastrr catalog fetch error:", apiErr.message);
-      return res.status(500).json({ compatible: false, reason: "Fastrr catalog unavailable" });
-    }
-
-    for (const item of cartItems) {
-      let productName = (item.name || "").trim();
-
-      if (item.productId) {
-        try {
-          const product = await findProductSafe(item.productId);
-          if (product) {
-            productName = (product.name || product.ProductName || productName).trim();
-          }
-        } catch (dbErr) {
-          console.warn("findProductSafe error:", dbErr.message);
-        }
-      }
-
-      if (!productName) {
-        return res.json({ compatible: false, reason: "Product name missing" });
-      }
-
-      const lowerName = productName.toLowerCase();
-      const normalizedName = normalizeString(productName);
-
-      let matched = apiProducts.find((p) => (p.title || "").trim().toLowerCase() === lowerName);
-      if (!matched) matched = apiProducts.find((p) => normalizeString(p.title) === normalizedName);
-
-      if (!matched) {
-        return res.json({
-          compatible: false,
-          reason: `"${productName}" is not yet available for Fastrr checkout.`,
-          productName,
-        });
-      }
-    }
-
-    return res.json({ compatible: true });
-  } catch (error) {
-    console.error("Compatibility check error:", error);
-    return res.status(500).json({ compatible: false, reason: "Check failed", error: error.message });
-  }
-});
-
-// ============================================
-// ✅ FASTRR STATUS CHECK (Restored)
-// ============================================
-router.get("/fastrr-status/:productId", async (req, res) => {
-  try {
-    const product = await findProductSafe(req.params.productId);
-    if (!product) return res.json({ synced: false, reason: "product_not_found" });
-
-    const BASE_URL = process.env.BACKEND_URL || "https://api.native91.com";
-    const apiRes = await axios.get(`${BASE_URL}/api/v2/products?limit=500`, { timeout: 10000 });
-    const apiProducts = apiRes.data?.data?.products || [];
-
-    const productName = (product.name || "").trim();
-    const normalizedDbName = normalizeString(productName);
-
-    const matched = apiProducts.find((p) => normalizeString(p.title) === normalizedDbName);
-
-    res.json({ synced: !!matched, productName, matchedTitle: matched?.title || null });
-  } catch (err) {
-    console.error("Fastrr status check error:", err.message);
-    res.json({ synced: false, reason: "api_error", error: err.message });
-  }
-});
-
-// ============================================
 // FASTrr CHECKOUT — CREATE ORDER (PENDING_PAYMENT)
+// ✅ FIX: Save fastrrCartId from ALL paths + pre-apply COD charges if flagged
 // ============================================
 router.post("/shiprocket-checkout", async (req, res) => {
   try {
-    const { guestId, shippingAddress, cartItems, couponCode, subtotal, total } = req.body;
+    const { guestId, shippingAddress, cartItems, couponCode, subtotal, total, isCOD, paymentMethod } = req.body;
 
     if (!guestId || !cartItems || cartItems.length === 0) {
       return res.status(400).json({ success: false, message: "Invalid cart" });
@@ -450,7 +317,7 @@ router.post("/shiprocket-checkout", async (req, res) => {
     const itemsWithVendorInfo = [];
 
     for (const item of cartItems) {
-      const product = await findProductSafe(item.productId);
+      const product = await Product.findById(item.productId).populate({ path: "vendorId", select: "company name email _id" });
 
       if (!product) {
         return res.status(404).json({ success: false, message: `Product not found: ${item.name}` });
@@ -537,7 +404,7 @@ router.post("/shiprocket-checkout", async (req, res) => {
       }
 
       itemsWithVendorInfo.push({
-        productId: product._id, // always store valid ObjectId
+        productId: item.productId,
         variantId: item.variantId || null,
         shiprocketVariantId,
         name: item.name || product.name,
@@ -558,14 +425,27 @@ router.post("/shiprocket-checkout", async (req, res) => {
       });
     }
 
+    // ✅ Pre-apply COD charges if frontend flagged COD
+    let preCodCharges = 0;
+    let initialTotal = Number(total || 0);
+    const isCODRequested = isCOD === true || isCOD === "true" || String(paymentMethod || "").toUpperCase().includes("COD");
+
+    if (isCODRequested) {
+      const cod = calculateCODCharges(subtotal || initialTotal);
+      preCodCharges = cod.total;
+      initialTotal = Number((initialTotal + preCodCharges).toFixed(2));
+      console.log(`💰 Pre-applied COD charges: ₹${cod.flat} + ₹${cod.percent} (5%) = ₹${cod.total} → total ₹${initialTotal}`);
+    }
+
     const order = new Order({
       guestId,
       items: itemsWithVendorInfo,
       shippingAddress,
-      paymentMethod: "Shiprocket",
+      paymentMethod: isCODRequested ? "COD" : "Shiprocket",
       paymentStatus: "Pending",
       subtotal,
-      totalPrice: total,
+      totalPrice: initialTotal,
+      codCharges: preCodCharges,
       orderStatus: "PENDING_PAYMENT",
       coupon: couponCode
         ? { code: couponCode, discountAmount: Number((subtotal - total).toFixed(2)) }
@@ -591,6 +471,8 @@ router.post("/shiprocket-checkout", async (req, res) => {
       .update(payloadString)
       .digest("base64");
 
+    console.log("🔑 Fastrr Access Token Request");
+
     let accessToken = null;
     let shiprocketOrderId = null;
 
@@ -608,33 +490,53 @@ router.post("/shiprocket-checkout", async (req, res) => {
         }
       );
 
+      // ✅ Debug full response to find cart_id path
+      console.log("🔍 Fastrr Token Response:", JSON.stringify(tokenResponse.data));
+
       accessToken = tokenResponse.data?.result?.token || tokenResponse.data?.token || null;
-      shiprocketOrderId = tokenResponse.data?.result?.data?.order_id
-        || tokenResponse.data?.result?.order_id
-        || tokenResponse.data?.order_id
-        || null;
+
+      shiprocketOrderId =
+        tokenResponse.data?.result?.data?.order_id ||
+        tokenResponse.data?.result?.order_id ||
+        tokenResponse.data?.order_id ||
+        tokenResponse.data?.result?.data?.orderId ||
+        tokenResponse.data?.result?.orderId ||
+        null;
 
       const fastrrCartId =
         tokenResponse.data?.result?.data?.cart_id ||
         tokenResponse.data?.result?.cart_id ||
         tokenResponse.data?.cart_id ||
+        tokenResponse.data?.result?.data?.cartId ||
+        tokenResponse.data?.result?.cartId ||
+        tokenResponse.data?.cartId ||
+        tokenResponse.data?.result?.data?.cart?.id ||
+        tokenResponse.data?.result?.cart?.id ||
         null;
 
-      if (shiprocketOrderId) {
-        order.shiprocketOrderId = shiprocketOrderId;
-        if (fastrrCartId) order.fastrrCartId = fastrrCartId;
-        await order.save();
+      console.log(`🔍 Extracted: orderId=${shiprocketOrderId}, cartId=${fastrrCartId}`);
+
+      if (shiprocketOrderId) order.shiprocketOrderId = shiprocketOrderId;
+      if (fastrrCartId) {
+        order.fastrrCartId = fastrrCartId;
+      } else {
+        console.warn("⚠️ fastrrCartId NOT found in token response — webhook matching will fall back to email/phone");
       }
+      await order.save();
     } catch (tokenErr) {
       console.error("❌ Fastrr Token API error:", tokenErr.response?.data || tokenErr.message);
       return res.status(500).json({
         success: false,
         message: "Failed to generate checkout token",
+        error: tokenErr.response?.data || tokenErr.message,
       });
     }
 
     if (!accessToken) {
-      return res.status(500).json({ success: false, message: "No access token received from Fastrr" });
+      return res.status(500).json({
+        success: false,
+        message: "No access token received from Fastrr",
+      });
     }
 
     res.json({
@@ -643,6 +545,8 @@ router.post("/shiprocket-checkout", async (req, res) => {
       accessToken,
       shiprocketOrderId,
       fastrrCartId: order.fastrrCartId,
+      codCharges: order.codCharges,
+      totalPrice: order.totalPrice,
     });
   } catch (err) {
     console.error("Shiprocket checkout create error:", err);
@@ -652,10 +556,11 @@ router.post("/shiprocket-checkout", async (req, res) => {
 
 // ============================================
 // FASTrr CHECKOUT — ORDER WEBHOOK
+// ✅ FIX: Calculate COD charges AFTER order matching (using order.subtotal)
 // ============================================
 router.post("/shiprocket-webhook", async (req, res) => {
   try {
-    console.log("🔥 FASTRR WEBHOOK HIT:", JSON.stringify(req.body, null, 2));
+    console.log("📩 Fastrr Webhook received:", JSON.stringify(req.body, null, 2));
 
     const {
       cart_id,
@@ -672,7 +577,29 @@ router.post("/shiprocket-webhook", async (req, res) => {
       is_cod,
     } = req.body;
 
-    const codCharges = Number(
+    // ============================================================
+    // ✅ Robust COD detection
+    // ============================================================
+    const rawPaymentMode = String(
+      paymentDetails?.paymentMode ||
+      payment_method ||
+      payment_type ||
+      req.body.payment_method ||
+      ""
+    ).toLowerCase().trim();
+
+    const isCOD =
+      is_cod === true ||
+      is_cod === "true" ||
+      is_cod === 1 ||
+      rawPaymentMode === "cod" ||
+      rawPaymentMode === "cash on delivery" ||
+      rawPaymentMode === "cash_on_delivery" ||
+      rawPaymentMode.includes("cod");
+
+    const baseTotalPrice = Number(total_price || total_amount_payable || 0);
+
+    let codCharges = Number(
       paymentDetails?.codCharges ||
       paymentDetails?.cod_charges ||
       req.body.codCharges ||
@@ -680,16 +607,7 @@ router.post("/shiprocket-webhook", async (req, res) => {
       0
     );
 
-    const rawPaymentMode = String(
-      paymentDetails?.paymentMode || payment_method || payment_type || ""
-    ).toLowerCase().trim();
-
-    const isCOD =
-      is_cod === true ||
-      is_cod === "true" ||
-      rawPaymentMode === "cod" ||
-      rawPaymentMode === "cash on delivery" ||
-      rawPaymentMode === "cash_on_delivery";
+    console.log(`💳 Webhook payment detection → mode: "${rawPaymentMode}", isCOD: ${isCOD}, baseTotal: ${baseTotalPrice}, incomingCod: ${codCharges}`);
 
     const isPaid =
       latest_stage === "ORDER_PLACED" &&
@@ -697,8 +615,12 @@ router.post("/shiprocket-webhook", async (req, res) => {
       (paymentDetails?.transactionId ||
         ["upi", "card", "netbanking", "wallet", "prepaid"].includes(rawPaymentMode));
 
-    const assumeCOD = latest_stage === "ORDER_PLACED" && !isPaid && !rawPaymentMode;
+    const assumeCOD =
+      latest_stage === "ORDER_PLACED" && !isPaid && !rawPaymentMode;
 
+    // ============================================================
+    // 4-STEP ORDER MATCHING
+    // ============================================================
     let order = null;
     let matchSource = null;
 
@@ -718,7 +640,7 @@ router.post("/shiprocket-webhook", async (req, res) => {
       if (phone_number) orConditions.push({ "shippingAddress.phone": phone_number });
 
       order = await Order.findOne({
-        paymentMethod: "Shiprocket",
+        paymentMethod: { $in: ["Shiprocket", "COD"] },
         orderStatus: "PENDING_PAYMENT",
         $and: [
           { $or: [{ fastrrCartId: null }, { fastrrCartId: { $exists: false } }] },
@@ -731,7 +653,7 @@ router.post("/shiprocket-webhook", async (req, res) => {
 
     if (!order) {
       order = await Order.findOne({
-        paymentMethod: "Shiprocket",
+        paymentMethod: { $in: ["Shiprocket", "COD"] },
         orderStatus: "PENDING_PAYMENT",
         $or: [{ fastrrCartId: null }, { fastrrCartId: { $exists: false } }],
         createdAt: { $gte: new Date(Date.now() - 30 * 60 * 1000) },
@@ -746,8 +668,6 @@ router.post("/shiprocket-webhook", async (req, res) => {
 
     console.log(`✅ Order matched via ${matchSource}: ${order._id}`);
 
-    const finalTotalPrice = Number(total_amount_payable || total_price || order.totalPrice || 0);
-
     if (cart_id && !order.fastrrCartId) {
       order.fastrrCartId = cart_id;
     }
@@ -755,6 +675,35 @@ router.post("/shiprocket-webhook", async (req, res) => {
     if (order.orderStatus === "Cancelled") {
       await order.save();
       return res.json({ success: true, message: "Order cancelled" });
+    }
+
+    // ============================================================
+    // ✅ NOW calculate COD charges using order.subtotal (₹100 + 5%)
+    // ============================================================
+    let finalTotalPrice = baseTotalPrice || order.totalPrice || 0;
+
+    if ((isCOD || assumeCOD) && codCharges === 0) {
+      const codBase = Number(order.subtotal || baseTotalPrice || 0);
+      const cod = calculateCODCharges(codBase); // ✅ 5% on original subtotal
+      codCharges = cod.total;
+      console.log(`💰 COD charges calculated manually (on subtotal ₹${codBase}): ₹${cod.flat} + ₹${cod.percent} (5%) = ₹${codCharges}`);
+
+      const discount = Number(order.coupon?.discountAmount || 0);
+      const baseAfterDiscount = Number((order.subtotal - discount).toFixed(2));
+      finalTotalPrice = Number((baseAfterDiscount + codCharges).toFixed(2));
+      console.log(`✅ Recomputed totalPrice: ₹${baseAfterDiscount} + ₹${codCharges} = ₹${finalTotalPrice}`);
+    } else if (isCOD) {
+      // Fastrr already sent COD charges — check if payable includes them
+      const payable = Number(total_amount_payable || 0);
+      if (payable > 0 && payable >= baseTotalPrice + codCharges - 1) {
+        finalTotalPrice = payable;
+        console.log(`ℹ️ Fastrr already included COD charges in payable: ₹${payable}`);
+      } else {
+        finalTotalPrice = Number((baseTotalPrice + codCharges).toFixed(2));
+        console.log(`✅ Added COD charges: ₹${baseTotalPrice} + ₹${codCharges} = ₹${finalTotalPrice}`);
+      }
+    } else if (total_amount_payable) {
+      finalTotalPrice = Number(total_amount_payable);
     }
 
     const buildAddressFromFastrr = (addr, fallbackEmail, fallbackPhone) => {
@@ -778,41 +727,46 @@ router.post("/shiprocket-webhook", async (req, res) => {
 
     const realShippingAddress = buildAddressFromFastrr(shipping_address, email, phone_number);
 
+    // ============================================================
+    // CASE 1: ORDER PLACED
+    // ============================================================
     if (latest_stage === "ORDER_PLACED") {
-      if (order.orderStatus !== "PENDING_PAYMENT") {
-        return res.json({ success: true, orderId: order._id, type: "ALREADY_PROCESSED" });
-      }
+      console.log(`🟢 ORDER_PLACED detected`);
 
       if (isCOD || assumeCOD) {
         order.paymentMethod = "COD";
         order.paymentStatus = "Pending";
+        console.log(`✅ Set as COD`);
       } else if (isPaid) {
-        order.paymentMethod = "Prepaid";
+        order.paymentMethod = rawPaymentMode
+          ? rawPaymentMode.charAt(0).toUpperCase() + rawPaymentMode.slice(1)
+          : "Prepaid";
         order.paymentStatus = "Paid";
         if (paymentDetails?.transactionId) {
           order.shiprocketPaymentId = String(paymentDetails.transactionId);
         }
+        console.log(`✅ Set as Paid (${order.paymentMethod})`);
       } else {
         order.paymentMethod = "COD";
         order.paymentStatus = "Pending";
+        console.log(`⚠️ Defaulting to COD`);
       }
 
       order.orderStatus = "Processing";
 
-      if (finalTotalPrice > 0) order.totalPrice = finalTotalPrice;
-      if (codCharges > 0) order.codCharges = codCharges;
-      if (realShippingAddress) order.shippingAddress = realShippingAddress;
+      if (finalTotalPrice > 0) {
+        order.totalPrice = finalTotalPrice;
+        console.log(`✅ Total price set: ₹${order.totalPrice}`);
+      }
 
-      const currentEmail = String(order.shippingAddress?.email || "").toLowerCase();
-      const isPlaceholder =
-        !currentEmail ||
-        currentEmail === "guest@native91.com" ||
-        currentEmail === "pending@fastrr-checkout.com" ||
-        currentEmail === "customer@native91.com";
+      if (codCharges > 0) {
+        order.codCharges = codCharges;
+        console.log(`✅ COD charges stored: ₹${codCharges}`);
+      }
 
-      if (isPlaceholder && email && email.includes("@") && email !== "pending@fastrr-checkout.com") {
-        order.shippingAddress = order.shippingAddress || {};
-        order.shippingAddress.email = email;
+      if (realShippingAddress) {
+        order.shippingAddress = realShippingAddress;
+        console.log(`✅ Real address updated`);
       }
 
       order.statusUpdatedAt = new Date();
@@ -822,51 +776,91 @@ router.post("/shiprocket-webhook", async (req, res) => {
         updatedAt: new Date(),
         updatedBy: null,
         note: isCOD || assumeCOD
-          ? `COD order confirmed via Fastrr webhook`
+          ? `COD order confirmed via Fastrr webhook (Total: ₹${order.totalPrice}${codCharges > 0 ? `, COD charges: ₹${codCharges}` : ''})`
           : `Paid via ${order.paymentMethod} (Fastrr webhook)`,
       });
 
       await order.save();
 
-      res.json({
+      for (const item of order.items) {
+        if (item.variantId) {
+          await Product.updateOne(
+            { _id: item.productId, "variants._id": item.variantId },
+            { $inc: { "variants.$.stock": -item.quantity } }
+          );
+        } else {
+          await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.quantity } });
+        }
+      }
+
+      await Cart.findOneAndDelete({ guestId: order.guestId });
+
+      await pushOrderToShiprocket(order);
+
+      try {
+        const customerEmail = order.shippingAddress?.email;
+        if (customerEmail && typeof getCustomerOrderEmail === "function") {
+          const html = getCustomerOrderEmail(order, order._id);
+          await sendEmail(customerEmail, `Order Confirmed! - Order #${order._id}`, html);
+        }
+      } catch (emailErr) {
+        console.error("Customer email error:", emailErr.message);
+      }
+
+      try {
+        const adminEmail = process.env.ADMIN_EMAIL || "orders@native91.com";
+        if (adminEmail && typeof getAdminOrderEmail === "function") {
+          const adminHtml = getAdminOrderEmail(order, order._id);
+          await sendEmail(adminEmail, `New Order - #${order._id}`, adminHtml);
+        }
+      } catch (emailErr) {
+        console.error("Admin email error:", emailErr.message);
+      }
+
+      return res.json({
         success: true,
         orderId: order._id,
         type: "ORDER_PLACED",
         totalPrice: order.totalPrice,
         codCharges: order.codCharges || 0,
+        shiprocketSyncStatus: order.shiprocketSyncStatus,
       });
-
-      (async () => {
-        try {
-          for (const item of order.items) {
-            if (item.variantId) {
-              await Product.updateOne(
-                { _id: item.productId, "variants._id": item.variantId },
-                { $inc: { "variants.$.stock": -item.quantity } }
-              );
-            } else {
-              await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.quantity } });
-            }
-          }
-          await Cart.findOneAndDelete({ guestId: order.guestId });
-          await pushOrderToShiprocket(order);
-          await sendOrderEmails(order);
-        } catch (bgErr) {
-          console.error("❌ Background order processing error:", bgErr);
-        }
-      })();
-
-      return;
     }
 
-    if (latest_stage === "PAYMENT_INITIATED" || latest_stage === "INIT") {
-      if (realShippingAddress) order.shippingAddress = realShippingAddress;
+    // ============================================================
+    // CASE 2: PAYMENT_INITIATED
+    // ============================================================
+    if (latest_stage === "PAYMENT_INITIATED") {
+      console.log(`🟡 PAYMENT_INITIATED — saving address`);
+
+      if (realShippingAddress) {
+        order.shippingAddress = realShippingAddress;
+      }
+
       if (cart_id) order.fastrrCartId = cart_id;
       await order.save();
-      return res.json({ success: true, orderId: order._id, type: latest_stage });
+
+      return res.json({ success: true, orderId: order._id, type: "PAYMENT_INITIATED" });
     }
 
+    // ============================================================
+    // CASE 3: INIT
+    // ============================================================
+    if (latest_stage === "INIT") {
+      console.log(`🔵 INIT — saving fastrrCartId`);
+
+      if (cart_id) order.fastrrCartId = cart_id;
+      await order.save();
+
+      return res.json({ success: true, orderId: order._id, type: "INIT" });
+    }
+
+    // ============================================================
+    // CASE 4: CANCELLED / FAILED
+    // ============================================================
     if (latest_stage === "CANCELLED" || latest_stage === "FAILED") {
+      console.log(`🔴 ${latest_stage} — cancelling order`);
+
       order.paymentStatus = "Failed";
       order.orderStatus = "Cancelled";
       order.statusUpdatedAt = new Date();
@@ -877,6 +871,7 @@ router.post("/shiprocket-webhook", async (req, res) => {
         updatedBy: null,
         note: `Auto-cancelled via Fastrr webhook (${latest_stage})`,
       });
+
       await order.save();
       return res.json({ success: true, orderId: order._id, type: latest_stage });
     }
@@ -889,30 +884,56 @@ router.post("/shiprocket-webhook", async (req, res) => {
 });
 
 // ============================================
-// SHIPROCKET LOGISTICS WEBHOOK
+// 🆕 SHIPROCKET LOGISTICS WEBHOOK
 // ============================================
 router.post("/shiprocket-logistics-webhook", async (req, res) => {
   try {
-    console.log("📩 Shiprocket Logistics Webhook:", JSON.stringify(req.body, null, 2));
+    console.log("📩 Shiprocket Logistics Webhook received:");
+    console.log(JSON.stringify(req.body, null, 2));
 
     const incomingToken = req.headers["x-api-key"];
-    const expectedToken = process.env.SHIPROCKET_WEBHOOK_TOKEN || "starlight-2026";
+    const expectedToken = process.env.SHIPROCKET_WEBHOOK_TOKEN || "starlight-secret-2026";
 
     if (incomingToken && incomingToken !== expectedToken) {
+      console.warn(`⚠️ Invalid webhook token`);
       return res.status(401).json({ success: false, message: "Invalid token" });
     }
 
-    const { awb, current_status, shipment_id, channel_order_id } = req.body;
+    const {
+      awb,
+      current_status,
+      shipment_id,
+      order_id,
+      channel_order_id,
+      courier_name,
+      scans,
+    } = req.body;
+
+    console.log(`📦 Webhook → AWB: ${awb}, Status: ${current_status}, Shipment: ${shipment_id}`);
 
     let order = null;
-    if (awb) order = await Order.findOne({ "shipments.awbCode": awb });
-    if (!order && shipment_id) order = await Order.findOne({ "shipments.shipmentId": String(shipment_id) });
-    if (!order && channel_order_id) {
-      const nativeOrderId = String(channel_order_id).split("-")[0];
-      if (nativeOrderId) order = await Order.findById(nativeOrderId).catch(() => null);
+
+    if (awb) {
+      order = await Order.findOne({ "shipments.awbCode": awb });
     }
 
-    if (!order) return res.json({ success: true, message: "Order not found" });
+    if (!order && shipment_id) {
+      order = await Order.findOne({ "shipments.shipmentId": String(shipment_id) });
+    }
+
+    if (!order && channel_order_id) {
+      const nativeOrderId = String(channel_order_id).split("-")[0];
+      if (nativeOrderId) {
+        order = await Order.findById(nativeOrderId).catch(() => null);
+      }
+    }
+
+    if (!order) {
+      console.warn(`⚠️ No order found for webhook`);
+      return res.json({ success: true, message: "Order not found but webhook received" });
+    }
+
+    console.log(`✅ Order matched: ${order._id}`);
 
     const statusMap = {
       "PICKED UP": "pickup_scheduled",
@@ -923,23 +944,28 @@ router.post("/shiprocket-logistics-webhook", async (req, res) => {
       "CANCELLED": "cancelled",
       "UNDELIVERED": "cancelled",
     };
+
     const mappedStatus = statusMap[String(current_status || "").toUpperCase()] || "created";
 
     order.shipments = (order.shipments || []).map((s) => {
-      const obj = s.toObject ? s.toObject() : s;
-      if (obj.awbCode === awb || obj.shipmentId === String(shipment_id)) {
+      const shipmentObj = s.toObject ? s.toObject() : s;
+      if (shipmentObj.awbCode === awb || shipmentObj.shipmentId === String(shipment_id)) {
         return {
-          ...obj,
+          ...shipmentObj,
           status: mappedStatus,
-          trackingUrl: awb ? `https://www.shiprocket.in/tracking?awb=${awb}` : obj.trackingUrl,
+          trackingUrl: awb ? `https://www.shiprocket.in/tracking?awb=${awb}` : shipmentObj.trackingUrl,
         };
       }
-      return obj;
+      return shipmentObj;
     });
 
-    if (mappedStatus === "delivered") order.orderStatus = "Delivered";
-    else if (mappedStatus === "in_transit") order.orderStatus = "Shipped";
-    else if (mappedStatus === "cancelled") order.orderStatus = "Cancelled";
+    if (mappedStatus === "delivered") {
+      order.orderStatus = "Delivered";
+    } else if (mappedStatus === "in_transit") {
+      order.orderStatus = "Shipped";
+    } else if (mappedStatus === "cancelled") {
+      order.orderStatus = "Cancelled";
+    }
 
     order.statusUpdatedAt = new Date();
     order.statusHistory = order.statusHistory || [];
@@ -951,157 +977,228 @@ router.post("/shiprocket-logistics-webhook", async (req, res) => {
     });
 
     await order.save();
+
+    console.log(`✅ Order ${order._id} updated → ${order.orderStatus} (${mappedStatus})`);
+
     res.json({ success: true, orderId: order._id });
   } catch (err) {
-    console.error("❌ Logistics webhook error:", err);
+    console.error("❌ Shiprocket Logistics webhook error:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
 // ============================================
-// FASTrr CHECKOUT — CONFIRM (FROM FRONTEND)
+// FASTrr CHECKOUT — CONFIRM (from frontend)
+// ✅ FIX: Detect COD, apply ₹100 + 5%, keep paymentStatus Pending for COD
 // ============================================
 router.post("/shiprocket-confirm", async (req, res) => {
   try {
-    const { orderId, shiprocketPaymentId, shiprocketOrderId, status } = req.body;
-    if (!orderId) return res.status(400).json({ success: false, message: "orderId required" });
+    const { orderId, shiprocketPaymentId, shiprocketOrderId, status, paymentMethod, isCOD } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: "orderId required" });
+    }
 
     const order = await Order.findById(orderId);
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
-
-    if (order.orderStatus !== "PENDING_PAYMENT") {
-      return res.json({ success: true, order, alreadyProcessed: true });
+    if (!order) {
+      return res.status(404).json({ success: false, message: "Order not found" });
     }
 
     if (status === "success") {
-      order.paymentStatus = "Paid";
-      order.paymentMethod = "Prepaid";
+      const codFlag =
+        isCOD === true ||
+        isCOD === "true" ||
+        String(paymentMethod || "").toUpperCase().includes("COD") ||
+        String(req.body.payment_method || "").toUpperCase().includes("COD");
+
+      if (codFlag) {
+        const cod = calculateCODCharges(order.subtotal || order.totalPrice || 0);
+        order.codCharges = cod.total;
+
+        const discount = Number(order.coupon?.discountAmount || 0);
+        const baseAfterDiscount = Number((order.subtotal - discount).toFixed(2));
+        order.totalPrice = Number((baseAfterDiscount + cod.total).toFixed(2));
+
+        order.paymentMethod = "COD";
+        order.paymentStatus = "Pending";
+        console.log(`💰 COD applied in confirm: ₹${cod.flat} + ₹${cod.percent} (5%) = ₹${cod.total} → total ₹${order.totalPrice}`);
+      } else {
+        order.paymentStatus = "Paid";
+        order.paymentMethod = paymentMethod || order.paymentMethod || "Prepaid";
+      }
+
       order.orderStatus = "Processing";
       order.shiprocketPaymentId = shiprocketPaymentId || null;
-      order.shiprocketOrderId = shiprocketOrderId || order.shiprocketOrderId;
+      order.shiprocketOrderId = shiprocketOrderId || order.shiprocketOrderId || null;
+
       order.statusUpdatedAt = new Date();
       order.statusHistory = order.statusHistory || [];
       order.statusHistory.push({
         status: "Processing",
         updatedAt: new Date(),
         updatedBy: null,
-        note: "Payment confirmed via frontend /shiprocket-confirm",
+        note: codFlag
+          ? `COD order confirmed (Total: ₹${order.totalPrice}, COD charges: ₹${order.codCharges})`
+          : `Paid via ${order.paymentMethod}`,
       });
 
-      await order.save();
-
-      res.json({ success: true, order });
-
-      (async () => {
-        try {
-          for (const item of order.items) {
-            if (item.variantId) {
-              await Product.updateOne(
-                { _id: item.productId, "variants._id": item.variantId },
-                { $inc: { "variants.$.stock": -item.quantity } }
-              );
-            } else {
-              await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.quantity } });
-            }
-          }
-          await Cart.findOneAndDelete({ guestId: order.guestId });
-          await pushOrderToShiprocket(order);
-          await sendOrderEmails(order);
-        } catch (bgErr) {
-          console.error("❌ Background confirm error:", bgErr);
+      for (const item of order.items) {
+        if (item.variantId) {
+          await Product.updateOne(
+            { _id: item.productId, "variants._id": item.variantId },
+            { $inc: { "variants.$.stock": -item.quantity } }
+          );
+        } else {
+          await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.quantity } });
         }
-      })();
-      return;
+      }
+
+      await Cart.findOneAndDelete({ guestId: order.guestId });
+      await order.save();
+      await pushOrderToShiprocket(order);
     } else {
       order.paymentStatus = "Failed";
       order.orderStatus = "Cancelled";
       await order.save();
-      return res.json({ success: true, order });
     }
+
+    res.json({ success: true, order });
   } catch (err) {
+    console.error("Confirm error:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
 // ============================================
-// GET SINGLE ORDER (Full Info + GA4 Flag)
-// ============================================
-router.get("/single/:orderId", async (req, res) => {
-  try {
-    const order = await Order.findById(req.params.orderId).lean();
-    if (!order) return res.status(404).json({ message: "Order not found" });
-
-    const itemsWithVendor = await Promise.all(
-      (order.items || []).map(async (item) => {
-        if (item.company && item.company !== "N/A") return item;
-        if (!item.vendorId) return item;
-        try {
-          const vendor = await Vendor.findById(item.vendorId).select("company name").lean();
-          return {
-            ...item,
-            company: vendor?.company || vendor?.name || "N/A",
-          };
-        } catch (e) {
-          return item;
-        }
-      })
-    );
-
-    const isConfirmed =
-      order.orderStatus !== "PENDING_PAYMENT" &&
-      order.orderStatus !== "Cancelled" &&
-      (order.paymentStatus === "Paid" || order.paymentMethod === "COD");
-
-    res.json({
-      ...order,
-      items: itemsWithVendor,
-      shouldTrackPurchase: isConfirmed && !order.ga4PurchaseSent,
-    });
-  } catch (err) {
-    res.status(500).json({ message: "Server error" });
-  }
-});
-
-// ============================================
-// MARK GA4 PURCHASE AS SENT
-// ============================================
-router.post("/mark-purchase-sent/:orderId", async (req, res) => {
-  try {
-    await Order.findByIdAndUpdate(req.params.orderId, { $set: { ga4PurchaseSent: true } });
-    res.json({ success: true });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// ============================================
-// GET ORDERS BY GUEST / USER
+// GET ORDERS BY GUEST — FILTERED
 // ============================================
 router.get("/guest/:guestId", async (req, res) => {
   try {
     const filter = getVisibleOrdersFilter({ guestId: req.params.guestId });
     const orders = await Order.find(filter).sort({ createdAt: -1 });
+
+    console.log(`📋 Guest orders: ${orders.length} visible`);
     res.json(orders);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============================================
+// GET USER ORDERS — FILTERED
+// ============================================
+router.get("/user/:userId", async (req, res) => {
+  try {
+    const filter = getVisibleOrdersFilter({ userId: req.params.userId });
+    const orders = await Order.find(filter).sort({ createdAt: -1 });
+
+    console.log(`📋 User orders: ${orders.length} visible`);
+    res.json(orders);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============================================
+// GET SINGLE ORDER
+// ============================================
+router.get("/single/:orderId", async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    res.json(order);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 });
 
-router.get("/user/:userId", async (req, res) => {
+// ============================================
+// CHECK FASTRR COMPATIBILITY
+// ============================================
+router.post("/check-fastrr-compatibility", async (req, res) => {
   try {
-    const filter = getVisibleOrdersFilter({ userId: req.params.userId });
-    const orders = await Order.find(filter).sort({ createdAt: -1 });
-    res.json(orders);
+    const { cartItems } = req.body;
+
+    if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
+      return res.status(400).json({ compatible: false, reason: "Cart is empty" });
+    }
+
+    const BASE_URL = process.env.BACKEND_URL || "https://api.native91.com";
+    let apiProducts = [];
+
+    try {
+      const apiRes = await axios.get(`${BASE_URL}/api/v2/products?page=1&limit=500`, { timeout: 10000 });
+      apiProducts = apiRes.data?.data?.products || [];
+    } catch (apiErr) {
+      return res.status(500).json({ compatible: false, reason: "Fastrr catalog unavailable" });
+    }
+
+    for (const item of cartItems) {
+      let productName = (item.name || "").trim();
+
+      if (item.productId) {
+        try {
+          const product = await Product.findById(item.productId);
+          if (product) productName = (product.name || product.ProductName || productName).trim();
+        } catch (dbErr) {}
+      }
+
+      if (!productName) return res.json({ compatible: false, reason: "Product name missing" });
+
+      const lowerName = productName.toLowerCase();
+      const normalizedName = normalizeString(productName);
+
+      let matched = apiProducts.find((p) => (p.title || "").trim().toLowerCase() === lowerName);
+      if (!matched) matched = apiProducts.find((p) => normalizeString(p.title) === normalizedName);
+
+      if (!matched) {
+        return res.json({
+          compatible: false,
+          reason: `"${productName}" is not yet available for Fastrr checkout.`,
+          productName,
+        });
+      }
+    }
+
+    return res.json({ compatible: true });
+  } catch (error) {
+    return res.status(500).json({ compatible: false, reason: "Check failed", error: error.message });
+  }
+});
+
+// ============================================
+// FASTrr STATUS CHECK
+// ============================================
+router.get("/fastrr-status/:productId", async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.productId);
+    if (!product) return res.json({ synced: false, reason: "product_not_found" });
+
+    const BASE_URL = process.env.BACKEND_URL || "https://api.native91.com";
+    const apiRes = await axios.get(`${BASE_URL}/api/v2/products?limit=500`, { timeout: 10000 });
+    const apiProducts = apiRes.data?.data?.products || [];
+
+    const productName = (product.name || "").trim();
+    const normalizedDbName = normalizeString(productName);
+
+    const matched = apiProducts.find((p) => normalizeString(p.title) === normalizedDbName);
+
+    res.json({ synced: !!matched, productName, matchedTitle: matched?.title || null });
   } catch (err) {
-    res.status(500).json({ message: "Server error" });
+    console.error("Fastrr status check error:", err.message);
+    res.json({ synced: false, reason: "api_error", error: err.message });
   }
 });
 
 // ============================================
 // STANDARD PLACE ORDER (COD/PayU)
+// ✅ FIX: COD charges ₹100 + 5% on ORIGINAL subtotal
 // ============================================
 router.post("/place", async (req, res) => {
   const { guestId, shippingAddress, paymentMethod, couponCode } = req.body;
+
   if (!guestId || !shippingAddress) {
     return res.status(400).json({ success: false, message: "Incomplete data" });
   }
@@ -1114,25 +1211,44 @@ router.post("/place", async (req, res) => {
 
     const itemsWithVendorInfo = await Promise.all(
       cart.items.map(async (item) => {
-        const product = await findProductSafe(item.productId);
+        const product = await Product.findById(item.productId).populate({
+          path: "vendorId",
+          select: "company name email _id",
+        });
 
-        let company = product?.company || product?.vendorId?.company || item.company || "N/A";
-        let vendorId = product?.vendorId?._id || product?.vendorId || product?.vendor || null;
+        let company = null;
+        let vendorId = null;
 
+        if (product?.vendorId) {
+          vendorId = product.vendorId._id || product.vendorId;
+        }
+        if (!vendorId && product?.vendor) vendorId = product.vendor;
         if (!vendorId && item.company) {
           const v = await Vendor.findOne({ company: { $regex: new RegExp(`^${item.company}$`, "i") } });
           if (v) vendorId = v._id;
         }
 
+        if (product && product.company) company = product.company;
+        else if (product && product.vendorId && product.vendorId.company) company = product.vendorId.company;
+        else if (product && product.vendor) {
+          const vd = await Vendor.findById(product.vendor);
+          if (vd && vd.company) company = vd.company;
+        }
+        if (!company && vendorId) {
+          const v = await Vendor.findById(vendorId);
+          if (v && v.company) company = v.company;
+        }
+        if (!company && item.company) company = item.company;
+
         return {
-          productId: product?._id || item.productId,
+          productId: item.productId,
           name: item.name || product?.name || "Unknown Product",
           price: item.price || product?.price || 0,
           quantity: item.quantity || 1,
           stock: product?.stock || 0,
           image: item.variantImage || (Array.isArray(item.image) ? item.image[0] : item.image) || product?.image?.[0] || null,
           vendorId,
-          company,
+          company: company || "N/A",
           weight: product?.weight || 0.5,
           variantId: item.variantId || null,
           selectedColor: item.selectedColor || "",
@@ -1144,6 +1260,20 @@ router.post("/place", async (req, res) => {
         };
       })
     );
+
+    for (const item of itemsWithVendorInfo) {
+      const product = await Product.findById(item.productId);
+      if (!product) return res.status(404).json({ success: false, message: `Product not found: ${item.name}` });
+
+      if (item.variantId && product.variants?.length > 0) {
+        const variant = product.variants.id(item.variantId);
+        if (!variant || variant.stock < item.quantity) {
+          return res.status(400).json({ success: false, message: `Insufficient stock: ${product.name}` });
+        }
+      } else if (product.stock < item.quantity) {
+        return res.status(400).json({ success: false, message: `Insufficient stock: ${product.name}` });
+      }
+    }
 
     let subtotal = cart.items.reduce((a, i) => a + i.price * i.quantity, 0);
     let totalPrice = subtotal;
@@ -1180,6 +1310,17 @@ router.post("/place", async (req, res) => {
       } catch (couponError) {}
     }
 
+    // ============================================================
+    // ✅ COD CHARGES: ₹100 flat + 5% on ORIGINAL subtotal
+    // ============================================================
+    let codCharges = 0;
+    if ((paymentMethod || "COD").toUpperCase() === "COD") {
+      const cod = calculateCODCharges(subtotal);
+      codCharges = cod.total;
+      totalPrice = Number((totalPrice + codCharges).toFixed(2));
+      console.log(`💰 COD charges applied (on subtotal ₹${subtotal}): ₹${cod.flat} + ₹${cod.percent} (5%) = ₹${codCharges}`);
+    }
+
     const order = new Order({
       guestId,
       items: itemsWithVendorInfo.map((item) => ({
@@ -1205,6 +1346,7 @@ router.post("/place", async (req, res) => {
       paymentStatus: "Pending",
       subtotal,
       totalPrice,
+      codCharges,
       coupon: couponData,
       orderStatus: "Pending",
     });
@@ -1224,13 +1366,18 @@ router.post("/place", async (req, res) => {
 
     await Cart.findOneAndDelete({ guestId });
     await pushOrderToShiprocket(order);
-    await sendOrderEmails(order);
 
     res.json({
       success: true,
       message: "Order placed successfully",
       orderId: order._id,
-      order: { _id: order._id, subtotal: order.subtotal, totalPrice: order.totalPrice, coupon: order.coupon },
+      order: {
+        _id: order._id,
+        subtotal: order.subtotal,
+        codCharges: order.codCharges,
+        totalPrice: order.totalPrice,
+        coupon: order.coupon,
+      },
     });
   } catch (err) {
     console.error("Order placement error:", err);
