@@ -80,12 +80,7 @@ const plans = [
   },
 ];
 
-// const leftFeatures = [
-//   "Free onboarding",
-//   "No monthly subscription",
-//   "No commission",
-//   "Full access to the platform",
-// ];
+
 const Pricing = () => {
   return (
     <div>
@@ -98,18 +93,6 @@ const Pricing = () => {
           >
             <h1 className="pricing-title funnel-sans">Seller Pricing Plans</h1>
 
-            {/* <h3 className="pricing-subtitle">
-              Launch Offer:{" "}
-              <span className="">
-                <b>SEP & OCT 2026</b>
-              </span>
-            </h3>
-            <h4 className="pricing-subtitle">
-              Exclusive Founding Brand Offer: 100% Free in September &
-              October
-            </h4> */}
-
-            {/* <p className="pricing-subtitle">Curated • Premium • Seller First</p> */}
           </motion.div>
 
           <div className="row g-4">

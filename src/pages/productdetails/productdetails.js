@@ -1858,7 +1858,7 @@ const Productdetails = () => {
                 >
                   {String(product.company || "Brand Name")}
                 </div>
-                <div className="rating-row">
+                <div className="rating-row ">
                   <div className="stars">{renderStars(averageRating)}</div>
                   <span className="ms-2">
                     {averageRating.toFixed(1)} ({totalReviews} reviews)

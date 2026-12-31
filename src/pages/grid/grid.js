@@ -155,7 +155,7 @@ const CompanyLogo = ({ logoUrl, companyName }) => {
   }
 
   return (
-    <div className="brand-image-container mb-3">
+    <div className="brand-image-container-grid mb-3">
       <img
         src={fallbackUrl || logoUrl}
         alt={companyName}
@@ -602,7 +602,7 @@ const Grid = () => {
       />
       <Breadcrumb />
 
-      <div className="product-background lexend px-3 py-5">
+      <div className="product-background lexend px-3 py-2 py-md-5">
         <Container className="product-page">
           {categories.length > 0 && (
             <div className="category-description mb-4 p-4 rounded text-center">
@@ -1067,7 +1067,7 @@ const Grid = () => {
                                   />
                                 ))}
                               </div>
-                              <div className="product-price">
+                              <div className="product-price-grid">
                                 ₹{item.price.toLocaleString()}
                               </div>
                               {!outOfStock && (

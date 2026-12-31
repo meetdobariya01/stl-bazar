@@ -1,21 +1,16 @@
-
 import React, { useState, useEffect } from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  FaHeartBroken,
-  FaTrash,
-  FaShoppingCart,
-} from "react-icons/fa";
+import { FaHeartBroken, FaTrash, FaShoppingCart } from "react-icons/fa";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./wishlist.css";
+
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 import { useCart } from "../../context/CartContext";
 
-const API_URL =
-  process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
 const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
 
@@ -59,9 +54,7 @@ const getProductSlug = (item) => {
     item?.product?._slug ||
     item?.product?.productSlug;
 
-  if (savedSlug) {
-    return String(savedSlug).trim();
-  }
+  if (savedSlug) return String(savedSlug).trim();
 
   const productName =
     item?.name ||
@@ -92,12 +85,9 @@ const Wishlist = () => {
     try {
       setLoading(true);
 
-      const res = await axios.get(
-        `${API_URL}/wishlist/${guestId}`
-      );
+      const res = await axios.get(`${API_URL}/wishlist/${guestId}`);
 
       const items = res.data?.items || [];
-
       setWishlist(items);
     } catch (err) {
       console.error("Failed to fetch wishlist:", err);
@@ -116,17 +106,9 @@ const Wishlist = () => {
     const slug = getProductSlug(item);
 
     if (!slug) {
-      console.error(
-        "Product slug and product name are missing:",
-        item
-      );
+      console.error("Product slug and product name are missing:", item);
       return;
     }
-
-    console.log("Opening wishlist product:", {
-      name: item.name,
-      slug,
-    });
 
     navigate(`/product/${encodeURIComponent(slug)}`);
 
@@ -147,10 +129,7 @@ const Wishlist = () => {
       });
 
       setWishlist((prev) =>
-        prev.filter(
-          (item) =>
-            String(item.productId) !== String(productId)
-        )
+        prev.filter((item) => String(item.productId) !== String(productId)),
       );
     } catch (err) {
       console.error("Failed to remove wishlist item:", err);
@@ -179,31 +158,26 @@ const Wishlist = () => {
   };
 
   return (
-    <div>
+    <div className="wishlist-page">
       <Header />
 
-      <Container className="py-5 lexend">
+      <Container className="wishlist-container py-5 lexend">
         {loading ? (
-          <p className="text-center mt-5">
-            Loading wishlist...
-          </p>
+          <div className="wishlist-loading">
+            <p>Loading wishlist...</p>
+          </div>
         ) : (
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {wishlist.length === 0 ? (
               <motion.div
-                className="text-center py-5"
+                className="wishlist-empty text-center py-5"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <FaHeartBroken
-                  size={60}
-                  className="text-danger mb-3"
-                />
+                <FaHeartBroken size={60} className="text-danger mb-3" />
 
-                <h4 className="funnel-sans">
-                  Your wishlist is empty
-                </h4>
+                <h4 className="funnel-sans">Your wishlist is empty</h4>
 
                 <p className="funnel-sans">
                   Add items you love to see them here.
@@ -211,11 +185,11 @@ const Wishlist = () => {
               </motion.div>
             ) : (
               <div className="wishlist-wrapper">
+                {/* Wishlist Heading */}
                 <div className="wishlist-top">
                   <div>
                     <h1 className="wishlist-main-title funnel-sans">
-                      My Wishlist{" "}
-                      <span>({wishlist.length})</span>
+                      My Wishlist <span>({wishlist.length})</span>
                     </h1>
 
                     <p className="wishlist-subtitle funnel-sans">
@@ -224,25 +198,35 @@ const Wishlist = () => {
                   </div>
                 </div>
 
-                <Row className="g-4">
+                <Row className="wishlist-layout g-4">
+                  {/* Product Section */}
                   <Col lg={8}>
-                    {wishlist.map((item, index) => (
-                      <motion.div
-                        key={item.productId || index}
-                        layout
-                        initial={{ opacity: 0, y: 40 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
-                        className="wishlist-item-card"
-                      >
-                        <Row className="align-items-center">
-                          <Col md={3}>
+                    <Row className="wishlist-products-row g-3">
+                      {wishlist.map((item, index) => (
+                        <Col xs={6} sm={6} lg={4} key={item.productId || index}>
+                          <motion.div
+                            layout
+                            initial={{
+                              opacity: 0,
+                              y: 40,
+                            }}
+                            animate={{
+                              opacity: 1,
+                              y: 0,
+                            }}
+                            exit={{
+                              opacity: 0,
+                              scale: 0.9,
+                            }}
+                            transition={{
+                              duration: 0.4,
+                            }}
+                            className="wishlist-item-card h-100"
+                          >
+                            {/* Product Image */}
                             <div
                               className="wishlist-product-image"
-                              onClick={() =>
-                                handleProductClick(item)
-                              }
+                              onClick={() => handleProductClick(item)}
                               role="button"
                               tabIndex={0}
                               onKeyDown={(e) => {
@@ -254,20 +238,29 @@ const Wishlist = () => {
                               <img
                                 src={formatImage(item.image)}
                                 alt={item.name || "Product"}
+                                loading="lazy"
                                 onError={(e) => {
                                   e.currentTarget.src =
                                     "/images/placeholder.png";
                                 }}
                               />
                             </div>
-                          </Col>
 
-                          <Col md={5}>
+                            {/* Remove Button */}
+                            <button
+                              type="button"
+                              className="wishlist-remove-btn"
+                              onClick={() => removeItem(item.productId)}
+                              aria-label="Remove from wishlist"
+                              title="Remove from wishlist"
+                            >
+                              <FaTrash />
+                            </button>
+
+                            {/* Product Details */}
                             <div className="wishlist-product-content">
                               <h3
-                                onClick={() =>
-                                  handleProductClick(item)
-                                }
+                                onClick={() => handleProductClick(item)}
                                 role="button"
                                 tabIndex={0}
                                 onKeyDown={(e) => {
@@ -279,73 +272,49 @@ const Wishlist = () => {
                                 {item.name}
                               </h3>
 
-                              {/* <p className="wishlist-brand">
-                                Premium Home Decor
-                              </p> */}
-
                               <h4>
                                 ₹
-                                {Number(
-                                  item.price || 0
-                                ).toLocaleString("en-IN")}
+                                {Number(item.price || 0).toLocaleString(
+                                  "en-IN",
+                                )}
                               </h4>
-
-                              {/* <div className="wishlist-meta">
-                                <span>Handcrafted</span>
-                                <span>Premium Quality</span>
-                              </div> */}
-
-                                {/* <div className="wishlist-stock">
-                                  <span className="stock-dot"></span>
-                                  In stock
-                                </div> */}
                             </div>
-                          </Col>
 
-                          <Col md={4}>
+                            {/* Product Actions */}
                             <div className="wishlist-action-area">
-                              <button
-                                type="button"
-                                className="wishlist-remove-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeItem(item.productId);
-                                }}
-                              >
-                                <FaTrash />
-                              </button>
-
                               <Button
                                 className="wishlist-cart-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  addToCart(item);
-                                }}
+                                onClick={() => addToCart(item)}
                               >
-                                <FaShoppingCart className="me-2" />
-                                Add to Cart
+                                <FaShoppingCart />
+                                <span>Add to Cart</span>
                               </Button>
 
                               <Button
                                 className="wishlist-view-btn"
-                                onClick={() =>
-                                  handleProductClick(item)
-                                }
+                                onClick={() => handleProductClick(item)}
                               >
                                 View Product
                               </Button>
                             </div>
-                          </Col>
-                        </Row>
-                      </motion.div>
-                    ))}
+                          </motion.div>
+                        </Col>
+                      ))}
+                    </Row>
                   </Col>
 
+                  {/* Wishlist Sidebar */}
                   <Col lg={4}>
                     <motion.div
                       className="wishlist-sidebar"
-                      initial={{ opacity: 0, x: 40 }}
-                      animate={{ opacity: 1, x: 0 }}
+                      initial={{
+                        opacity: 0,
+                        x: 40,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        x: 0,
+                      }}
                     >
                       <div className="wishlist-summary-card">
                         <h4>Wishlist Summary</h4>
@@ -355,31 +324,27 @@ const Wishlist = () => {
 
                           <div>
                             <h5>{wishlist.length} Items</h5>
-                            <p>
-                              All your favorite picks in one place.
-                            </p>
+
+                            <p>All your favorite picks in one place.</p>
                           </div>
                         </div>
 
                         <div className="wishlist-feature">
                           <h6>Easy Access</h6>
-                          <p>
-                            View and manage your saved products anytime.
-                          </p>
+
+                          <p>View and manage your saved products anytime.</p>
                         </div>
 
                         <div className="wishlist-feature">
                           <h6>Quick Shopping</h6>
-                          <p>
-                            Add your favorite products directly to cart.
-                          </p>
+
+                          <p>Add your favorite products directly to cart.</p>
                         </div>
 
                         <div className="wishlist-feature">
                           <h6>Premium Collection</h6>
-                          <p>
-                            Save luxury handcrafted products you love.
-                          </p>
+
+                          <p>Save luxury handcrafted products you love.</p>
                         </div>
                       </div>
                     </motion.div>

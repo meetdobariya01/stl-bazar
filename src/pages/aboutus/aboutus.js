@@ -281,7 +281,7 @@ const Aboutus = () => {
 
           <div className="row mt-5 g-0 shadow-lg overflow-hidden rounded">
             <motion.div
-              className="col-lg-6 dark-panel p-5 d-flex align-items-center"
+              className="col-lg-6 dark-panel p-2 p-md-5 d-flex align-items-center"
               initial={{ opacity: 0, x: -100 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
