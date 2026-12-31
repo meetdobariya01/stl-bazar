@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useParams, useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, Button, Form, Badge } from "react-bootstrap";
+import {
+  Container,
+  Row,
+  Col,
+  Card,
+  Button,
+  Form,
+  Badge,
+} from "react-bootstrap";
 import { motion } from "framer-motion";
 import {
   FaStar,
@@ -24,39 +32,9 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import JsonLd from "../../components/JsonLd";
 import { listingSchema } from "../../utils/schema";
 import MetaTags from "../../components/MetaTags";
-import SEO_DATA from "./categorySeo";
-
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const VENDOR_BEND_URL = "https://api-vendor.native91.com";
 const ADMIN_CATEGORY_API = "https://api-admin.native91.com/api/category";
-
-// ============================================================
-// SEO LOOKUP (case-insensitive by category path)
-// ============================================================
-
-const SEO_BY_LOWER = Object.fromEntries(
-  Object.entries(SEO_DATA).map(([k, v]) => [k.toLowerCase(), v])
-);
-
-const getCategorySeo = (categoryName) => {
-  if (!categoryName || categoryName === "All") {
-    return {
-      title: "Shop All Categories | Native91",
-      description:
-        "Explore curated products across all categories from premium Indian brands on Native91.",
-    };
-  }
-
-  const key = `/category/${encodeURIComponent(categoryName)}`;
-  const found = SEO_BY_LOWER[key.toLowerCase()];
-
-  if (found) return found;
-
-  return {
-    title: `${categoryName} | Native91`,
-    description: `Shop ${categoryName} from premium Indian brands on Native91.`,
-  };
-};
 
 // Inline SVG placeholder (never fails, works offline)
 const PLACEHOLDER_IMG =
@@ -90,6 +68,7 @@ const cleanSubcategoryName = (name) => {
     .trim();
 };
 
+// ✅ Trimmed trailing spaces from paths
 const CATEGORY_HERO_DATA = {
   "beauty & wellness": {
     copy: "Thoughtful care from Indian brands, chosen to make everyday rituals feel a little more special.",
@@ -108,7 +87,7 @@ const CATEGORY_HERO_DATA = {
   },
   "gifts & hampers": {
     copy: "Make every occasion more meaningful with considered gifts and thoughtfully curated hampers.",
-    desktopImg: "/images/gifts-hampers-desktop.webp",
+    desktopImg: "/images/gifts-hampers-desktop.webp", // ✅ removed trailing space
     mobileImg: "/images/gifts-hampers-mobile.webp",
   },
   "handmade home decor": {
@@ -150,11 +129,12 @@ const DEFAULT_HERO_DATA = {
 };
 
 const CategoryProducts = () => {
-  const { pathname, search } = useLocation();
+  const { pathname, search } = useLocation(); // 🆕 Added 'search' from useLocation
   const { categoryName: categorySlug, subCategoryName: subCategorySlug } =
     useParams();
   const navigate = useNavigate();
 
+  // 🆕 Extract Search Query from URL
   const queryParams = new URLSearchParams(search);
   const searchQuery = queryParams.get("q") || queryParams.get("search") || "";
 
@@ -221,7 +201,7 @@ const CategoryProducts = () => {
     setFilteredProducts([]);
     setLoading(true);
     setResolvingNames(true);
-  }, [categorySlug, subCategorySlug, searchQuery]);
+  }, [categorySlug, subCategorySlug, searchQuery]); // 🆕 Added searchQuery dependency
 
   useEffect(() => {
     const resolveSlugs = async () => {
@@ -242,7 +222,7 @@ const CategoryProducts = () => {
         if (!matchedCat) {
           const decoded = decodeURIComponent(categorySlug);
           matchedCat = cats.find(
-            (c) => c.name.toLowerCase() === decoded.toLowerCase()
+            (c) => c.name.toLowerCase() === decoded.toLowerCase(),
           );
         }
 
@@ -253,7 +233,7 @@ const CategoryProducts = () => {
           if (subCategorySlug && matchedCat.subcategories) {
             let matchedSub = matchedCat.subcategories.find(
               (sc) =>
-                createSlug(cleanSubcategoryName(sc.name)) === subCategorySlug
+                createSlug(cleanSubcategoryName(sc.name)) === subCategorySlug,
             );
 
             if (!matchedSub) {
@@ -261,7 +241,7 @@ const CategoryProducts = () => {
               matchedSub = matchedCat.subcategories.find(
                 (sc) =>
                   cleanSubcategoryName(sc.name).toLowerCase() ===
-                  decodedSub.toLowerCase()
+                  decodedSub.toLowerCase(),
               );
             }
 
@@ -298,6 +278,8 @@ const CategoryProducts = () => {
     resolveSlugs();
   }, [categorySlug, subCategorySlug]);
 
+  // 🆕 UPDATED FETCH LOGIC
+  // 🆕 UPDATED FETCH LOGIC
   useEffect(() => {
     if (resolvingNames) return;
     if (!decodedCategory) return;
@@ -308,31 +290,37 @@ const CategoryProducts = () => {
       try {
         const params = {};
 
+        // 🆕 FIX 1: Only send category if it's NOT "All"
         if (decodedCategory && decodedCategory !== "All") {
           params.category = decodedCategory;
         }
 
+        // 🆕 FIX 2: Only send subcategory if it actually exists
         if (decodedSubCategory) {
           params.subcategory = decodedSubCategory;
         }
 
+        // 🆕 FIX 3: Send Search Query as 'q'
         if (searchQuery) {
           params.q = searchQuery;
         }
 
-        console.log("API Request Params:", params);
+        console.log("API Request Params:", params); // Check console to verify 'q' is sent
 
+        // Send params to backend
         const response = await axios.get(`${API_URL}/products`, { params });
 
         let allProducts = response.data || [];
 
+        // Fallback frontend filter for Subcategory (safety net)
         if (decodedSubCategory) {
           const targetSub = decodedSubCategory.toLowerCase().trim();
           allProducts = allProducts.filter((p) => {
             const allSubs = [];
             if (p.subCategory) allSubs.push(p.subCategory);
             if (p.subcategory) allSubs.push(p.subcategory);
-            if (Array.isArray(p.subCategories)) allSubs.push(...p.subCategories);
+            if (Array.isArray(p.subCategories))
+              allSubs.push(...p.subCategories);
             if (Array.isArray(p.subcategories))
               allSubs.push(...p.subcategories);
             if (
@@ -351,13 +339,14 @@ const CategoryProducts = () => {
           });
         }
 
+        // 🆕 Frontend Safety Net for Search (if backend fails to filter, filter here)
         if (searchQuery) {
           const lowerQ = searchQuery.toLowerCase();
           allProducts = allProducts.filter(
             (p) =>
               (p.name && p.name.toLowerCase().includes(lowerQ)) ||
               (p.company && p.company.toLowerCase().includes(lowerQ)) ||
-              (p.category && p.category.toLowerCase().includes(lowerQ))
+              (p.category && p.category.toLowerCase().includes(lowerQ)),
           );
         }
 
@@ -395,8 +384,8 @@ const CategoryProducts = () => {
           try {
             const subRes = await axios.get(
               `${API_URL}/categories/${encodeURIComponent(
-                cat.name
-              )}/subcategories`
+                cat.name,
+              )}/subcategories`,
             );
             if (subRes.data && subRes.data.subCategories) {
               const cleanedSubs = subRes.data.subCategories
@@ -424,8 +413,8 @@ const CategoryProducts = () => {
     if (selectedCategories.length > 0) {
       filtered = filtered.filter((p) =>
         selectedCategories.some(
-          (cat) => p.category && p.category.toLowerCase() === cat.toLowerCase()
-        )
+          (cat) => p.category && p.category.toLowerCase() === cat.toLowerCase(),
+        ),
       );
     }
 
@@ -452,7 +441,7 @@ const CategoryProducts = () => {
           .filter(Boolean);
 
         return selectedSubCategories.some((selectedSub) =>
-          cleanSubs.includes(cleanSubcategoryName(selectedSub).toLowerCase())
+          cleanSubs.includes(cleanSubcategoryName(selectedSub).toLowerCase()),
         );
       });
     }
@@ -466,14 +455,10 @@ const CategoryProducts = () => {
           filtered = filtered.filter((p) => p.price >= 500 && p.price <= 1000);
           break;
         case "1000-2000":
-          filtered = filtered.filter(
-            (p) => p.price >= 1000 && p.price <= 2000
-          );
+          filtered = filtered.filter((p) => p.price >= 1000 && p.price <= 2000);
           break;
         case "2000-5000":
-          filtered = filtered.filter(
-            (p) => p.price >= 2000 && p.price <= 5000
-          );
+          filtered = filtered.filter((p) => p.price >= 2000 && p.price <= 5000);
           break;
         case "above-5000":
           filtered = filtered.filter((p) => p.price > 5000);
@@ -491,7 +476,9 @@ const CategoryProducts = () => {
     }
 
     if (selectedRating > 0) {
-      filtered = filtered.filter((p) => (p.averageRating || 0) >= selectedRating);
+      filtered = filtered.filter(
+        (p) => (p.averageRating || 0) >= selectedRating,
+      );
     }
 
     setFilteredProducts(filtered);
@@ -511,14 +498,14 @@ const CategoryProducts = () => {
       case "alphabetical-a-z":
         return sorted.sort((a, b) =>
           (a.name?.toLowerCase() || "").localeCompare(
-            b.name?.toLowerCase() || ""
-          )
+            b.name?.toLowerCase() || "",
+          ),
         );
       case "alphabetical-z-a":
         return sorted.sort((a, b) =>
           (b.name?.toLowerCase() || "").localeCompare(
-            a.name?.toLowerCase() || ""
-          )
+            a.name?.toLowerCase() || "",
+          ),
         );
       case "price-low-high":
         return sorted.sort((a, b) => a.price - b.price);
@@ -526,17 +513,17 @@ const CategoryProducts = () => {
         return sorted.sort((a, b) => b.price - a.price);
       case "newest":
         return sorted.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
       case "rating":
         return sorted.sort(
-          (a, b) => (b.averageRating || 0) - (a.averageRating || 0)
+          (a, b) => (b.averageRating || 0) - (a.averageRating || 0),
         );
       default:
         return sorted.sort((a, b) =>
           (a.name?.toLowerCase() || "").localeCompare(
-            b.name?.toLowerCase() || ""
-          )
+            b.name?.toLowerCase() || "",
+          ),
         );
     }
   };
@@ -577,7 +564,7 @@ const CategoryProducts = () => {
       alert(
         `Only ${item.stock} item${
           item.stock === 1 ? "" : "s"
-        } available in stock.`
+        } available in stock.`,
       );
       return;
     }
@@ -615,7 +602,7 @@ const CategoryProducts = () => {
       console.error("Error adding to cart:", error);
       alert(
         error.response?.data?.message ||
-          "Failed to add to cart. Please try again."
+          "Failed to add to cart. Please try again.",
       );
     } finally {
       setIsAddingToCart((prev) => ({ ...prev, [item._id]: false }));
@@ -643,7 +630,9 @@ const CategoryProducts = () => {
     setSelectedSubCategories(newSubs);
 
     if (newSubs.length === 1) {
-      navigate(`/category/${createSlug(decodedCategory)}/${createSlug(cleanSub)}`);
+      navigate(
+        `/category/${createSlug(decodedCategory)}/${createSlug(cleanSub)}`,
+      );
       setShowMobileFilters(false);
     } else if (newSubs.length > 1) {
       navigate(`/category/${createSlug(decodedCategory)}`);
@@ -701,7 +690,10 @@ const CategoryProducts = () => {
 
   const categorySubCategories = getCategorySubCategories();
 
-  const activeCategoryKey = decodedCategory ? decodedCategory.toLowerCase() : "";
+  // ✅ FIX #1: show the category hero even on subcategory pages
+  const activeCategoryKey = decodedCategory
+    ? decodedCategory.toLowerCase()
+    : "";
   const isSpecificCategory = activeCategoryKey !== "all";
 
   const currentHeroData =
@@ -709,37 +701,11 @@ const CategoryProducts = () => {
       ? CATEGORY_HERO_DATA[activeCategoryKey]
       : DEFAULT_HERO_DATA;
 
+  // ✅ FIX #3: single reusable onError handler for hero images
   const handleHeroError = (e) => {
     e.target.onerror = null;
     e.target.src = PLACEHOLDER_IMG;
   };
-
-  // ============================================================
-  // SEO (category page only)
-  // ============================================================
-
-  const categorySeo = getCategorySeo(decodedCategory);
-
-  // For MetaTags: use SEO_DATA title/description when on a category page
-  // without subcategory or search. Subcategory/search pages fall back.
-  const isCategoryLanding = !decodedSubCategory && !searchQuery;
-
-  const metaTitle = isCategoryLanding
-    ? categorySeo.title
-    : decodedSubCategory
-      ? `${decodedSubCategory} - ${decodedCategory} | Native91`
-      : `Search: "${searchQuery}" | Native91`;
-
-  const metaDescription = isCategoryLanding
-    ? categorySeo.description
-    : decodedSubCategory
-      ? `Shop ${decodedSubCategory} in ${decodedCategory} on Native91 – delivery across India.`
-      : `Search results for "${searchQuery}" on Native91.`;
-
-  // Visible H1: SEO title on category landing, existing text otherwise
-  const visibleHeading = searchQuery
-    ? `Search Results for "${searchQuery}"`
-    : decodedSubCategory || (isSpecificCategory ? categorySeo.title : decodedCategory);
 
   if (resolvingNames || loading) {
     return (
@@ -778,16 +744,15 @@ const CategoryProducts = () => {
         }
       />
       <MetaTags
-        title={metaTitle}
-        description={metaDescription}
+        title={`${decodedCategory} | Native91`}
+        description={`Shop ${decodedCategory} from premium Indian brands on Native91.`}
         image={
           sortedProducts[0]?.image || "https://native91.com/images/native.png"
         }
-        url={`https://native91.com/category/${encodeURIComponent(
-          decodedCategory
-        )}`}
+        url={`https://native91.com/category/${encodeURIComponent(decodedCategory)}`}
       />
       <section className="beauty-hero-section">
+        {/* DESKTOP HERO */}
         <div className="beauty-hero-desktop">
           <img
             src={currentHeroData.desktopImg}
@@ -812,6 +777,7 @@ const CategoryProducts = () => {
           </Container>
         </div>
 
+        {/* MOBILE HERO */}
         <div className="beauty-hero-mobile">
           <img
             src={currentHeroData.mobileImg}
@@ -841,7 +807,11 @@ const CategoryProducts = () => {
           <div className="category-hero-section">
             <Container>
               <div className="hero-content text-center">
-                <h1 className="hero-title funnel-sans">{visibleHeading}</h1>
+                <h1 className="hero-title funnel-sans">
+                  {searchQuery
+                    ? `Search Results for "${searchQuery}"`
+                    : decodedSubCategory || decodedCategory}
+                </h1>
                 {decodedSubCategory && !searchQuery && (
                   <p className="hero-breadcrumb">
                     <span
@@ -1048,11 +1018,7 @@ const CategoryProducts = () => {
                     onClick={() => {
                       if (decodedSubCategory) {
                         navigate(
-                          `/category/${createSlug(
-                            decodedCategory
-                          )}?subcategory=${encodeURIComponent(
-                            decodedSubCategory
-                          )}`
+                          `/category/${createSlug(decodedCategory)}?subcategory=${encodeURIComponent(decodedSubCategory)}`,
                         );
                       } else {
                         navigate(`/category/${createSlug(decodedCategory)}`);
@@ -1123,7 +1089,9 @@ const CategoryProducts = () => {
                                   handleToggleWishlist(e, item._id)
                                 }
                                 style={{
-                                  cursor: isToggling ? "not-allowed" : "pointer",
+                                  cursor: isToggling
+                                    ? "not-allowed"
+                                    : "pointer",
                                 }}
                               >
                                 {isToggling ? (

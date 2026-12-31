@@ -717,7 +717,7 @@ const handleLogout = async () => {
     if (item.kind === "product") {
       navigate(`/product/${createSlug(item.data.name)}`);
     } else if (item.kind === "brand") {
-      navigate(`/products/company/${createSlug(item.data.name)}`);
+      navigate(`/company/${createSlug(item.data.name)}`);
     } else if (item.kind === "category") {
       navigate(`/category/${createSlug(item.data.name)}`);
     }
