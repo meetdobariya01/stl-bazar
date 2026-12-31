@@ -19,3 +19,4 @@ export default function JsonLd({ id, data }) {
 
   return null;
 }
+

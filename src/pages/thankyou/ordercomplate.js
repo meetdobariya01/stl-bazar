@@ -17,7 +17,11 @@ import {
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 
-const API_BASE = process.env.REACT_APP_API_URL || "https://api.native91.com";
+// ✅ FIX: Ensure /api prefix is included exactly once
+const RAW_API_BASE = process.env.REACT_APP_API_URL || "https://api.native91.com";
+const API_BASE = RAW_API_BASE.endsWith("/api")
+  ? RAW_API_BASE
+  : `${RAW_API_BASE.replace(/\/$/, "")}/api`;
 
 const features = [
   {
@@ -108,7 +112,7 @@ const Ordercomplate = () => {
         // 1. If Fastrr redirected with ost=SUCCESS, confirm payment on backend
         if (ost === "SUCCESS") {
           try {
-            await axios.post(`${API_BASE}/orders/shiprocket-confirm`, {
+            await axios.post(`${API_BASE}/order/shiprocket-confirm`, {
               orderId,
               shiprocketOrderId: oid || null,
               status: "success",
@@ -118,8 +122,8 @@ const Ordercomplate = () => {
           }
         }
 
-        // 2. Fetch full order details (includes vendor company + shouldTrackPurchase)
-        const res = await axios.get(`${API_BASE}/orders/single/${orderId}`);
+        // 2. Fetch full order details
+        const res = await axios.get(`${API_BASE}/order/single/${orderId}`);
         if (!cancelled) setOrder(res.data);
       } catch (err) {
         console.error("Order fetch failed:", err);
@@ -149,7 +153,7 @@ const Ordercomplate = () => {
 
     pushPurchase(order);
 
-    axios.post(`${API_BASE}/orders/mark-purchase-sent/${order._id}`).catch(() => {});
+    axios.post(`${API_BASE}/order/mark-purchase-sent/${order._id}`).catch(() => {});
   }, [order]);
 
   return (
@@ -160,7 +164,6 @@ const Ordercomplate = () => {
         <img src="./images/order-complete.png" alt="Thank You Banner" />
       </section>
 
-      {/* ---------- FULL ORDER SUMMARY ---------- */}
       {orderId && (
         <section className="order-summary-section py-4">
           <Container>
@@ -203,7 +206,7 @@ const Ordercomplate = () => {
                       <br />
                       {order.shippingAddress.country}
                       <br />
-                       {order.shippingAddress.phone}
+                      {order.shippingAddress.phone}
                       <br />
                       {order.shippingAddress.email}
                     </p>

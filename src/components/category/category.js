@@ -18,7 +18,7 @@ const CATEGORY_ORDER = [
   "Jewellery & Accessories",
   "Gifts & Hampers",
   "Handmade Home Decor",
-  "Ethnic Fashion",
+  "Fashion",
   "Sustainable Lifestyle",
   "Kids Fashion & Toys",
   "Pet Care",

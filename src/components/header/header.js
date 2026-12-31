@@ -38,7 +38,7 @@ const HEADER_CATEGORIES = [
   "Organic Food & Healthy Snacks",
   "Jewellery & Accessories",
   "Handmade Home Decor",
-  "Ethnic Fashion",
+  "Fashion",
   "Kids Fashion & Toys",
 ];
 
@@ -50,8 +50,8 @@ const MOBILE_CATEGORY_ORDER = [
   "Gifts & Hampers",
   "Handmade Home Decor",
   "Home Decor & Handmade Living",
-  "Ethnic Fashion",
-  "Ethnic Wear & Fashion",
+  "Fashion",
+  "Wear & Fashion",
   "Sustainable Lifestyle",
   "Sustainable Living",
   "Kids Fashion & Toys",
@@ -717,7 +717,7 @@ const handleLogout = async () => {
     if (item.kind === "product") {
       navigate(`/product/${createSlug(item.data.name)}`);
     } else if (item.kind === "brand") {
-      navigate(`/products/company/${createSlug(item.data.name)}`);
+      navigate(`/company/${createSlug(item.data.name)}`);
     } else if (item.kind === "category") {
       navigate(`/category/${createSlug(item.data.name)}`);
     }

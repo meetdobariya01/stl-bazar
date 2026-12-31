@@ -1,12 +1,11 @@
 // BackEnd/utils/googleProductFeed.js
 // Generates Google Merchant Center RSS 2.0 XML from Native91 Product docs.
-// Field mapping verified against BackEnd/Router/routerproduct.js
 
 const VENDOR_IMAGE_BASE = "https://api-vendor.native91.com";
-const ADMIN_IMAGE_BASE  = "https://api-admin.native91.com";
-const SITE_BASE         = "https://native91.com";
+const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
+const SITE_BASE = "https://native91.com";
 
-// --- XML escaping ---
+// ---------------- XML escaping ----------------
 function xmlEsc(v) {
   if (v === null || v === undefined) return "";
   return String(v)
@@ -17,15 +16,12 @@ function xmlEsc(v) {
     .replace(/'/g, "&apos;");
 }
 
-// --- Strip HTML tags + decode common entities from descriptions ---
+// ---------------- Strip HTML / entities from descriptions ----------------
 function stripHtml(input) {
   if (!input) return "";
   let s = String(input);
-  // Replace block-level tags with spaces so words don't glue together
   s = s.replace(/<\s*(br|\/p|\/div|\/li)\s*\/?>/gi, " ");
-  // Remove all remaining tags
   s = s.replace(/<[^>]*>/g, "");
-  // Decode common entities
   s = s
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -33,11 +29,10 @@ function stripHtml(input) {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'");
-  // Collapse whitespace
   return s.replace(/\s+/g, " ").trim();
 }
 
-// --- Same logic as routerproduct.js getFullImageUrl ---
+// ---------------- Image URL resolution ----------------
 function getFullImageUrl(image) {
   if (!image) return "";
   let img = image;
@@ -53,7 +48,6 @@ function getFullImageUrl(image) {
   return `${VENDOR_IMAGE_BASE}${imgStr}`;
 }
 
-// --- Collect all product images into a clean array of absolute HTTPS URLs ---
 function collectImages(product) {
   const out = [];
   const raw = product.image;
@@ -69,7 +63,7 @@ function collectImages(product) {
   return [...new Set(out)];
 }
 
-// --- Effective stock: mirrors your formatProduct logic ---
+// ---------------- Effective stock ----------------
 function effectiveStock(product) {
   const topStock =
     typeof product.stockQuantity === "number"
@@ -80,7 +74,6 @@ function effectiveStock(product) {
   const reserved = product.reservedStock || 0;
   let top = Math.max(0, topStock - reserved);
 
-  // If top-level stock is 0 but variants have stock, sum them
   if (top === 0 && Array.isArray(product.variants) && product.variants.length) {
     top = product.variants.reduce(
       (sum, v) => sum + Math.max(0, (v.stock || 0) - (v.reservedStock || 0)),
@@ -90,45 +83,89 @@ function effectiveStock(product) {
   return top;
 }
 
-// --- Product link (OPTION A: use _id) ---
-// If you chose B (slug from name), swap to:
-//   const slug = (product.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-//   return `${SITE_BASE}/product/${slug}`;
-function productLink(product) {
-  return `${SITE_BASE}/product/${product._id.toString()}`;
+// ---------------- Slug + link ----------------
+function productSlug(product) {
+  const base = product.name || product.ProductName || product._id.toString();
+  return String(base)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-// --- One <item> block ---
-function buildItem(product) {
-  const images   = collectImages(product);
-  if (images.length === 0) return ""; // skip products with no valid image
+function productLink(product) {
+  return `${SITE_BASE}/product/${productSlug(product)}`;
+}
 
-  const id          = product.sku && String(product.sku).trim()
-                        ? String(product.sku).trim()
-                        : product._id.toString();
-  const title       = product.name || product.ProductName || "Unnamed Product";
-  const description = stripHtml(product.description) || title;
-  const link        = productLink(product);
-  const priceNum    = Number(product.price || 0);
-  if (!Number.isFinite(priceNum) || priceNum <= 0) return ""; // skip invalid price
+// ---------------- Google category mapping ----------------
+const CATEGORY_TO_GOOGLE = {
+  "organic food": "Food, Beverages & Tobacco > Food Items",
+  "healthy snacks": "Food, Beverages & Tobacco > Food Items",
+  "handmade home decor": "Home & Garden > Decor",
+  "home decor": "Home & Garden > Decor",
+  "jewellery": "Apparel & Accessories > Jewelry",
+  "jewelry": "Apparel & Accessories > Jewelry",
+  "gifts & hampers": "Home & Garden > Decor",
+  "gifts and hampers": "Home & Garden > Decor",
+  "beauty & wellness": "Health & Beauty > Personal Care",
+  "beauty and wellness": "Health & Beauty > Personal Care",
+  "kids fashion & toys": "Baby & Toddler > Toys",
+  "kids fashion and toys": "Baby & Toddler > Toys",
+  "sustainable lifestyle": "Home & Garden > Household Supplies",
+};
 
-  const priceStr    = `${priceNum.toFixed(2)} INR`;
-  const stock       = effectiveStock(product);
+function guessGoogleCategory(category = "") {
+  const key = String(category).toLowerCase().trim();
+  for (const [k, v] of Object.entries(CATEGORY_TO_GOOGLE)) {
+    if (key.includes(k)) return v;
+  }
+  return "";
+}
+
+function normalizeProductType(t = "") {
+  return String(t).replace(/jewelry/gi, "Jewellery");
+}
+
+// ---------------- Description fallback ----------------
+function baseDescription(product) {
+  const title = product.name || product.ProductName || "Product";
+  const brand = product.company || "Native91";
+  const desc = stripHtml(product.description);
+  if (desc && desc.length >= 80) return desc;
+  return `${title} from ${brand}. Handcrafted and curated on Native91. ${desc || ""}`.trim();
+}
+
+// ---------------- Shipping ----------------
+function shippingXml() {
+  return `      <g:shipping><g:country>IN</g:country><g:service>Standard</g:service><g:price>0.00 INR</g:price></g:shipping>`;
+}
+
+// ---------------- Single item builder ----------------
+function buildSingleItem({
+  id,
+  groupId,
+  title,
+  description,
+  link,
+  images,
+  price,
+  stock,
+  brand,
+  productType,
+  googleCategory,
+  color,
+  size,
+}) {
+  const priceStr = `${Number(price).toFixed(2)} INR`;
   const availability = stock > 0 ? "in_stock" : "out_of_stock";
-  const brand       = product.company || "Native91";
-  const productType = product.category || "";
-  const gtin        = product.gtin ? String(product.gtin).trim() : "";
-  const mpn         = product.mpn  ? String(product.mpn).trim()  : "";
-  const identifierExists = gtin || mpn ? "yes" : "no";
-
   const extraImages = images
-    .slice(1, 11) // Google allows up to 10 additional
+    .slice(1, 11)
     .map((u) => `      <g:additional_image_link>${xmlEsc(u)}</g:additional_image_link>`)
     .join("\n");
 
   return `
     <item>
       <g:id>${xmlEsc(id)}</g:id>
+      ${groupId ? `<g:item_group_id>${xmlEsc(groupId)}</g:item_group_id>\n      ` : ""}<g:sku>${xmlEsc(id)}</g:sku>
       <g:title>${xmlEsc(title)}</g:title>
       <g:description>${xmlEsc(description)}</g:description>
       <g:link>${xmlEsc(link)}</g:link>
@@ -137,12 +174,98 @@ ${extraImages ? extraImages + "\n" : ""}      <g:price>${xmlEsc(priceStr)}</g:pr
       <g:availability>${availability}</g:availability>
       <g:brand>${xmlEsc(brand)}</g:brand>
       <g:condition>new</g:condition>
-      <g:identifier_exists>${identifierExists}</g:identifier_exists>
-${gtin ? `      <g:gtin>${xmlEsc(gtin)}</g:gtin>\n` : ""}${mpn ? `      <g:mpn>${xmlEsc(mpn)}</g:mpn>\n` : ""}      <g:product_type>${xmlEsc(productType)}</g:product_type>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>${xmlEsc(productType)}</g:product_type>
+${googleCategory ? `      <g:google_product_category>${xmlEsc(googleCategory)}</g:google_product_category>\n` : ""}${color ? `      <g:color>${xmlEsc(color)}</g:color>\n` : ""}${size ? `      <g:size>${xmlEsc(size)}</g:size>\n` : ""}${shippingXml()}
     </item>`;
 }
 
-// --- Full RSS document ---
+// ---------------- Variant expansion ----------------
+function buildVariantItems(product) {
+  const images = collectImages(product);
+  if (images.length === 0) return [];
+
+  const productId = product._id.toString();
+  const link = productLink(product);
+  const priceNum = Number(product.price || 0);
+  const brand = product.company || "Native91";
+  const productType = normalizeProductType(product.category || "");
+  const googleCategory = guessGoogleCategory(product.category || "");
+  const description = baseDescription(product);
+
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+
+  if (variants.length === 0) {
+    if (!Number.isFinite(priceNum) || priceNum <= 0) return [];
+    return [
+      buildSingleItem({
+        id: productId,
+        title: product.name || product.ProductName || "Unnamed Product",
+        description,
+        link,
+        images,
+        price: priceNum,
+        stock: effectiveStock(product),
+        brand,
+        productType,
+        googleCategory,
+      }),
+    ];
+  }
+
+  const groupId = `grp-${productId}`;
+
+  return variants
+    .map((v, idx) => {
+      const variantId = v._id ? v._id.toString() : `${productId}-v${idx}`;
+      const vPrice = Number(v.price || product.price || 0);
+      if (!Number.isFinite(vPrice) || vPrice <= 0) return null;
+
+      const vStock = Math.max(0, (v.stock || 0) - (v.reservedStock || 0));
+      const vTitle =
+        [product.name || product.ProductName, v.color, v.size]
+          .filter(Boolean)
+          .join(" - ") || `Variant ${idx + 1}`;
+
+      let vImages = images;
+      if (v.image) {
+        const raw = typeof v.image === "object" && v.image.src ? v.image.src : v.image;
+        const vImg = getFullImageUrl(raw);
+        if (vImg) vImages = [vImg, ...images.filter((i) => i !== vImg)];
+      }
+
+      const vDescription = [
+        description,
+        v.color ? `Colour: ${v.color}.` : "",
+        v.size ? `Size: ${v.size}.` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      return buildSingleItem({
+        id: variantId,
+        groupId,
+        title: vTitle,
+        description: vDescription,
+        link,
+        images: vImages,
+        price: vPrice,
+        stock: vStock,
+        brand,
+        productType,
+        googleCategory,
+        color: v.color || "",
+        size: v.size || "",
+      });
+    })
+    .filter(Boolean);
+}
+
+function buildItem(product) {
+  return buildVariantItems(product).join("\n");
+}
+
+// ---------------- Full RSS document ----------------
 function buildRssXml({ title, description, products }) {
   const items = products.map(buildItem).filter(Boolean).join("\n");
 

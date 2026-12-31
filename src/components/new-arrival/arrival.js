@@ -11,13 +11,6 @@ const OLD_IMAGE_BASE_URL = "https://native91.com";
 const ADMIN_IMAGE_BASE_URL = "https://api-admin.native91.com";
 const VENDOR_IMAGE_BASE_URL = "https://api-vendor.native91.com";
 
-// ✅ NGO detection (only used for the star)
-const isNgoCompany = (brand) =>
-  brand?.companyType?.toUpperCase() === "NGO" ||
-  brand?.isNgoCompany === true ||
-  brand?.isNgoFounder === true ||
-  (brand?.plan && String(brand.plan).toLowerCase() === "founding");
-
 const Arrival = () => {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,9 +36,10 @@ const Arrival = () => {
   /* ========================================= FETCH BRANDS ========================================= */
   useEffect(() => {
     fetchAllBrands();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* ========================================= IMAGE HELPER (FORCE ADMIN URL) ========================================= */
+  /* ========================================= IMAGE HELPER ========================================= */
   const getImageUrl = (logo) => {
     if (!logo) return null;
 
@@ -54,6 +48,7 @@ const Arrival = () => {
     if (typeof image === "object" && image !== null) {
       if (image.image) image = image.image;
       else if (image.url) image = image.url;
+      else if (image.path) image = image.path;
     }
 
     if (!image || typeof image !== "string") return null;
@@ -69,58 +64,72 @@ const Arrival = () => {
 
     if (s.startsWith("http://") || s.startsWith("https://")) return s;
     if (s.startsWith("/images")) return `${ADMIN_IMAGE_BASE_URL}${s}`;
-    if (s.startsWith("/uploads") || s.startsWith("/public"))
-      return `${ADMIN_IMAGE_BASE_URL}${s}`;
+    if (s.startsWith("/uploads") || s.startsWith("/public")) return `${ADMIN_IMAGE_BASE_URL}${s}`;
     if (s.startsWith("images/")) return `${OLD_IMAGE_BASE_URL}/${s}`;
 
     return `${ADMIN_IMAGE_BASE_URL}/uploads/${s}`;
   };
 
-  /* ========================================= FETCH ALL BRANDS (WITH PRODUCTS FILTER) ========================================= */
+  /* ========================================= FETCH ALL BRANDS WITH PRODUCTS ========================================= */
   const fetchAllBrands = async () => {
     try {
       setLoading(true);
 
-      // 1️⃣ બધી કંપનીઓ લાવો
+      // 1. Fetch all companies
       const companiesRes = await axios.get(`${API_URL}/companies`);
-      const fetchedBrands = companiesRes.data.companies || [];
-      console.log("✅ Brands fetched:", fetchedBrands.length);
+      const fetchedBrands = companiesRes.data.companies || companiesRes.data || [];
+      console.log("Brands fetched:", fetchedBrands.length);
 
-      // 2️⃣ બધા પ્રોડક્ટ્સ લાવો
+      // 2. Fetch all products
       let allProducts = [];
       try {
         const productsRes = await axios.get(`${API_URL}/products`);
-        allProducts = productsRes.data || [];
-        console.log("✅ Products fetched:", allProducts.length);
+        allProducts = productsRes.data?.products || productsRes.data || [];
+        console.log("Products fetched:", allProducts.length);
       } catch (prodErr) {
-        console.warn(
-          "⚠️ Products fetch failed, showing all brands:",
-          prodErr.message,
-        );
+        console.warn("Products fetch failed, showing all brands:", prodErr.message);
       }
 
-      // 3️⃣ જે કંપનીઓમાં પ્રોડક્ટ છે તેમનું Set બનાવો (lowercase + trim)
-      const companiesWithProducts = new Set(
-        allProducts
-          .map((p) => (p.company || "").trim().toLowerCase())
-          .filter(Boolean),
-      );
+      // 3. Build sets of company IDs and names that have products
+      const companyIdsWithProducts = new Set();
+      const companyNamesWithProducts = new Set();
 
-      // 4️⃣ ફક્ત એવી કંપનીઓ રાખો જેમાં પ્રોડક્ટ છે
-      //    (NGO હોય કે સામાન્ય — બંનેને 0 products હોય તો hide કરો)
+      allProducts.forEach((p) => {
+        if (p.companyId) companyIdsWithProducts.add(String(p.companyId));
+
+        if (p.company && typeof p.company === "object") {
+          if (p.company._id) companyIdsWithProducts.add(String(p.company._id));
+          if (p.company.name) {
+            companyNamesWithProducts.add(p.company.name.trim().toLowerCase());
+          }
+        }
+
+        if (typeof p.company === "string") {
+          companyNamesWithProducts.add(p.company.trim().toLowerCase());
+        }
+      });
+
+      console.log("IDs with products:", companyIdsWithProducts.size);
+      console.log("Names with products:", companyNamesWithProducts.size);
+
+      // 4. Filter brands that have products (match by ID OR name)
       const filteredBrands = fetchedBrands.filter((brand) => {
         const brandName = (brand.name || "").trim().toLowerCase();
         if (!brandName) return false;
 
-        // જો products API ફેલ થયું હોય, તો બધી બ્રાન્ડ દેખાડો
         if (allProducts.length === 0) return true;
 
-        return companiesWithProducts.has(brandName);
+        const brandId = String(brand._id || "");
+        return (
+          companyIdsWithProducts.has(brandId) ||
+          companyNamesWithProducts.has(brandName)
+        );
       });
 
-      console.log("✅ Brands with products:", filteredBrands.length);
+      console.log("Brands with products:", filteredBrands.length);
+      console.log("Matched brand names:", filteredBrands.map((b) => b.name));
 
-      // 5️⃣ ફોર્મેટ કરો
+      // 5. Format brands
       const formattedBrands = filteredBrands.map((brand) => {
         const logoUrl = getImageUrl(brand.logo);
         return {
@@ -128,13 +137,12 @@ const Arrival = () => {
           name: brand.name,
           logo: logoUrl || null,
           hasValidLogo: !!logoUrl,
-          isNGO: isNgoCompany(brand),
         };
       });
 
       setBrands(formattedBrands);
     } catch (error) {
-      console.error("❌ Error fetching brands:", error);
+      console.error("Error fetching brands:", error);
       setBrands([]);
     } finally {
       setLoading(false);
@@ -232,7 +240,10 @@ const Arrival = () => {
     const currentX = e.clientX;
     const currentTime = performance.now();
 
-    if (lastMouseXRef.current === null || lastMouseTimeRef.current === null) {
+    if (
+      lastMouseXRef.current === null ||
+      lastMouseTimeRef.current === null
+    ) {
       lastMouseXRef.current = currentX;
       lastMouseTimeRef.current = currentTime;
       return;
@@ -382,13 +393,6 @@ const Arrival = () => {
                   onClick={() => handleBrandClick(brand.name)}
                 >
                   <div className="logo-premium">
-                    {/* ✅ NGO STAR ON LOGO */}
-                    {brand.isNGO && (
-                      <span className="ngo-star-logo" title="NGO Partner">
-                        ★
-                      </span>
-                    )}
-
                     {brand.hasValidLogo && brand.logo ? (
                       <img
                         src={brand.logo}
@@ -404,9 +408,7 @@ const Arrival = () => {
                           } else {
                             e.currentTarget.style.display = "none";
                             const parent = e.currentTarget.parentElement;
-                            const fallback = parent.querySelector(
-                              ".brand-name-fallback",
-                            );
+                            const fallback = parent.querySelector(".brand-name-fallback");
                             if (fallback) {
                               fallback.style.display = "flex";
                             }
@@ -427,23 +429,7 @@ const Arrival = () => {
                   </div>
 
                   <div className="info-premium text-center">
-                    <h6 className="name-premium">
-                      {brand.name}
-                      {/* ✅ NGO STAR NEXT TO NAME */}
-                      {brand.isNGO && (
-                        <span
-                          className="ngo-star-name"
-                          title="NGO"
-                          style={{
-                            color: "#D4AF37",
-                            marginLeft: "6px",
-                            fontSize: "16px",
-                          }}
-                        >
-                          ★
-                        </span>
-                      )}
-                    </h6>
+                    <h6 className="name-premium">{brand.name}</h6>
                     <Button
                       variant="link"
                       className="shop-premium"

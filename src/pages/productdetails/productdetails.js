@@ -55,6 +55,7 @@ import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ReletedProduct from "../../components/reletedproduct/reletedproduct";
 import JsonLd from "../../components/JsonLd";
 import MetaTags from "../../components/MetaTags";
+import { PRODUCT_SEO } from "./productSeo";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
 const COUPON_API_URL =
@@ -62,6 +63,19 @@ const COUPON_API_URL =
 const VENDOR_IMAGE_BASE = "https://api-vendor.native91.com";
 const ADMIN_IMAGE_BASE = "https://api-admin.native91.com";
 const ENC_PREFIX = "ENC:";
+
+// Public placeholder that ALWAYS resolves (inline SVG data URI)
+const PLACEHOLDER_IMAGE =
+  "data:image/svg+xml;base64," +
+  btoa(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+      <rect width="600" height="600" fill="#f3f4f6"/>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+            font-family="Arial, sans-serif" font-size="22" fill="#9ca3af">
+        Image unavailable
+      </text>
+    </svg>`
+  );
 
 // ============================================================
 // 🔓 DECODE HELPERS
@@ -84,11 +98,39 @@ const decodeEncodedPath = (encoded) => {
   }
 };
 
-// ✅ RICH TEXT RENDERER
 const RichText = ({ html, className = "" }) => {
   if (!html) return null;
   return (
     <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+  );
+};
+
+// ✅ FallbackImage: Tries each URL in `candidates` in order.
+// Shows PLACEHOLDER_IMAGE only if all fail.
+const FallbackImage = ({ candidates, alt = "", style, className }) => {
+  const list =
+    Array.isArray(candidates) && candidates.length > 0
+      ? candidates
+      : [PLACEHOLDER_IMAGE];
+  const [idx, setIdx] = useState(0);
+
+  // Reset when candidate list changes (e.g. variant switch)
+  useEffect(() => {
+    setIdx(0);
+  }, [list.join("|")]);
+
+  const src = list[Math.min(idx, list.length - 1)];
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      style={style}
+      className={className}
+      onError={() => {
+        if (idx < list.length - 1) setIdx(idx + 1);
+      }}
+    />
   );
 };
 
@@ -103,12 +145,7 @@ const getStockStatus = (stock) => {
   if (!stock && stock !== 0)
     return { label: "In Stock", color: "success", icon: "✅", canAdd: true };
   if (stock === 0)
-    return {
-      label: "Out of Stock",
-      color: "danger",
-      icon: "❌",
-      canAdd: false,
-    };
+    return { label: "Out of Stock", color: "danger", icon: "❌", canAdd: false };
   if (stock <= 5)
     return {
       label: `Only ${stock} left! Hurry!`,
@@ -117,18 +154,8 @@ const getStockStatus = (stock) => {
       canAdd: true,
     };
   if (stock <= 10)
-    return {
-      label: `Only ${stock} left`,
-      color: "info",
-      icon: "📦",
-      canAdd: true,
-    };
-  return {
-    label: `${stock} in stock`,
-    color: "success",
-    icon: "✅",
-    canAdd: true,
-  };
+    return { label: `Only ${stock} left`, color: "info", icon: "📦", canAdd: true };
+  return { label: `${stock} in stock`, color: "success", icon: "✅", canAdd: true };
 };
 
 const formatSizeWeight = (product) => {
@@ -168,13 +195,11 @@ const parseDispatchToDays = (text) => {
       display: `${rangeMatch[1]}–${rangeMatch[2]} days`,
     };
   }
-
   const singleDayMatch = t.match(/(\d+)\s*day/);
   if (singleDayMatch) {
     const d = parseInt(singleDayMatch[1]);
     return { min: d, max: d, display: `${d} day${d > 1 ? "s" : ""}` };
   }
-
   const weekRangeMatch = t.match(/(\d+)\s*[-–to]+\s*(\d+)\s*week/);
   if (weekRangeMatch) {
     const wMin = parseInt(weekRangeMatch[1]) * 7;
@@ -185,44 +210,33 @@ const parseDispatchToDays = (text) => {
       display: `${weekRangeMatch[1]}–${weekRangeMatch[2]} weeks`,
     };
   }
-
   const weekMatch = t.match(/(\d+)\s*week/);
   if (weekMatch) {
     const w = parseInt(weekMatch[1]);
     const days = w * 7;
-    return {
-      min: days,
-      max: days,
-      display: `${w} week${w > 1 ? "s" : ""}`,
-    };
+    return { min: days, max: days, display: `${w} week${w > 1 ? "s" : ""}` };
   }
-
   return { min: 3, max: 5, display: text };
 };
 
 const getShippingDisplay = (product) => {
   if (!product) return null;
-
   let dispatchRaw = product.shippingTime || "";
   if (dispatchRaw === "Custom" && product.customShippingTime) {
     dispatchRaw = product.customShippingTime;
   }
   if (!dispatchRaw) dispatchRaw = "1 week";
-
   const dispatchParsed = parseDispatchToDays(dispatchRaw);
-
   const transitMin = product.estimatedDeliveryDays?.min || 3;
   const transitMax = product.estimatedDeliveryDays?.max || 5;
   const transitDisplay =
     transitMin === transitMax
       ? `${transitMin} days`
       : `${transitMin}–${transitMax} days`;
-
   const totalMin = dispatchParsed.min + transitMin;
   const totalMax = dispatchParsed.max + transitMax;
   const totalDisplay =
     totalMin === totalMax ? `${totalMin} days` : `${totalMin}–${totalMax} days`;
-
   const charge = product.shippingCharge || 0;
   const isFree =
     product.isFreeShipping !== undefined ? product.isFreeShipping : true;
@@ -289,7 +303,8 @@ const normalizeVariants = (product) => {
       let imageArr = [];
       if (Array.isArray(v.images) && v.images.length > 0) {
         imageArr = v.images.filter(Boolean);
-      } else if (v.image) {
+      }
+      if (imageArr.length === 0 && v.image) {
         imageArr = [v.image];
       }
 
@@ -448,6 +463,159 @@ const Productdetails = () => {
     };
   }, []);
 
+  // ============================================================
+  // ✅ CASCADING IMAGE URL BUILDER
+  // Returns an ordered array of candidate URLs. The <FallbackImage>
+  // walks this array on error until one loads or we hit placeholder.
+  // ============================================================
+  const buildImageCandidates = useCallback((image) => {
+    if (!image) return [PLACEHOLDER_IMAGE];
+
+    let img = image;
+    if (Array.isArray(image)) {
+      if (image.length === 0) return [PLACEHOLDER_IMAGE];
+      img = image[0];
+    }
+    let imgStr = String(img).trim();
+    if (!imgStr) return [PLACEHOLDER_IMAGE];
+
+    // Decode ENC:… prefixed paths
+    if (imgStr.startsWith(ENC_PREFIX)) {
+      const decoded = decodeEncodedPath(imgStr);
+      if (!decoded) return [PLACEHOLDER_IMAGE];
+      imgStr = decoded;
+    } else {
+      const decoded = decodeEncodedPath(imgStr);
+      if (decoded) imgStr = decoded;
+    }
+
+    // Absolute URL — only one candidate (plus placeholder as last resort)
+    if (imgStr.startsWith("http://") || imgStr.startsWith("https://")) {
+      return [imgStr, PLACEHOLDER_IMAGE];
+    }
+
+    const clean = imgStr.replace(/^\/+/, "");
+    const candidates = [];
+
+    if (
+      clean.startsWith("uploads/") ||
+      clean.startsWith("images/") ||
+      clean.startsWith("public/") ||
+      clean.startsWith("videos/")
+    ) {
+      candidates.push(`${VENDOR_IMAGE_BASE}/${clean}`);
+      candidates.push(`${ADMIN_IMAGE_BASE}/${clean}`);
+    } else {
+      // Bare filename like "PH-TOS-WH-V0GS_1.jpg" — probe common folders
+      candidates.push(`${VENDOR_IMAGE_BASE}/uploads/${clean}`);
+      candidates.push(`${VENDOR_IMAGE_BASE}/public/${clean}`);
+      candidates.push(`${VENDOR_IMAGE_BASE}/images/${clean}`);
+      candidates.push(`${ADMIN_IMAGE_BASE}/uploads/${clean}`);
+    }
+
+    candidates.push(PLACEHOLDER_IMAGE);
+    return candidates;
+  }, []);
+
+  // Backwards-compatible single-URL helper
+  const getImageUrl = useCallback(
+    (image) => buildImageCandidates(image)[0],
+    [buildImageCandidates]
+  );
+
+  const getVideoUrl = useCallback((video) => {
+    if (!video) return null;
+
+    let vid = video;
+    if (Array.isArray(video)) {
+      if (video.length === 0) return null;
+      vid = video[0];
+    }
+    let vidStr = String(vid).trim();
+    if (!vidStr) return null;
+
+    if (vidStr.startsWith(ENC_PREFIX)) {
+      const decoded = decodeEncodedPath(vidStr);
+      if (!decoded) return null;
+      vidStr = decoded;
+    } else {
+      const decoded = decodeEncodedPath(vidStr);
+      if (decoded) vidStr = decoded;
+    }
+
+    if (vidStr.startsWith("http://") || vidStr.startsWith("https://"))
+      return vidStr;
+
+    const clean = vidStr.replace(/^\/+/, "");
+    if (
+      clean.startsWith("uploads/") ||
+      clean.startsWith("videos/") ||
+      clean.startsWith("public/")
+    ) {
+      return `${VENDOR_IMAGE_BASE}/${clean}`;
+    }
+    return `${VENDOR_IMAGE_BASE}/uploads/${clean}`;
+  }, []);
+
+  const getVariantImageCandidates = useCallback(
+    (imagePath) => buildImageCandidates(imagePath),
+    [buildImageCandidates]
+  );
+
+  // Returns ARRAY OF CANDIDATE ARRAYS: [[url1,url2,...], [url1,...]]
+  const getAllImageCandidatesFromProduct = useCallback(
+    (product) => {
+      if (!product) return [[PLACEHOLDER_IMAGE]];
+
+      const rawImages = [];
+      if (Array.isArray(product.image) && product.image.length > 0) {
+        rawImages.push(...product.image);
+      } else if (typeof product.image === "string" && product.image.trim()) {
+        rawImages.push(product.image);
+      }
+
+      if (rawImages.length === 0) {
+        const fallbackFields = ["images", "productImages", "gallery"];
+        for (const field of fallbackFields) {
+          if (Array.isArray(product[field]) && product[field].length > 0) {
+            rawImages.push(...product[field]);
+            break;
+          } else if (
+            typeof product[field] === "string" &&
+            product[field].trim()
+          ) {
+            rawImages.push(product[field]);
+            break;
+          }
+        }
+      }
+
+      const candidates = rawImages
+        .filter((img) => img && typeof img === "string" && img.trim())
+        .map((img) => buildImageCandidates(img));
+
+      return candidates.length > 0 ? candidates : [[PLACEHOLDER_IMAGE]];
+    },
+    [buildImageCandidates]
+  );
+
+  const getAllVideosFromProduct = useCallback(
+    (product) => {
+      if (!product) return [];
+      const raw = [];
+      if (Array.isArray(product.videos) && product.videos.length > 0) {
+        raw.push(...product.videos);
+      } else if (typeof product.videos === "string" && product.videos.trim()) {
+        raw.push(product.videos);
+      }
+      return raw
+        .filter((v) => v && typeof v === "string" && v.trim())
+        .map((v) => getVideoUrl(v))
+        .filter(Boolean);
+    },
+    [getVideoUrl]
+  );
+
   const fetchBrandDetails = useCallback(async (companyName) => {
     if (!companyName) return;
     setBrandLoading(true);
@@ -463,10 +631,11 @@ const Productdetails = () => {
       if (!logo || typeof logo !== "string") return null;
       if (logo.startsWith("http://") || logo.startsWith("https://"))
         return logo;
-      if (logo.startsWith("/images")) return `${ADMIN_IMAGE_BASE}${logo}`;
-      if (logo.startsWith("/uploads") || logo.startsWith("/public"))
-        return `${VENDOR_IMAGE_BASE}${logo}`;
-      return `${ADMIN_IMAGE_BASE}/uploads/${logo}`;
+      const clean = logo.replace(/^\/+/, "");
+      if (clean.startsWith("images/")) return `${ADMIN_IMAGE_BASE}/${clean}`;
+      if (clean.startsWith("uploads/") || clean.startsWith("public/"))
+        return `${VENDOR_IMAGE_BASE}/${clean}`;
+      return `${ADMIN_IMAGE_BASE}/uploads/${clean}`;
     };
 
     try {
@@ -686,117 +855,32 @@ const Productdetails = () => {
     }
   }, [product]);
 
-  const getImageUrl = useCallback((image) => {
-    if (!image) return "/images/placeholder.png";
+  const fetchReviews = async (productId) => {
+    try {
+      const id = productId || product?._id;
+      if (!id) return;
+      const response = await axios.get(`${API_URL}/products/${id}/reviews`);
 
-    let img = image;
-    if (Array.isArray(image)) {
-      if (image.length === 0) return "/images/placeholder.png";
-      img = image[0];
+      const reviewsData = response.data.reviews || [];
+      const sanitizedReviews = reviewsData.map((review) => ({
+        _id: String(review._id || ""),
+        userName: String(review.userName || "Anonymous"),
+        rating: typeof review.rating === "number" ? review.rating : 0,
+        review: String(review.review || ""),
+        createdAt: review.createdAt || new Date().toISOString(),
+      }));
+
+      setReviews(sanitizedReviews);
+      setAverageRating(response.data.averageRating || 0);
+      setTotalReviews(response.data.totalReviews || 0);
+    } catch (err) {
+      setReviews([]);
+      setAverageRating(0);
+      setTotalReviews(0);
     }
-    let imgStr = String(img).trim();
-    if (!imgStr) return "/images/placeholder.png";
+  };
 
-    const decoded = decodeEncodedPath(imgStr);
-    if (decoded) imgStr = decoded;
 
-    if (imgStr.startsWith("http://") || imgStr.startsWith("https://"))
-      return imgStr;
-    if (imgStr.startsWith("/uploads")) return `${VENDOR_IMAGE_BASE}${imgStr}`;
-    if (imgStr.startsWith("/images")) return `${VENDOR_IMAGE_BASE}${imgStr}`;
-
-    if (!imgStr.startsWith("/")) {
-      return `${VENDOR_IMAGE_BASE}/uploads/${imgStr}`;
-    }
-
-    return `${VENDOR_IMAGE_BASE}${imgStr}`;
-  }, []);
-
-  const getVideoUrl = useCallback((video) => {
-    if (!video) return null;
-
-    let vid = video;
-    if (Array.isArray(video)) {
-      if (video.length === 0) return null;
-      vid = video[0];
-    }
-    let vidStr = String(vid).trim();
-    if (!vidStr) return null;
-
-    const decoded = decodeEncodedPath(vidStr);
-    if (decoded) vidStr = decoded;
-
-    if (vidStr.startsWith("http://") || vidStr.startsWith("https://"))
-      return vidStr;
-    if (vidStr.startsWith("/uploads")) return `${VENDOR_IMAGE_BASE}${vidStr}`;
-    if (vidStr.startsWith("/videos")) return `${VENDOR_IMAGE_BASE}${vidStr}`;
-    if (!vidStr.startsWith("/")) return `${VENDOR_IMAGE_BASE}/uploads/${vidStr}`;
-    return `${VENDOR_IMAGE_BASE}${vidStr}`;
-  }, []);
-
-  const getVariantImageUrl = useCallback(
-    (imagePath) => {
-      if (!imagePath) return "/images/placeholder.png";
-      return getImageUrl(imagePath);
-    },
-    [getImageUrl]
-  );
-
-  const getAllImagesFromProduct = useCallback(
-    (product) => {
-      if (!product) return ["/images/placeholder.png"];
-
-      const rawImages = [];
-      if (Array.isArray(product.image) && product.image.length > 0) {
-        rawImages.push(...product.image);
-      } else if (typeof product.image === "string" && product.image.trim()) {
-        rawImages.push(product.image);
-      }
-
-      if (rawImages.length === 0) {
-        const fallbackFields = ["images", "productImages", "gallery"];
-        for (const field of fallbackFields) {
-          if (Array.isArray(product[field]) && product[field].length > 0) {
-            rawImages.push(...product[field]);
-            break;
-          } else if (
-            typeof product[field] === "string" &&
-            product[field].trim()
-          ) {
-            rawImages.push(product[field]);
-            break;
-          }
-        }
-      }
-
-      const validImages = rawImages
-        .filter((img) => img && typeof img === "string" && img.trim())
-        .map((img) => getImageUrl(img));
-
-      if (validImages.length === 0) {
-        validImages.push("/images/placeholder.png");
-      }
-      return validImages;
-    },
-    [getImageUrl]
-  );
-
-  const getAllVideosFromProduct = useCallback(
-    (product) => {
-      if (!product) return [];
-      const raw = [];
-      if (Array.isArray(product.videos) && product.videos.length > 0) {
-        raw.push(...product.videos);
-      } else if (typeof product.videos === "string" && product.videos.trim()) {
-        raw.push(product.videos);
-      }
-      return raw
-        .filter((v) => v && typeof v === "string" && v.trim())
-        .map((v) => getVideoUrl(v))
-        .filter(Boolean);
-    },
-    [getVideoUrl]
-  );
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -850,14 +934,15 @@ const Productdetails = () => {
         const normalizedVariants = normalizeVariants(foundProduct);
         setVariants(normalizedVariants);
 
-        const allImages = getAllImagesFromProduct(foundProduct);
-        setProductImages(allImages);
-        setOriginalProductImages(allImages);
-        if (allImages.length > 0) {
-          setActiveImg(allImages[0]);
+        // ✅ use candidate arrays
+        const allImageCandidates = getAllImageCandidatesFromProduct(foundProduct);
+        setProductImages(allImageCandidates);
+        setOriginalProductImages(allImageCandidates);
+        if (allImageCandidates.length > 0) {
+          setActiveImg(allImageCandidates[0][0]);
           setCurrentImageIndex(0);
         } else {
-          setActiveImg("/images/placeholder.png");
+          setActiveImg(PLACEHOLDER_IMAGE);
         }
 
         await fetchReviews(foundProduct._id);
@@ -885,9 +970,10 @@ const Productdetails = () => {
       }
     };
     fetchProduct();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     slug,
-    getAllImagesFromProduct,
+    getAllImageCandidatesFromProduct,
     getAllVideosFromProduct,
     fetchWishlist,
     fetchBrandDetails,
@@ -906,31 +992,6 @@ const Productdetails = () => {
     };
     checkWishlist();
   }, [product, isInWishlist]);
-
-  const fetchReviews = async (productId) => {
-    try {
-      const id = productId || product?._id;
-      if (!id) return;
-      const response = await axios.get(`${API_URL}/products/${id}/reviews`);
-
-      const reviewsData = response.data.reviews || [];
-      const sanitizedReviews = reviewsData.map((review) => ({
-        _id: String(review._id || ""),
-        userName: String(review.userName || "Anonymous"),
-        rating: typeof review.rating === "number" ? review.rating : 0,
-        review: String(review.review || ""),
-        createdAt: review.createdAt || new Date().toISOString(),
-      }));
-
-      setReviews(sanitizedReviews);
-      setAverageRating(response.data.averageRating || 0);
-      setTotalReviews(response.data.totalReviews || 0);
-    } catch (err) {
-      setReviews([]);
-      setAverageRating(0);
-      setTotalReviews(0);
-    }
-  };
 
   const toggleWishlist = async () => {
     if (!product || isTogglingWishlist) return;
@@ -979,10 +1040,10 @@ const Productdetails = () => {
 
       setProductImages(originalProductImages);
       if (originalProductImages.length > 0) {
-        setActiveImg(originalProductImages[0]);
+        setActiveImg(originalProductImages[0][0]);
         setCurrentImageIndex(0);
       } else {
-        setActiveImg("/images/placeholder.png");
+        setActiveImg(PLACEHOLDER_IMAGE);
       }
       return;
     }
@@ -994,19 +1055,27 @@ const Productdetails = () => {
     setStock(variant.stock || 0);
     if (qty > variant.stock) setQty(Math.max(1, variant.stock));
 
-    const variantImages = (variant.images || []).map((img) =>
-      getVariantImageUrl(img)
-    );
+    // Build variant gallery using candidate arrays.
+    const variantImageCandidates = (variant.images || [])
+      .filter(Boolean)
+      .map((img) => getVariantImageCandidates(img));
 
-    if (variantImages.length > 0) {
-      setProductImages(variantImages);
-      setActiveImg(variantImages[0]);
+    if (variantImageCandidates.length > 0) {
+      setProductImages(variantImageCandidates);
+      setActiveImg(variantImageCandidates[0][0]);
+      setCurrentImageIndex(0);
+    } else if (variant.image) {
+      const single = getVariantImageCandidates(variant.image);
+      setProductImages([single]);
+      setActiveImg(single[0]);
       setCurrentImageIndex(0);
     } else {
       setProductImages(originalProductImages);
       if (originalProductImages.length > 0) {
-        setActiveImg(originalProductImages[0]);
+        setActiveImg(originalProductImages[0][0]);
         setCurrentImageIndex(0);
+      } else {
+        setActiveImg(PLACEHOLDER_IMAGE);
       }
     }
     setMediaMode("image");
@@ -1442,6 +1511,9 @@ const Productdetails = () => {
     );
   }
 
+  // =====================================
+  // PRODUCT PRICE AND STOCK FOR SEO
+  // =====================================
   const basePrice =
     selectedVariant && selectedVariant.price > 0
       ? selectedVariant.price
@@ -1520,31 +1592,94 @@ const Productdetails = () => {
     return undefined;
   })();
 
+  // =====================================
+  // DYNAMIC PRODUCT SEO
+  // =====================================
+  const seoData = PRODUCT_SEO[`/product/${slug}`];
+
+  const seoTitle =
+    seoData?.title ||
+    product?.metaTitle ||
+    `${product?.name || "Product"} | Buy Online | Native91`;
+
+  const cleanDescription = (value = "") =>
+    String(value)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const seoDescription = cleanDescription(
+    seoData?.description ||
+      product?.metaDescription ||
+      product?.shortDescription ||
+      product?.description ||
+      `Buy ${product?.name || "this product"} online at Native91.`
+  ).slice(0, 160);
+
+  const canonicalUrl = `https://native91.com/product/${slug}`;
+
+  const seoImage =
+    productImages
+      .map((arr) => arr.find((u) => typeof u === "string" && u.startsWith("https://")))
+      .find(Boolean) || "https://native91.com/images/native.png";
+
+  const seoKeywords = [
+    product?.name,
+    product?.company,
+    product?.category,
+    product?.subcategory,
+    "buy online",
+    "Native91",
+    "Indian brands",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  // =====================================
+  // PRODUCT STRUCTURED DATA (JSON-LD)
+  // =====================================
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
-    description: product.description
-      ? String(product.description).replace(/<[^>]*>/g, " ").trim()
-      : undefined,
-    image: productImages.filter(
-      (img) => typeof img === "string" && img.startsWith("https://")
+
+    name: product?.name || "Product",
+
+    description: cleanDescription(
+      seoData?.description ||
+        product?.metaDescription ||
+        product?.description ||
+        product?.name ||
+        "Buy online at Native91."
     ),
-    sku: product.sku || undefined,
-    brand: product.company
-      ? { "@type": "Brand", name: product.company }
-      : undefined,
+
+    image:
+      productImages.filter(
+        (img) => typeof img === "string" && img.startsWith("https://")
+      ).length > 0
+        ? productImages.filter(
+            (img) => typeof img === "string" && img.startsWith("https://")
+          )
+        : [seoImage],
+
+    sku: product?.sku || product?._id || undefined,
+
+    brand: {
+      "@type": "Brand",
+      name: product?.company || product?.vendor || "Native91",
+    },
+
     offers: {
       "@type": "Offer",
-      url: `https://native91.com/product/${slug}`,
+      url: canonicalUrl,
       priceCurrency: "INR",
-      price: Number(basePrice),
+      price: Number(basePrice) || 0,
       availability:
         Number(effectiveStock) > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     },
+
     ...(Number(averageRating) > 0 && Number(totalReviews) > 0
       ? {
           aggregateRating: {
@@ -1560,32 +1695,22 @@ const Productdetails = () => {
 
   const cleanProductSchema = JSON.parse(JSON.stringify(productSchema));
 
-  // ✅ NEW: Meta Title / Description / Image
-  const metaTitle = `${product.name} | Native91`;
-  const metaDescription = product.description
-    ? String(product.description)
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 160)
-    : `Buy ${product.name} online at Native91 — premium homegrown Indian brands.`;
-
-  const metaImage =
-    productImages.find(
-      (img) => typeof img === "string" && img.startsWith("https://")
-    ) || "https://native91.com/images/native.png";
-
   return (
     <>
       <JsonLd id="ld-product" data={cleanProductSchema} />
 
-      {/* ✅ NEW: Dynamic Meta Tags */}
       <MetaTags
-        title={metaTitle}
-        description={metaDescription}
-        image={metaImage}
-        url={`https://native91.com/product/${slug}`}
+        title={seoTitle}
+        description={seoDescription}
+        image={seoImage}
+        url={canonicalUrl}
         type="product"
+        robots="index, follow"
+        keywords={seoKeywords}
+        price={basePrice}
+        currency="INR"
+        availability={Number(effectiveStock) > 0 ? "in stock" : "out of stock"}
+        brand={product?.company || product?.vendor || "Native91"}
       />
 
       <Header />
@@ -1638,7 +1763,7 @@ const Productdetails = () => {
                       </div>
                     )}
 
-                    {productImages.map((img, i) => (
+                    {productImages.map((imgCandidates, i) => (
                       <div
                         key={`thumb-${i}`}
                         className={`thumb-box ${
@@ -1648,16 +1773,13 @@ const Productdetails = () => {
                         }`}
                         onClick={() => {
                           setMediaMode("image");
-                          setActiveImg(img);
+                          setActiveImg(imgCandidates[0]);
                           setCurrentImageIndex(i);
                         }}
                       >
-                        <img
-                          src={img || "/images/placeholder.png"}
+                        <FallbackImage
+                          candidates={imgCandidates}
                           alt={`${product.name} - view ${i + 1}`}
-                          onError={(e) => {
-                            e.target.src = "/images/placeholder.png";
-                          }}
                         />
                       </div>
                     ))}
@@ -1703,11 +1825,12 @@ const Productdetails = () => {
                 >
                   {mediaMode === "image" ? (
                     <>
-                      <img
-                        src={
-                          productImages[currentImageIndex] ||
-                          activeImg ||
-                          "/images/placeholder.png"
+                      <FallbackImage
+                        candidates={
+                          productImages[currentImageIndex] || [
+                            activeImg,
+                            PLACEHOLDER_IMAGE,
+                          ]
                         }
                         alt={product.name}
                         className="main-product-image"
@@ -1720,9 +1843,6 @@ const Productdetails = () => {
                           transition: isImageZoomed
                             ? "transform 0.1s ease-out"
                             : "transform 0.3s ease-out",
-                        }}
-                        onError={(e) => {
-                          e.target.src = "/images/placeholder.png";
                         }}
                       />
 
@@ -1811,18 +1931,14 @@ const Productdetails = () => {
                           }}
                         >
                           <video
-                            key={activeVideo}
-                            src={activeVideo}
-                            poster={productImages[0]}
-                            controls
-                            autoPlay
+                            src={vid}
                             muted
                             playsInline
-                            preload="auto"
+                            preload="metadata"
                             style={{
                               width: "100%",
                               height: "100%",
-                              objectFit: "contain",
+                              objectFit: "cover",
                             }}
                           />
                           <div
@@ -1986,7 +2102,7 @@ const Productdetails = () => {
                           variant.isAvailable === false || variant.stock === 0;
 
                         return (
-                          <Col xs={4} md={4} lg={3} key={variant._id || idx}>
+                          <Col xs={6} md={4} lg={3} key={variant._id || idx}>
                             <div
                               className={`variant-option-card ${
                                 isSelected ? "selected" : ""
@@ -1997,7 +2113,7 @@ const Productdetails = () => {
                                   ? "2px solid #0D3B2E"
                                   : "2px solid #e0e0e0",
                                 borderRadius: "10px",
-                                padding: "10px",
+                                padding: "8px",
                                 cursor: isDisabled ? "not-allowed" : "pointer",
                                 opacity: isDisabled ? 0.5 : 1,
                                 background: isSelected ? "#f0f8f5" : "white",
@@ -2008,13 +2124,32 @@ const Productdetails = () => {
                                 position: "relative",
                               }}
                             >
+                              {/* ✅ Variant thumbnail with cascading fallback */}
+                              <FallbackImage
+                                candidates={
+                                  variant.image
+                                    ? getVariantImageCandidates(variant.image)
+                                    : [PLACEHOLDER_IMAGE]
+                                }
+                                alt={variant.color || "variant"}
+                                style={{
+                                  width: 48,
+                                  height: 48,
+                                  objectFit: "cover",
+                                  borderRadius: 6,
+                                  flexShrink: 0,
+                                }}
+                              />
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 {variant.color && (
                                   <div
                                     className="fw-bold"
                                     style={{
-                                      fontSize: "0.9rem",
+                                      fontSize: "0.85rem",
                                       color: "#0D3B2E",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      whiteSpace: "nowrap",
                                     }}
                                   >
                                     {variant.color}

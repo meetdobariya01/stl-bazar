@@ -49,7 +49,7 @@ const PRODUCT_CATEGORIES = [
   "Pet Care",
   "Kids Fashion & Toys",
   "Desk Essentials",
-  "Ethnic Fashion",
+  "Fashion",
 ];
 const benefits = [
   {
