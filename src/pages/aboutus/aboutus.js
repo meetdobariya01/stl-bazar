@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom"; 
+import { useLocation } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
-import "./aboutus.css";
-import Header from "../../components/header/header";
-import Footer from "../../components/footer/footer";
+import { motion } from "framer-motion";
 import {
   FaCrown,
   FaLeaf,
@@ -13,9 +11,11 @@ import {
   FaShieldAlt,
   FaHandsHelping,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
-import MetaTags from "../../components/MetaTags";
 
+import "./aboutus.css";
+import Header from "../../components/header/header";
+import Footer from "../../components/footer/footer";
+import MetaTags from "../../components/MetaTags";
 
 const features = [
   {
@@ -73,11 +73,11 @@ const values = [
   },
 ];
 
+const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+
 const Aboutus = () => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
 
-  // Sell With Us modal state
   const [showSellModal, setShowSellModal] = useState(false);
   const [sellEmail, setSellEmail] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -104,6 +104,7 @@ const Aboutus = () => {
     e.preventDefault();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailRegex.test(sellEmail)) {
       setEmailError("Please enter a valid email address.");
       return;
@@ -113,18 +114,16 @@ const Aboutus = () => {
     setEmailError("");
 
     try {
-      // Use the same backend API logic as Footer
-      const API_URL =
-        process.env.REACT_APP_API_URL || "https://api.native91.com/api";
-
       const response = await fetch(`${API_URL}/sellers/send`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ email: sellEmail }),
       });
 
-      // Check if the response is actually JSON before parsing
       const contentType = response.headers.get("content-type");
+
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error(
           `Server error (${response.status}). Make sure the backend URL is correct.`,
@@ -147,41 +146,34 @@ const Aboutus = () => {
 
   return (
     <div className="lexend">
-    
+      <MetaTags
+        title="About Native91 | Curating India's Finest Homegrown Brands"
+        description="Discover Native91, an invite-only curated marketplace bringing together exceptional homegrown Indian brands. We celebrate craftsmanship, authenticity and conscious living."
+        image="https://native91.com/images/aboutus.webp"
+        url="https://native91.com/aboutus"
+        type="website"
+        robots="index, follow"
+      />
 
-    {/* SEO Meta Tags */}
-    <MetaTags
-      title="About Native91 | Curating India's Finest Homegrown Brands"
-      description="Discover Native91, an invite-only curated marketplace bringing together exceptional homegrown Indian brands. We celebrate craftsmanship, authenticity and conscious living."
-      image="https://native91.com/images/aboutus.webp"
-      url="https://native91.com/aboutus"
-      type="website"
-      robots="index, follow"
-    />
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "OnlineStore",
+          "@id": "https://native91.com/#organization",
+          name: "Native91",
+          url: "https://native91.com/",
+          logo: "https://native91.com/images/native.png",
+          image: "https://native91.com/images/aboutus.webp",
+          description:
+            "Native91 is an invite-only curated marketplace bringing together exceptional homegrown Indian brands.",
+        })}
+      </script>
 
-    {/* Organization Structured Data */}
-    <script type="application/ld+json">
-      {JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "OnlineStore",
-        "@id": "https://native91.com/#organization",
-        name: "Native91",
-        url: "https://native91.com/",
-        logo: "https://native91.com/images/native.png",
-        image: "https://native91.com/images/aboutus.webp",
-        description:
-          "Native91 is an invite-only curated marketplace bringing together exceptional homegrown Indian brands.",
-      })}
-    </script>
-
-      {/* Header Component */}
       <Header />
 
       <section className="aboutBrand">
-        <div className="container-fluid  p-0">
+        <div className="container-fluid p-0">
           <div className="row g-0 align-items-center">
-            {/* LEFT */}
-
             <motion.div
               initial={{ opacity: 0, x: -80 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -199,7 +191,7 @@ const Aboutus = () => {
                 Brands
               </h1>
 
-              <div className="goldLine"></div>
+              <div className="goldLine" />
 
               <p>
                 Native91 is an invite-only curated marketplace bringing together
@@ -208,8 +200,6 @@ const Aboutus = () => {
                 shopping experiences.
               </p>
             </motion.div>
-
-            {/* RIGHT */}
 
             <motion.div
               initial={{ opacity: 0, x: 80 }}
@@ -221,12 +211,10 @@ const Aboutus = () => {
               <img
                 src="./images/aboutus.webp"
                 className="img-fluid heroImg"
-                alt=""
+                alt="About Native91"
               />
             </motion.div>
           </div>
-
-          {/* Bottom Features */}
 
           <div className="featureSection">
             <div className="row">
@@ -244,9 +232,7 @@ const Aboutus = () => {
                 >
                   <div className="featureCard">
                     <div className="icon">{item.icon}</div>
-
                     <h5 className="funnel-sans">{item.title}</h5>
-
                     <p>{item.text}</p>
                   </div>
                 </motion.div>
@@ -258,9 +244,7 @@ const Aboutus = () => {
 
       <section className="brand-section py-5">
         <div className="container">
-          {/* Top */}
-
-          <div className="row align-items-center text-center g-5">
+          <div className="row align-items-center text-center g-0 g-md-5">
             <motion.div
               className="col-lg-4"
               initial={{ opacity: 0, x: -80 }}
@@ -285,7 +269,11 @@ const Aboutus = () => {
               viewport={{ once: true }}
             >
               <div className="brand-logo">
-                <img src="./images/native.png" className="w-100" alt="" />
+                <img
+                  src="./images/native.png"
+                  className="w-100"
+                  alt="Native91 logo"
+                />
               </div>
             </motion.div>
 
@@ -306,11 +294,9 @@ const Aboutus = () => {
             </motion.div>
           </div>
 
-          {/* Middle */}
-
           <div className="row mt-5 g-0 shadow-lg overflow-hidden rounded">
             <motion.div
-              className="col-lg-6 dark-panel p-2 p-md-5 d-flex align-items-center"
+              className="col-lg-6 dark-panel p-3 p-md-5 d-flex align-items-center"
               initial={{ opacity: 0, x: -100 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
@@ -325,6 +311,7 @@ const Aboutus = () => {
                   powerful storytelling, thoughtfully curated collections, and
                   strategic brand visibility.
                 </p>
+
                 <p>
                   Instead of competing in a crowded marketplace, brands gain a
                   premium space where quality, trust, and craftsmanship take
@@ -341,22 +328,22 @@ const Aboutus = () => {
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <img src="./images/aboutus1.webp" alt="" />
+              <img src="./images/aboutus1.webp" alt="Native91 brands" />
             </motion.div>
           </div>
 
-          <div className="row mt-0 g-0 shadow-lg overflow-hidden rounded">
+          <div className="row g-0 shadow-lg overflow-hidden rounded">
             <motion.div
               className="col-lg-6 image-box order-lg-1 order-2"
               initial={{ opacity: 0, x: -100 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <img src="./images/aboutus2.png" alt="" />
+              <img src="./images/aboutus2.png" alt="Native91 customers" />
             </motion.div>
 
             <motion.div
-              className="col-lg-6 light-panel p-5 d-flex align-items-center order-lg-2 order-1"
+              className="col-lg-6 light-panel p-3 p-md-5 d-flex align-items-center order-lg-2 order-1"
               initial={{ opacity: 0, x: 100 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
@@ -385,8 +372,6 @@ const Aboutus = () => {
             </motion.div>
           </div>
 
-          {/* Values */}
-
           <motion.div
             className="text-center mt-5"
             initial={{ opacity: 0 }}
@@ -406,17 +391,13 @@ const Aboutus = () => {
               >
                 <div className="value-card">
                   <div className="icon">{item.icon}</div>
-
-                  <h5 className=" text-uppercase ">{item.title}</h5>
-
+                  <h5 className="text-uppercase">{item.title}</h5>
                   <p>{item.text}</p>
                 </div>
               </motion.div>
             ))}
           </div>
         </div>
-
-        {/* CTA */}
 
         <motion.div
           className="cta-section mt-5 py-5 text-center"
@@ -433,22 +414,13 @@ const Aboutus = () => {
               >
                 Request Brand Invitation
               </button>
-
-             {/* <button
-                className="btn btn-outline-light"
-                onClick={() => navigate("/category/All")}
-              >
-                Explore Collections
-              </button>*/}
             </div>
           </div>
         </motion.div>
       </section>
 
-      {/* Footer Component */}
       <Footer />
 
-      {/* SELL WITH US MODAL */}
       <Modal
         show={showSellModal}
         onHide={closeModal}
@@ -459,6 +431,7 @@ const Aboutus = () => {
         <Modal.Header closeButton>
           <Modal.Title>Request Brand Invitation</Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
           {success ? (
             <div className="text-center py-3">
@@ -474,9 +447,11 @@ const Aboutus = () => {
                 Enter your email and we'll send you the seller registration
                 link.
               </p>
+
               <Form onSubmit={handleSellSubmit}>
                 <Form.Group controlId="sellEmail" className="mb-3">
                   <Form.Label>Email address</Form.Label>
+
                   <Form.Control
                     type="email"
                     placeholder="you@example.com"
@@ -490,14 +465,15 @@ const Aboutus = () => {
                     autoFocus
                     disabled={loading}
                   />
+
                   <Form.Control.Feedback type="invalid">
                     {emailError}
                   </Form.Control.Feedback>
                 </Form.Group>
+
                 <Button
                   type="submit"
                   variant="outline-dark"
-                  className=""
                   disabled={loading || !sellEmail}
                 >
                   {loading ? "Sending..." : "Send Me Link"}
@@ -506,6 +482,7 @@ const Aboutus = () => {
             </>
           )}
         </Modal.Body>
+
         {success && (
           <Modal.Footer>
             <Button variant="secondary" onClick={closeModal}>

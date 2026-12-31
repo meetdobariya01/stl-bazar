@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from "react";
 import { Container } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
@@ -7,10 +6,6 @@ import { HiOutlineHeart, HiHeart } from "react-icons/hi";
 import { createSlug } from "../../utils/slugUtils";
 import "./bestseller.css";
 
-// ==========================================
-// DUMMY BESTSELLER PRODUCTS
-// ==========================================
-
 const dummyProducts = [
   {
     _id: "6a899c8e37fe351d4e2ca84b",
@@ -18,8 +13,6 @@ const dummyProducts = [
     company: "Nuravia",
     price: 200,
     mrp: 3299,
-    rating: 4.8,
-    reviewCount: 124,
     image:
       "https://api-vendor.native91.com/uploads/1787403406727-807792525.png",
   },
@@ -29,8 +22,6 @@ const dummyProducts = [
     company: "Azanora Living",
     price: 899,
     mrp: 1199,
-    rating: 4.9,
-    reviewCount: 86,
     image:
       "https://api-vendor.native91.com/uploads/1789984996141-640089798.png",
   },
@@ -40,8 +31,6 @@ const dummyProducts = [
     company: "Art By Heart",
     price: 3000,
     mrp: 999,
-    rating: 4.7,
-    reviewCount: 92,
     image:
       "https://api-vendor.native91.com/uploads/1790777448374-677779035.png",
   },
@@ -51,8 +40,6 @@ const dummyProducts = [
     company: "Rug Your Floors",
     price: 15000,
     mrp: 1799,
-    rating: 4.8,
-    reviewCount: 67,
     image:
       "https://api-vendor.native91.com/uploads/1790757508250-912967821.jpg",
   },
@@ -62,8 +49,6 @@ const dummyProducts = [
     company: "Koraluxury",
     price: 7000,
     mrp: 1999,
-    rating: 4.9,
-    reviewCount: 156,
     image:
       "https://api-vendor.native91.com/uploads/1788343547955-36587814.webp",
   },
@@ -73,26 +58,16 @@ const dummyProducts = [
     company: "Beauty & Wellness",
     price: 399,
     mrp: 599,
-    rating: 4.6,
-    reviewCount: 48,
     image:
       "https://api-vendor.native91.com/uploads/1789571208019-982307615.jpg",
   },
 ];
 
-// ==========================================
-// BESTSELLER COMPONENT
-// ==========================================
-
 const Bestseller = () => {
-  const [bestSellers] = useState(dummyProducts);
+  const [wishlist, setWishlist] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Local wishlist (no backend)
-  const [wishlist, setWishlist] = useState([]);
-
   const navigate = useNavigate();
-
   const bestsellersTrackRef = useRef(null);
 
   const dragState = useRef({
@@ -102,10 +77,7 @@ const Bestseller = () => {
     hasMoved: false,
   });
 
-  // ==========================================
-  // MOUSE DRAG SCROLLING
-  // ==========================================
-
+  // Mouse drag scrolling
   const handleTrackMouseDown = (e) => {
     if (e.button !== 0) return;
 
@@ -136,8 +108,7 @@ const Bestseller = () => {
 
     if (dragState.current.hasMoved) {
       e.preventDefault();
-      track.scrollLeft =
-        dragState.current.scrollLeft - walk * 1.3;
+      track.scrollLeft = dragState.current.scrollLeft - walk * 1.3;
     }
   };
 
@@ -147,50 +118,34 @@ const Bestseller = () => {
     dragState.current.isDown = false;
     setIsDragging(false);
 
-    setTimeout(() => {
-      dragState.current.hasMoved = false;
-    }, 0);
+    dragState.current.hasMoved = false;
   };
 
-  // ==========================================
-  // LOCAL WISHLIST
-  // ==========================================
-
-  const handleWishlistToggle = (e, product) => {
+  // Wishlist
+  const handleWishlistToggle = (e, productId) => {
     e.stopPropagation();
 
     setWishlist((prev) =>
-      prev.includes(product._id)
-        ? prev.filter((id) => id !== product._id)
-        : [...prev, product._id]
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId],
     );
   };
 
-  // ==========================================
-  // PRODUCT NAVIGATION
-  // ==========================================
-
+  // Product navigation
   const handleProductClick = (productName) => {
     if (dragState.current.hasMoved) return;
 
     navigate(`/product/${createSlug(productName)}`);
   };
 
-  // ==========================================
-  // RENDER
-  // ==========================================
-
   return (
     <section className="home-bestsellers-section">
       <Container>
         <div className="bestsellers-centered-header">
-          <span className="section-eyebrow">
-            LOVED BY OUR COMMUNITY
-          </span>
+          <span className="section-eyebrow">LOVED BY OUR COMMUNITY</span>
 
-          <h2 className="section-serif-heading">
-            Our Bestsellers
-          </h2>
+          <h2 className="section-serif-heading">Our Bestsellers</h2>
         </div>
 
         <div
@@ -203,16 +158,7 @@ const Bestseller = () => {
           onMouseUp={handleTrackMouseEnd}
           onMouseLeave={handleTrackMouseEnd}
         >
-          {bestSellers.map((product, index) => {
-            const productName = product.name;
-
-            const price = product.price;
-            const mrp = product.mrp;
-
-            const discountPct = Math.round(
-              ((mrp - price) / mrp) * 100
-            );
-
+          {dummyProducts.map((product, index) => {
             const wishlisted = wishlist.includes(product._id);
 
             return (
@@ -238,91 +184,49 @@ const Bestseller = () => {
                   delay: Math.min(index * 0.06, 0.3),
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                onClick={() => handleProductClick(productName)}
+                onClick={() => handleProductClick(product.name)}
               >
-                {/* PRODUCT IMAGE */}
-
                 <div className="bestseller-img-box">
                   <img
                     src={product.image}
-                    alt={productName}
+                    alt={product.name}
                     loading="lazy"
                     draggable={false}
                   />
-
-                  {/* WISHLIST BUTTON */}
 
                   <button
                     type="button"
                     className={`bestseller-wishlist-btn ${
                       wishlisted ? "is-active" : ""
                     }`}
-                    onClick={(e) =>
-                      handleWishlistToggle(e, product)
+                    onClick={(e) => handleWishlistToggle(e, product._id)}
+                    aria-label={
+                      wishlisted ? "Remove from wishlist" : "Add to wishlist"
                     }
-                    aria-label="Toggle wishlist"
                   >
-                    {wishlisted ? (
-                      <HiHeart />
-                    ) : (
-                      <HiOutlineHeart />
-                    )}
+                    {wishlisted ? <HiHeart /> : <HiOutlineHeart />}
                   </button>
                 </div>
 
-                {/* PRODUCT DETAILS */}
-
                 <div className="bestseller-card-body">
-                  <span className="bestseller-brand">
-                    {product.company}
-                  </span>
+                  <span className="bestseller-brand">{product.company}</span>
 
-                  <h3
-                    className="bestseller-title"
-                    title={productName}
-                  >
-                    {productName}
+                  <h3 className="bestseller-title" title={product.name}>
+                    {product.name}
                   </h3>
-
-                  {/* RATING */}
-
-                  {/* <div className="bestseller-rating">
-                    <span className="rating-star">★</span>
-
-                    <span className="rating-val">
-                      {product.rating.toFixed(1)}
-                    </span>
-
-                    <span className="rating-count">
-                      ({product.reviewCount})
-                    </span>
-                  </div> */}
-
-                  {/* PRICE */}
 
                   <div className="bestseller-price-row">
                     <span className="price-current">
-                      ₹{price.toLocaleString("en-IN")}
+                      ₹{product.price.toLocaleString("en-IN")}
                     </span>
-
-                    {/* <span className="price-mrp">
-                      ₹{mrp.toLocaleString("en-IN")}
-                    </span>
-
-                    <span className="price-off">
-                      {discountPct}% OFF
-                    </span> */}
                   </div>
-
-                  {/* EXPLORE PRODUCT BUTTON */}
 
                   <button
                     type="button"
                     className="bestseller-view-btn"
                     onClick={(e) => {
                       e.stopPropagation();
-
-                      handleProductClick(productName);
+                      handleProductClick(product.name);
                     }}
                   >
                     Explore Product

@@ -1,143 +1,19 @@
-/* .home-hero-section {
-  position: relative;
-  width: 100%;
-  height: calc(56.25vw - 100px);
-  min-height: 520px;
-  max-height: 800px;
-  display: flex;
-  align-items: center;
-  background-color: #f8f3ec;
-  overflow: hidden;
-  padding: 165px 0 48px;
-  font-family: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
-}
-
-.home-hero-bg-image {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-  opacity: 1;
-  pointer-events: none;
-}
-
-.home-hero-gradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(248, 243, 236, 0.92) 0%,
-    rgba(248, 243, 236, 0.72) 32%,
-    rgba(248, 243, 236, 0) 52%
-  );
-  pointer-events: none;
-}
-
-.home-hero-container {
-  position: relative;
-  z-index: 2;
-}
-
-.home-hero-content {
-  max-width: 480px;
-}
-
-.home-hero-eyebrow {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-  color: #6d645c;
-  margin-bottom: 18px;
-  line-height: 1.5;
-}
-
-.home-hero-title {
-  font-family: "Times New Roman", Georgia, serif;
-  font-size: 56px;
-  font-weight: 500;
-  line-height: 1.05;
-  color: #1f1c18;
-  margin: 0 0 18px 0;
-  letter-spacing: -0.5px;
-}
-
-.home-hero-subtitle {
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: #5b534b;
-  margin: 0 0 26px 0;
-}
-
-.home-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background-color: #1b3025;
-  color: #faf7f2;
-  padding: 12px 24px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.home-hero-cta:hover {
-  background-color: #122119;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-@media (max-width: 991px) {
-  .home-hero-section {
-    height: auto;
-    min-height: 360px;
-    padding: 125px 0 36px;
-  }
-
-  .home-hero-title {
-    font-size: 42px;
-  }
-}
-
-@media (max-width: 576px) {
-  .home-hero-title {
-    font-size: 34px;
-  }
-} */
-
-/* Main Hero */
 .jewellery-hero {
   width: 100%;
   overflow: hidden;
   background: #f4e4d3;
 }
 
-.jewellery-hero .carousel,
-.jewellery-hero .carousel-inner,
-.jewellery-hero .carousel-item {
-  width: 100%;
-}
-
 .jewellery-slide {
-  position: relative;
-  min-height: 560px;
-  height: 560px;
   width: 100%;
-  display: flex;
-  align-items: center;
+  height: 560px;
+  min-height: 560px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  position: relative;
 }
 
-/* Soft overlay */
 .jewellery-overlay {
   position: absolute;
   inset: 0;
@@ -150,22 +26,15 @@
   );
 }
 
-.jewellery-container {
+.jewellery-content {
   position: relative;
   z-index: 2;
-}
-
-.jewellery-content {
   max-width: 460px;
   padding-bottom: 35px;
   animation: jewelleryContent 0.9s ease both;
 }
 
-/* Subtitle */
 .jewellery-subtitle {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   color: #79644e;
   font-size: 14px;
   font-weight: 600;
@@ -174,13 +43,12 @@
 }
 
 .jewellery-subtitle span {
-  display: inline-block;
-  height: 1px;
   width: 33px;
+  height: 1px;
   background: #aa8757;
+  flex-shrink: 0;
 }
 
-/* Heading */
 .jewellery-content h1 {
   font-family: Georgia, "Times New Roman", serif;
   color: #382519;
@@ -191,7 +59,6 @@
   margin-bottom: 27px;
 }
 
-/* Description */
 .jewellery-content p {
   color: #68594d;
   font-size: 16px;
@@ -200,27 +67,16 @@
   margin-bottom: 36px;
 }
 
-/* Buttons */
-.jewellery-buttons {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  flex-wrap: wrap;
-}
-
 .jewellery-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
   min-height: 53px;
-  padding: 0 28px;
+  padding: 14px 28px;
   background: #392517;
   color: #fff;
   border: 1px solid #392517;
   border-radius: 4px;
-  text-decoration: none;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   transition: all 0.35s ease;
 }
 
@@ -231,22 +87,8 @@
   transform: translateY(-3px);
 }
 
-.jewellery-link {
-  color: #392517;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
-  padding-bottom: 7px;
-  border-bottom: 1px solid #9c7951;
-  transition: all 0.3s ease;
-}
+/* Carousel controls */
 
-.jewellery-link:hover {
-  color: #a17b49;
-  border-color: #a17b49;
-}
-
-/* Carousel arrows */
 .jewellery-hero .carousel-control-prev,
 .jewellery-hero .carousel-control-next {
   top: auto;
@@ -286,7 +128,8 @@
   filter: brightness(0) invert(1);
 }
 
-/* Indicators */
+/* Carousel indicators */
+
 .jewellery-hero .carousel-indicators {
   justify-content: flex-start;
   left: max(calc((100% - 1190px) / 2 + 125px), 125px);
@@ -308,17 +151,18 @@
 }
 
 .jewellery-hero .carousel-indicators .active {
-  width: 26px;
   background: #392517;
   opacity: 1;
 }
 
-/* Content Animation */
+/* Animation */
+
 @keyframes jewelleryContent {
   from {
     opacity: 0;
     transform: translateY(25px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -326,6 +170,7 @@
 }
 
 /* Tablet */
+
 @media (max-width: 991px) {
   .jewellery-slide {
     height: 600px;
@@ -364,11 +209,12 @@
 }
 
 /* Mobile */
+
 @media (max-width: 576px) {
   .jewellery-slide {
     height: 600px;
     min-height: 600px;
-    align-items: flex-start;
+    align-items: flex-start !important;
     padding-top: 100px;
     background-position: 62% center;
   }
@@ -380,11 +226,6 @@
       rgba(244, 226, 208, 0.86) 65%,
       rgba(244, 226, 208, 0.45) 100%
     );
-  }
-
-  .jewellery-container {
-    padding-left: 25px;
-    padding-right: 25px;
   }
 
   .jewellery-content {
@@ -411,17 +252,9 @@
     margin-bottom: 25px;
   }
 
-  .jewellery-buttons {
-    gap: 16px;
-  }
-
   .jewellery-btn {
     min-height: 47px;
-    padding: 0 19px;
-    font-size: 12px;
-  }
-
-  .jewellery-link {
+    padding: 12px 19px;
     font-size: 12px;
   }
 

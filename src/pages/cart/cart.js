@@ -6,11 +6,9 @@ import {
   Col,
   Card,
   Button,
-  ProgressBar,
   Modal,
   Form,
   Alert,
-  Spinner,
   Badge,
 } from "react-bootstrap";
 import { motion, AnimatePresence } from "framer-motion";
@@ -30,78 +28,11 @@ import axios from "axios";
 import "./cart.css";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
-import { createSlug } from "../../utils/slugUtils"; // ✅ same helper used in header.js
+import { createSlug } from "../../utils/slugUtils";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:9000/api";
+
 const VENDOR_BACKEND_URL = "https://api-vendor.native91.com";
-
-const formatPrice = (price) => {
-  if (!price && price !== 0) return "0.00";
-  const numPrice = typeof price === "string" ? parseFloat(price) : price;
-  if (isNaN(numPrice)) return "0.00";
-  return numPrice.toFixed(2);
-};
-
-const formatImagePath = (image) => {
-  if (!image) return "/images/placeholder.png";
-  let imgPath = image;
-  if (Array.isArray(image)) {
-    if (image.length === 0) return "/images/placeholder.png";
-    imgPath = image[0];
-  }
-  if (typeof imgPath !== "string" || imgPath.trim() === "")
-    return "/images/placeholder.png";
-  if (imgPath.startsWith("http")) return imgPath;
-  if (imgPath.startsWith("/uploads")) return `${VENDOR_BACKEND_URL}${imgPath}`;
-  if (imgPath.startsWith("/images")) return imgPath;
-  return `${VENDOR_BACKEND_URL}${imgPath}`;
-};
-
-const getStockStatus = (stock) => {
-  if (!stock && stock !== 0)
-    return { label: "In Stock", color: "success", icon: "✅" };
-  if (stock === 0)
-    return { label: "Out of Stock", color: "danger", icon: "❌" };
-  if (stock <= 5)
-    return { label: `Only ${stock} left!`, color: "warning", icon: "⚠️" };
-  if (stock <= 10)
-    return { label: `${stock} in stock`, color: "info", icon: "📦" };
-  return { label: `${stock} in stock`, color: "success", icon: "✅" };
-};
-
-const getEffectivePrice = (item) => {
-  const candidates = [item?.variantPrice, item?.price];
-  for (const c of candidates) {
-    const n = Number(c);
-    if (Number.isFinite(n) && n > 0) return n;
-  }
-  return 0;
-};
-
-const waitForFastrrSDK = (maxWait = 10000) => {
-  return new Promise((resolve, reject) => {
-    const start = Date.now();
-    const check = () => {
-      if (
-        window.HeadlessCheckout &&
-        typeof window.HeadlessCheckout.addToCart === "function"
-      ) {
-        resolve(true);
-      } else if (Date.now() - start > maxWait) {
-        reject(new Error("Fastrr SDK load timeout"));
-      } else {
-        setTimeout(check, 200);
-      }
-    };
-    check();
-  });
-};
-
-const isMobileDevice = () =>
-  typeof window !== "undefined" &&
-  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    navigator.userAgent,
-  );
 
 const FASTrr_PLACEHOLDER_ADDRESS = {
   name: "Fastrr Customer",
@@ -114,29 +45,152 @@ const FASTrr_PLACEHOLDER_ADDRESS = {
   country: "India",
 };
 
+const formatPrice = (price) => {
+  if (!price && price !== 0) return "0.00";
+
+  const numPrice = typeof price === "string" ? parseFloat(price) : price;
+
+  if (isNaN(numPrice)) return "0.00";
+
+  return numPrice.toFixed(2);
+};
+
+const formatImagePath = (image) => {
+  if (!image) return "/images/placeholder.png";
+
+  let imgPath = image;
+
+  if (Array.isArray(image)) {
+    if (image.length === 0) return "/images/placeholder.png";
+    imgPath = image[0];
+  }
+
+  if (typeof imgPath !== "string" || imgPath.trim() === "") {
+    return "/images/placeholder.png";
+  }
+
+  if (imgPath.startsWith("http")) return imgPath;
+
+  if (imgPath.startsWith("/uploads")) {
+    return `${VENDOR_BACKEND_URL}${imgPath}`;
+  }
+
+  if (imgPath.startsWith("/images")) return imgPath;
+
+  return `${VENDOR_BACKEND_URL}${imgPath}`;
+};
+
+const getEffectivePrice = (item) => {
+  const candidates = [item?.variantPrice, item?.price];
+
+  for (const candidate of candidates) {
+    const price = Number(candidate);
+
+    if (Number.isFinite(price) && price > 0) {
+      return price;
+    }
+  }
+
+  return 0;
+};
+
+const waitForFastrrSDK = (maxWait = 10000) => {
+  return new Promise((resolve, reject) => {
+    const start = Date.now();
+
+    const check = () => {
+      if (
+        window.HeadlessCheckout &&
+        typeof window.HeadlessCheckout.addToCart === "function"
+      ) {
+        resolve(true);
+      } else if (Date.now() - start > maxWait) {
+        reject(new Error("Fastrr SDK load timeout"));
+      } else {
+        setTimeout(check, 200);
+      }
+    };
+
+    check();
+  });
+};
+
+const isMobileDevice = () =>
+  typeof window !== "undefined" &&
+  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent,
+  );
+
 const Cart = () => {
   const navigate = useNavigate();
-  const [cart, setCart] = useState({ items: [], appliedCoupon: null });
+
+  const [cart, setCart] = useState({
+    items: [],
+    appliedCoupon: null,
+  });
+
   const [showCouponModal, setShowCouponModal] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
-  const [couponMessage, setCouponMessage] = useState({ type: "", text: "" });
+
+  const [couponMessage, setCouponMessage] = useState({
+    type: "",
+    text: "",
+  });
+
   const [availableCoupons, setAvailableCoupons] = useState([]);
   const [productStock, setProductStock] = useState({});
-  const [stockLoading, setStockLoading] = useState({});
-
   const [processingCheckout, setProcessingCheckout] = useState(false);
 
   const guestId = localStorage.getItem("guestId");
 
+  const fetchAllProductStocks = async (items) => {
+    const promises = items.map(async (item) => {
+      const variantIdStr = item.variantId?.toString() || null;
+
+      const url = variantIdStr
+        ? `${API_URL}/product/${item.productId}?variantId=${variantIdStr}`
+        : `${API_URL}/product/${item.productId}`;
+
+      try {
+        const response = await axios.get(url);
+
+        return {
+          key: `${item.productId}_${variantIdStr || "default"}`,
+          stock: response.data.stock ?? 0,
+        };
+      } catch (err) {
+        return {
+          key: `${item.productId}_${variantIdStr || "default"}`,
+          stock: item.quantity || 0,
+        };
+      }
+    });
+
+    const results = await Promise.all(promises);
+    const stockMap = {};
+
+    results.forEach(({ key, stock }) => {
+      stockMap[key] = stock;
+    });
+
+    setProductStock(stockMap);
+  };
+
   const fetchCart = async () => {
     if (!guestId) return;
+
     try {
       const res = await axios.get(`${API_URL}/cart/${guestId}`);
-      const cartData = res.data || { items: [], appliedCoupon: null };
+
+      const cartData = res.data || {
+        items: [],
+        appliedCoupon: null,
+      };
 
       cartData.items = (cartData.items || []).map((item) => {
         const effectivePrice = getEffectivePrice(item);
+
         return {
           ...item,
           price: effectivePrice > 0 ? effectivePrice : Number(item.price) || 0,
@@ -148,7 +202,10 @@ const Cart = () => {
       });
 
       setCart(cartData);
-      if (cartData.items?.length > 0) fetchAllProductStocks(cartData.items);
+
+      if (cartData.items.length > 0) {
+        fetchAllProductStocks(cartData.items);
+      }
 
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (err) {
@@ -156,53 +213,26 @@ const Cart = () => {
     }
   };
 
-  const fetchAllProductStocks = async (items) => {
-    const promises = items.map(async (item) => {
-      try {
-        const variantIdStr = item.variantId?.toString() || null;
-        const url = variantIdStr
-          ? `${API_URL}/product/${item.productId}?variantId=${variantIdStr}`
-          : `${API_URL}/product/${item.productId}`;
-        const response = await axios.get(url);
-        return {
-          key: `${item.productId}_${variantIdStr || "default"}`,
-          stock: response.data.stock ?? 0,
-        };
-      } catch (err) {
-        const variantIdStr = item.variantId?.toString() || null;
-        return {
-          key: `${item.productId}_${variantIdStr || "default"}`,
-          stock: item.quantity || 0,
-        };
-      }
-    });
-
-    try {
-      const results = await Promise.all(promises);
-      const stockMap = {};
-      results.forEach(({ key, stock }) => {
-        stockMap[key] = stock;
-      });
-      setProductStock(stockMap);
-    } catch (err) {}
-  };
-
   const fetchProductStock = async (productId, variantId = null) => {
     const variantIdStr = variantId?.toString() || null;
     const key = `${productId}_${variantIdStr || "default"}`;
+
     try {
-      setStockLoading((prev) => ({ ...prev, [key]: true }));
       const url = variantIdStr
         ? `${API_URL}/product/${productId}?variantId=${variantIdStr}`
         : `${API_URL}/product/${productId}`;
+
       const response = await axios.get(url);
       const stock = response.data.stock ?? 0;
-      setProductStock((prev) => ({ ...prev, [key]: stock }));
+
+      setProductStock((prev) => ({
+        ...prev,
+        [key]: stock,
+      }));
+
       return stock;
     } catch (err) {
       return 0;
-    } finally {
-      setStockLoading((prev) => ({ ...prev, [key]: false }));
     }
   };
 
@@ -210,11 +240,13 @@ const Cart = () => {
     fetchCart();
   }, [guestId]);
 
-  // ✅ NAVIGATION FIX: open product detail page using SLUG (matches /product/:slug route)
   const goToProduct = (item) => {
     if (!item) return;
+
     const slugSource = item.name || item.productName || "";
+
     if (!slugSource) return;
+
     navigate(`/product/${createSlug(slugSource)}`);
   };
 
@@ -223,16 +255,20 @@ const Cart = () => {
       const sameProduct = i.productId === productId;
       const itemVariant = i.variantId?.toString() || null;
       const targetVariant = variantId?.toString() || null;
+
       return sameProduct && itemVariant === targetVariant;
     });
+
     if (!item) return;
 
     if (type === "inc") {
       const stockKey = `${productId}_${variantId || "default"}`;
+
       const stock =
         productStock[stockKey] !== undefined
           ? productStock[stockKey]
           : await fetchProductStock(productId, variantId);
+
       if (item.quantity >= stock) {
         alert(`❌ Only ${stock} items available!`);
         return;
@@ -240,6 +276,7 @@ const Cart = () => {
     }
 
     const newQuantity = type === "inc" ? item.quantity + 1 : item.quantity - 1;
+
     if (newQuantity < 1) {
       removeItem(productId, variantId);
       return;
@@ -247,6 +284,7 @@ const Cart = () => {
 
     try {
       const effectivePrice = getEffectivePrice(item);
+
       await axios.post(`${API_URL}/cart/add`, {
         guestId,
         product: {
@@ -265,6 +303,7 @@ const Cart = () => {
           customFieldValue: item.customFieldValue || null,
         },
       });
+
       await fetchCart();
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (err) {
@@ -277,53 +316,71 @@ const Cart = () => {
       const url = variantId
         ? `${API_URL}/cart/remove/${guestId}/${productId}?variantId=${variantId}`
         : `${API_URL}/cart/remove/${guestId}/${productId}`;
+
       await axios.delete(url);
+
       await fetchCart();
       window.dispatchEvent(new Event("cartUpdated"));
-    } catch (err) {}
+    } catch (err) {
+      console.error("Remove cart item error:", err);
+    }
   };
 
   const subtotal = cart.items.reduce(
     (acc, item) => acc + getEffectivePrice(item) * item.quantity,
     0,
   );
-  const FREE_SHIPPING_THRESHOLD = 1500;
-  const hasItems = cart.items.length > 0;
 
+  const hasItems = cart.items.length > 0;
   const couponDiscount = cart.appliedCoupon?.discountAmount || 0;
+
   const discountedSubtotal = subtotal - couponDiscount;
   const total = hasItems ? discountedSubtotal : 0;
 
   const applyCoupon = async () => {
     if (!couponCode.trim()) {
-      setCouponMessage({ type: "error", text: "Please enter a coupon code" });
+      setCouponMessage({
+        type: "error",
+        text: "Please enter a coupon code",
+      });
       return;
     }
+
     setApplyingCoupon(true);
     setCouponMessage({ type: "", text: "" });
+
     try {
       const validateRes = await axios.post(`${API_URL}/coupons/user/validate`, {
         code: couponCode,
         guestId,
         subtotal,
       });
+
       if (validateRes.data.success) {
         const applyRes = await axios.post(`${API_URL}/coupons/user/apply`, {
           code: couponCode,
           guestId,
           subtotal,
         });
+
         if (applyRes.data.success) {
           setCouponMessage({
             type: "success",
-            text: `Coupon applied! You saved ₹${formatPrice(validateRes.data.coupon.discountAmount)}`,
+            text: `Coupon applied! You saved ₹${formatPrice(
+              validateRes.data.coupon.discountAmount,
+            )}`,
           });
+
           await fetchCart();
           window.dispatchEvent(new Event("cartUpdated"));
+
           setTimeout(() => {
             setShowCouponModal(false);
             setCouponCode("");
-            setCouponMessage({ type: "", text: "" });
+            setCouponMessage({
+              type: "",
+              text: "",
+            });
           }, 2000);
         }
       }
@@ -342,24 +399,43 @@ const Cart = () => {
       const response = await axios.delete(
         `${API_URL}/coupons/user/remove/${guestId}`,
       );
+
       if (response.data.success) {
-        setCouponMessage({ type: "success", text: "Coupon removed" });
+        setCouponMessage({
+          type: "success",
+          text: "Coupon removed",
+        });
+
         await fetchCart();
         window.dispatchEvent(new Event("cartUpdated"));
-        setTimeout(() => setCouponMessage({ type: "", text: "" }), 3000);
+
+        setTimeout(() => {
+          setCouponMessage({
+            type: "",
+            text: "",
+          });
+        }, 3000);
       }
-    } catch (err) {}
+    } catch (err) {
+      console.error("Remove coupon error:", err);
+    }
   };
 
   const fetchAvailableCoupons = async () => {
     if (!guestId) return;
+
     try {
       const response = await axios.post(`${API_URL}/coupons/user/available`, {
         guestId,
         subtotal,
       });
-      if (response.data.success) setAvailableCoupons(response.data.coupons);
-    } catch (err) {}
+
+      if (response.data.success) {
+        setAvailableCoupons(response.data.coupons);
+      }
+    } catch (err) {
+      console.error("Fetch available coupons error:", err);
+    }
   };
 
   const handleOpenCouponModal = () => {
@@ -393,18 +469,23 @@ const Cart = () => {
       if (!checkRes.data.compatible) {
         alert(
           `⚠️ Fast Checkout unavailable for this product.\n\n` +
-            `Reason: ${checkRes.data.reason || "Product not found in Fastrr catalog."}\n\n` +
+            `Reason: ${
+              checkRes.data.reason || "Product not found in Fastrr catalog."
+            }\n\n` +
             `Please try standard checkout.`,
         );
+
         setProcessingCheckout(false);
         return;
       }
     } catch (err) {
       console.error("Compatibility check error:", err);
+
       const reason =
         err.response?.data?.reason ||
         err.response?.data?.message ||
         "Fastrr checkout is currently unavailable.";
+
       alert(`⚠️ ${reason}`);
       setProcessingCheckout(false);
       return;
@@ -416,6 +497,7 @@ const Cart = () => {
         shippingAddress: FASTrr_PLACEHOLDER_ADDRESS,
         cartItems: cart.items.map((item) => {
           const effectivePrice = getEffectivePrice(item);
+
           return {
             productId: item.productId,
             variantId: item.variantId || null,
@@ -448,7 +530,9 @@ const Cart = () => {
           setProcessingCheckout(false);
           return;
         }
+
         alert(res.data.message || "Failed to initialize checkout");
+
         setProcessingCheckout(false);
         return;
       }
@@ -460,6 +544,7 @@ const Cart = () => {
         await waitForFastrrSDK(8000);
       } catch (sdkErr) {
         alert("Fastrr SDK not loaded. Please refresh the page.");
+
         setProcessingCheckout(false);
         return;
       }
@@ -486,21 +571,19 @@ const Cart = () => {
       );
     } catch (err) {
       console.error("Fastrr checkout error:", err);
+
       alert(
         err.response?.data?.message || "Checkout failed. Please try again.",
       );
+
       setProcessingCheckout(false);
     }
   };
 
-  const shippingProgress = Math.min(
-    (subtotal / FREE_SHIPPING_THRESHOLD) * 100,
-    100,
-  );
-
   return (
     <>
       <Header />
+
       <section className="cart-page lexend">
         <Container>
           <motion.div
@@ -523,15 +606,18 @@ const Cart = () => {
             </p>
           </motion.div>
 
-          {cart.items.length === 0 ? (
+          {!hasItems ? (
             <motion.div
               className="empty-cart"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
               <FaShoppingBag size={70} />
+
               <h4>Your Cart is Empty</h4>
+
               <p className="text-muted">Add some products to get started!</p>
+
               <Button as={NavLink} to="/" className="shop-btn">
                 Continue Shopping
               </Button>
@@ -543,12 +629,14 @@ const Cart = () => {
                   {cart.items.map((item, index) => {
                     const variantIdStr =
                       item.variantId?.toString() || "default";
+
                     const stockKey = `${item.productId}_${variantIdStr}`;
+
                     const stock =
                       productStock[stockKey] !== undefined
                         ? productStock[stockKey]
                         : item.quantity;
-                    const stockStatus = getStockStatus(stock);
+
                     const isOutOfStock = stock === 0;
                     const effectivePrice = getEffectivePrice(item);
 
@@ -561,12 +649,13 @@ const Cart = () => {
                         className="cart-card"
                       >
                         <Card
-                          className={`border-0 ${isOutOfStock ? "opacity-50" : ""}`}
+                          className={`border-0 ${
+                            isOutOfStock ? "opacity-50" : ""
+                          }`}
                         >
                           <Card.Body>
                             <Row className="align-items-center">
                               <Col md={3} xs={4}>
-                                {/* ✅ NAVIGATION FIX: image clickable → /product/:slug */}
                                 <div
                                   className="cart-img"
                                   role="button"
@@ -593,9 +682,9 @@ const Cart = () => {
                                   />
                                 </div>
                               </Col>
+
                               <Col md={6} xs={8}>
                                 <div className="cart-info">
-                                  {/* ✅ NAVIGATION FIX: product name clickable → /product/:slug */}
                                   <h4
                                     role="button"
                                     tabIndex={0}
@@ -611,6 +700,7 @@ const Cart = () => {
                                   >
                                     {item.name}
                                   </h4>
+
                                   {(item.selectedColor ||
                                     item.selectedSize) && (
                                     <div className="cart-variant-info mb-1">
@@ -626,10 +716,11 @@ const Cart = () => {
                                           🎨 {item.selectedColor}
                                         </Badge>
                                       )}
+
                                       {item.selectedSize && (
                                         <Badge
                                           bg="secondary"
-                                          style={{  
+                                          style={{
                                             fontSize: "11px",
                                             padding: "4px 8px",
                                           }}
@@ -639,22 +730,15 @@ const Cart = () => {
                                       )}
                                     </div>
                                   )}
+
+                                  <h5 className="funnel-sans">
+                                    ₹{formatPrice(effectivePrice)}
+                                  </h5>
+
                                   {item.customFieldLabel &&
                                     item.customFieldValue && (
-                                      <div
-                                        className="cart-custom-field mb-2"
-                                        style={{ fontSize: "12px" }}
-                                      >
-                                        <span
-                                          style={{
-                                            background: "#fff9e6",
-                                            border: "1px solid #ffd966",
-                                            borderRadius: "6px",
-                                            padding: "3px 8px",
-                                            color: "#7a5c00",
-                                            display: "inline-block",
-                                          }}
-                                        >
+                                      <div className="cart-custom-field mb-2">
+                                        <span>
                                           <strong>
                                             {item.customFieldLabel}:
                                           </strong>{" "}
@@ -662,27 +746,7 @@ const Cart = () => {
                                         </span>
                                       </div>
                                     )}
-                                  <h5 className="funnel-sans">
-                                    ₹{formatPrice(effectivePrice)}
-                                  </h5>
-                                  {/* {stockLoading[stockKey] ? (
-                                    <Spinner
-                                      animation="border"
-                                      size="sm"
-                                      className="mb-2"
-                                    />
-                                  ) : (
-                                    <Badge
-                                      bg={stockStatus.color}
-                                      className="mb-2 d-inline-block"
-                                      style={{
-                                        fontSize: "12px",
-                                        padding: "5px 10px",
-                                      }}
-                                    >
-                                      {stockStatus.icon} {stockStatus.label}
-                                    </Badge>
-                                  )} */}
+
                                   <div className="d-flex gap-3 align-items-center">
                                     <div className="product-meta">
                                       <span>Qty: {item.quantity}</span>
@@ -697,6 +761,7 @@ const Cart = () => {
                                       </small>
                                     </div>
                                   </div>
+
                                   <div className="cart-actions mt-2">
                                     <button
                                       onClick={() =>
@@ -711,6 +776,7 @@ const Cart = () => {
                                   </div>
                                 </div>
                               </Col>
+
                               <Col md={3} xs={12}>
                                 <div className="qty-box">
                                   <button
@@ -725,7 +791,9 @@ const Cart = () => {
                                   >
                                     <FaMinus />
                                   </button>
+
                                   <span>{item.quantity}</span>
+
                                   <button
                                     onClick={() =>
                                       updateQty(
@@ -749,8 +817,6 @@ const Cart = () => {
                     );
                   })}
                 </AnimatePresence>
-
-                {/* <div className="shipping-box mt-3"></div> */}
 
                 <div className="d-lg-none mt-3">
                   {!cart.appliedCoupon ? (
@@ -777,7 +843,12 @@ const Cart = () => {
                     }
                     className="mt-3"
                     dismissible
-                    onClose={() => setCouponMessage({ type: "", text: "" })}
+                    onClose={() =>
+                      setCouponMessage({
+                        type: "",
+                        text: "",
+                      })
+                    }
                   >
                     {couponMessage.text}
                   </Alert>
@@ -792,40 +863,52 @@ const Cart = () => {
                   <Card className="summary-card border-0">
                     <Card.Body>
                       <h3>Order Summary</h3>
+
                       <div className="summary-row">
                         <span>Subtotal ({cart.items.length} items)</span>
                         <span>₹{formatPrice(subtotal)}</span>
                       </div>
+
                       {cart.appliedCoupon && (
                         <div className="summary-row coupon-applied">
                           <span>
-                            <FaTag className="me-1" /> Coupon (
-                            {cart.appliedCoupon.code})
+                            <FaTag className="me-1" />
+                            Coupon ({cart.appliedCoupon.code})
                           </span>
+
                           <span className="discount">
-                            -₹{formatPrice(cart.appliedCoupon.discountAmount)}
+                            -₹
+                            {formatPrice(cart.appliedCoupon.discountAmount)}
                             <FaTimes
                               className="ms-2 remove-coupon"
                               onClick={removeCoupon}
-                              style={{ cursor: "pointer", fontSize: "12px" }}
+                              style={{
+                                cursor: "pointer",
+                                fontSize: "12px",
+                              }}
                             />
                           </span>
                         </div>
                       )}
+
                       <div className="summary-row">
                         <span className="free">
                           Shipping charges will be calculated at the time of
                           Checkout.
                         </span>
                       </div>
+
                       <hr />
+
                       <div className="summary-total">
                         <div>
                           <h4>Total</h4>
                           <p>Inclusive of all taxes</p>
                         </div>
+
                         <h2>₹{formatPrice(total)}</h2>
                       </div>
+
                       {!cart.appliedCoupon ? (
                         <button
                           className="coupon-btn"
@@ -841,6 +924,7 @@ const Cart = () => {
                           <FaTag /> Remove Coupon
                         </button>
                       )}
+
                       <Button
                         className="checkout-btn"
                         onClick={handleShiprocketCheckoutClick}
@@ -848,12 +932,14 @@ const Cart = () => {
                       >
                         {processingCheckout ? (
                           <>
-                            <FaSpinner className="fa-spin me-2" /> Processing...
+                            <FaSpinner className="fa-spin me-2" />
+                            Processing...
                           </>
                         ) : (
                           <>⚡ Fast Checkout</>
                         )}
                       </Button>
+
                       <div className="secure-checkout mt-3">
                         <FaShieldAlt />
                         <span>Secure Checkout</span>
@@ -872,14 +958,14 @@ const Cart = () => {
           <div className="mobile-checkout-inner">
             <div className="mobile-total-info">
               <span className="mobile-total-label">Total</span>
+
               <span className="mobile-total-amount">₹{formatPrice(total)}</span>
-              <small
-                className="d-block text-muted"
-                style={{ fontSize: "11px" }}
-              >
+
+              <small className="d-block text-muted">
                 Shipping charges will be calculated at the time of Checkout.
               </small>
             </div>
+
             <Button
               className="mobile-checkout-btn"
               onClick={handleShiprocketCheckoutClick}
@@ -899,7 +985,10 @@ const Cart = () => {
         show={showCouponModal}
         onHide={() => {
           setShowCouponModal(false);
-          setCouponMessage({ type: "", text: "" });
+          setCouponMessage({
+            type: "",
+            text: "",
+          });
           setCouponCode("");
         }}
         centered
@@ -911,9 +1000,11 @@ const Cart = () => {
             Apply Coupon Code
           </Modal.Title>
         </Modal.Header>
+
         <Modal.Body className="lexend">
           <div className="mb-4">
             <Form.Label className="fw-bold">Enter Coupon Code</Form.Label>
+
             <div className="d-flex gap-2">
               <Form.Control
                 type="text"
@@ -923,15 +1014,20 @@ const Cart = () => {
                 autoFocus
                 style={{ textTransform: "uppercase" }}
               />
+
               <Button
                 variant="primary"
                 onClick={applyCoupon}
                 disabled={applyingCoupon}
-                style={{ backgroundColor: "#0f5132", borderColor: "#0f5132" }}
+                style={{
+                  backgroundColor: "#0f5132",
+                  borderColor: "#0f5132",
+                }}
               >
                 {applyingCoupon ? <FaSpinner className="fa-spin" /> : "Apply"}
               </Button>
             </div>
+
             {couponMessage.text && (
               <Alert
                 variant={
@@ -943,13 +1039,17 @@ const Cart = () => {
               </Alert>
             )}
           </div>
+
           {availableCoupons.length > 0 && (
             <>
               <hr />
+
               <div>
                 <h6 className="mb-3">
-                  <FaTag className="me-2" /> Available Coupons
+                  <FaTag className="me-2" />
+                  Available Coupons
                 </h6>
+
                 <Row className="g-3">
                   {availableCoupons.map((coupon, idx) => (
                     <Col md={6} xs={12} key={idx}>
@@ -965,26 +1065,28 @@ const Cart = () => {
                           <strong className="text-primary">
                             {coupon.code}
                           </strong>
+
                           {coupon.vendorName && (
                             <small className="text-muted">
                               <FaStore size={10} /> {coupon.vendorName}
                             </small>
                           )}
                         </div>
+
                         <p className="small mb-1">
                           {coupon.description ||
-                            `${
-                              coupon.discountType === "percentage"
-                                ? `${coupon.discountValue}% OFF`
-                                : `₹${coupon.discountValue} OFF`
-                            }`}
+                            (coupon.discountType === "percentage"
+                              ? `${coupon.discountValue}% OFF`
+                              : `₹${coupon.discountValue} OFF`)}
                         </p>
+
                         <div className="d-flex justify-content-between align-items-center mt-2">
                           <span className="text-success fw-bold">
                             {coupon.discountType === "percentage"
                               ? `${coupon.discountValue}% OFF`
                               : `₹${coupon.discountValue} OFF`}
                           </span>
+
                           {coupon.minOrderAmount > 0 && (
                             <small className="text-muted">
                               Min. ₹{coupon.minOrderAmount}

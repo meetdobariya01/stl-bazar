@@ -1,10 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap");
 
-.lexend{
-  font-family: "Lexend", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-}
+/* ==============================
+   Native91 FAQ Theme
+============================== */
+
 :root {
   --native91-green: #064d3a;
   --native91-green-2: #0a6049;
@@ -13,22 +12,28 @@
   --native91-ink: #18211e;
   --native91-muted: #6d7671;
   --native91-line: #e5e2db;
-  --native91-white: #ffffff;
+}
+
+.lexend {
+  font-family: "Lexend", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
 }
 
 .native91-faq-page {
   min-height: 100vh;
   background: var(--native91-cream);
   color: var(--native91-ink);
-  /* font-family: Arial, Helvetica, sans-serif; */
 }
 
-/* Hero */
+/* ==============================
+   Hero Section
+============================== */
 
 .native91-hero {
   background: var(--native91-green);
   color: #fff;
-  padding: 70px 7%;
+  padding: 75px 7%;
   position: relative;
   overflow: hidden;
 }
@@ -36,12 +41,13 @@
 .native91-hero::after {
   content: "91";
   position: absolute;
-  right: 2%;
-  bottom: -80px;
+  right: 3%;
+  bottom: -85px;
   font:
-    800 240px Georgia,
+    800 250px Georgia,
     serif;
   color: rgba(255, 255, 255, 0.035);
+  pointer-events: none;
 }
 
 .native91-wrap {
@@ -54,287 +60,179 @@
 .native91-tag {
   display: inline-block;
   background: #f5eee0;
-  color: var(--native91-gold);
-  padding: 10px 17px;
+  color: var(--native91-green);
+  padding: 10px 18px;
   border-radius: 30px;
   font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 0.16em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .native91-hero h1 {
-  font-size: clamp(40px, 6vw, 68px);
-  line-height: 1.04;
-  margin: 22px 0 15px;
+  max-width: 850px;
+  font-size: clamp(38px, 6vw, 65px);
+  line-height: 1.12;
+  margin: 24px 0 18px;
   letter-spacing: -0.04em;
   color: #fff;
+  font-weight: 700;
 }
 
 .native91-hero p {
   max-width: 720px;
   color: #fff;
-  font-size: 17px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.8;
   margin: 0;
   opacity: 0.9;
 }
 
-.native91-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 25px;
-}
+/* ==============================
+   Common Button
+============================== */
 
-.native91-pill {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  padding: 9px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-
-/* Content */
-
-.native91-content {
-  max-width: 1180px;
-  margin: -25px auto 0;
-  padding: 0 20px 50px;
-  position: relative;
-}
-
-.native91-card {
-  background: #fff;
-  border-radius: 26px;
-  padding: 28px;
-  box-shadow: 0 14px 40px rgba(0, 60, 45, 0.09);
-}
-
-/* Toolbar */
-
-.native91-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: rgba(255, 255, 255, 0.96);
-  padding-bottom: 16px;
-}
-
-.native91-search-row {
-  display: flex;
-  gap: 12px;
-}
-
-.native91-search {
-  flex: 1;
-  border: 1px solid var(--native91-line);
-  border-radius: 14px;
-  padding: 14px 16px;
-  font-size: 14px;
-  outline: none;
-  background: #fff;
-  color: var(--native91-ink);
-}
-
-.native91-search:focus {
-  border-color: var(--native91-gold);
-  box-shadow: 0 0 0 3px rgba(201, 154, 61, 0.12);
-}
-
-.native91-count {
-  background: var(--native91-green);
-  color: #fff;
-  border-radius: 14px;
-  padding: 13px 15px;
-  font-size: 12px;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-}
-
-.native91-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-top: 14px;
-  scrollbar-width: none;
-}
-
-.native91-filters::-webkit-scrollbar {
-  display: none;
-}
-
-.native91-filter {
-  border: 1px solid var(--native91-line);
-  background: #fff;
-  color: var(--native91-muted);
-  padding: 9px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.native91-filter:hover {
-  border-color: var(--native91-green);
-  color: var(--native91-green);
-}
-
-.native91-filter.active {
-  background: var(--native91-green);
-  color: #fff;
-  border-color: var(--native91-green);
-}
-
-/* Layout */
-
-.native91-layout {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 34px;
-  margin-top: 28px;
-}
-
-/* Sidebar */
-
-.native91-side {
-  background: #faf9f6;
-  border: 1px solid var(--native91-line);
-  border-radius: 18px;
-  padding: 18px;
-  height: max-content;
-  position: sticky;
-  top: 100px;
-}
-
-.native91-side b {
-  display: block;
-  color: var(--native91-gold);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  margin-bottom: 12px;
-}
-
-.native91-jump {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: 0;
-  padding: 9px 0;
-  color: #68716c;
-  cursor: pointer;
+.native91-btn {
+  display: inline-block;
+  background: var(--native91-gold);
+  color: #fff !important;
+  text-decoration: none;
+  padding: 13px 22px;
+  border-radius: 50px;
   font-size: 13px;
-  transition: 0.2s ease;
+  font-weight: 600;
+  border: 1px solid var(--native91-gold);
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
 }
 
-.native91-jump:hover {
-  color: var(--native91-green);
+.native91-btn:hover {
+  background: #b78932;
+  border-color: #b78932;
+  color: #fff !important;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.15);
 }
 
-/* FAQ Sections */
+/* ==============================
+   Trust Strip
+============================== */
+
+.native91-faq-page .container > .row .border {
+  border-color: var(--native91-line) !important;
+  transition: all 0.3s ease;
+}
+
+.native91-faq-page .container > .row .border:hover {
+  border-color: var(--native91-gold) !important;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(6, 77, 58, 0.07);
+}
+
+.native91-faq-page .text-success {
+  color: var(--native91-green) !important;
+}
+
+/* ==============================
+   FAQ Content
+============================== */
+
+.native91-faq-page main > .bg-white {
+  border: 1px solid rgba(6, 77, 58, 0.06);
+  box-shadow: 0 14px 40px rgba(0, 60, 45, 0.07) !important;
+}
 
 .native91-section {
-  margin-bottom: 35px;
+  margin-bottom: 38px;
   scroll-margin-top: 100px;
 }
 
 .native91-section h2 {
   color: var(--native91-green);
-  font-size: 28px;
-  margin: 0;
-  padding-bottom: 12px;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--native91-line);
   letter-spacing: -0.03em;
 }
 
-/* Accordion */
+/* ==============================
+   Bootstrap Accordion
+============================== */
 
 .native91-detail {
-  border-bottom: 1px solid var(--native91-line);
-}
-
-.native91-summary {
-  width: 100%;
-  border: 0;
+  border: 0 !important;
+  border-bottom: 1px solid var(--native91-line) !important;
   background: transparent;
-  cursor: pointer;
-  padding: 19px 3px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--native91-ink);
-  text-align: left;
 }
 
-.native91-summary:hover {
+.native91-detail .accordion-button {
+  background: transparent;
+  color: var(--native91-ink);
+  padding: 20px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none !important;
+  gap: 15px;
+}
+
+.native91-detail .accordion-button:hover {
   color: var(--native91-green);
 }
 
-.native91-plus {
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--native91-line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--native91-gold);
-  flex: none;
-  font-size: 17px;
-  transition: 0.25s ease;
+.native91-detail .accordion-button:focus {
+  border-color: transparent;
+  box-shadow: none;
 }
 
-.native91-detail.open .native91-plus {
-  background: var(--native91-gold);
-  color: #fff;
+.native91-detail .accordion-button::after {
+  width: 25px;
+  height: 25px;
+  background-size: 12px;
+  background-position: center;
+  background-color: #f8f6f1;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: all 0.25s ease;
+}
+
+.native91-detail .accordion-button:not(.collapsed) {
+  color: var(--native91-green);
+  background: #fff;
+}
+
+.native91-detail .accordion-button:not(.collapsed)::after {
+  background-color: var(--native91-gold);
+  filter: brightness(0) invert(1);
+}
+
+.native91-detail.open {
+  background: #fffdf9;
 }
 
 .native91-answer {
-  padding: 0 35px 20px 3px;
+  padding: 0 45px 22px 12px !important;
   color: var(--native91-muted);
   font-size: 13px;
-  line-height: 1.75;
-}
-
-.native91-answer li {
-  margin: 5px 0;
+  line-height: 1.85;
 }
 
 .native91-answer strong {
   color: var(--native91-ink);
 }
 
-/* No results */
-
-.native91-no-results {
-  padding: 60px 20px;
-  text-align: center;
-}
-
-.native91-no-results h3 {
-  color: var(--native91-green);
-  margin-bottom: 8px;
-}
-
-.native91-no-results p {
-  color: var(--native91-muted);
-  font-size: 14px;
-}
-
-/* CTA */
+/* ==============================
+   Closing CTA
+============================== */
 
 .native91-cta {
   background: var(--native91-green);
   color: #fff;
-  border-radius: 23px;
-  padding: 35px;
+  border-radius: 22px;
+  padding: 38px;
   position: relative;
   overflow: hidden;
 }
@@ -342,116 +240,128 @@
 .native91-cta::after {
   content: "91";
   position: absolute;
-  right: 25px;
-  bottom: -55px;
+  right: 20px;
+  bottom: -65px;
   font:
-    800 150px Georgia,
+    800 170px Georgia,
     serif;
   color: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
 }
 
 .native91-cta h2 {
   color: #fff;
   border: 0;
   padding: 0;
-  font-size: 32px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
+  font-size: 30px;
+  font-weight: 700;
   position: relative;
   z-index: 1;
 }
 
 .native91-cta p {
   color: #fff;
-  opacity: 0.88;
+  opacity: 0.9;
   max-width: 650px;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.8;
   position: relative;
   z-index: 1;
 }
 
-.native91-btn {
-  display: inline-block;
-  background: var(--native91-gold);
-  color: #fff;
-  text-decoration: none;
-  padding: 13px 20px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: bold;
+.native91-cta .native91-btn {
   position: relative;
   z-index: 1;
-  transition: 0.25s ease;
 }
 
-.native91-btn:hover {
-  background: #b78932;
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-/* Footer */
+/* ==============================
+   Footer Text
+============================== */
 
 .native91-footer {
   text-align: center;
   color: #858d88;
   font-size: 11px;
-  padding: 25px;
+  padding: 25px 10px 5px;
 }
 
-/* Responsive */
+/* ==============================
+   Responsive Design
+============================== */
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .native91-hero {
-    padding: 50px 24px;
-  }
-
-  .native91-content {
-    padding: 0 12px 35px;
-  }
-
-  .native91-card {
-    padding: 18px;
-    border-radius: 20px;
-  }
-
-  .native91-search-row {
-    flex-direction: column;
-  }
-
-  .native91-count {
-    justify-content: center;
-  }
-
-  .native91-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .native91-side {
-    position: static;
-  }
-
-  .native91-hero p {
-    font-size: 15px;
+    padding: 55px 22px;
   }
 
   .native91-hero h1 {
-    font-size: 42px;
+    font-size: 39px;
+    line-height: 1.2;
+  }
+
+  .native91-hero p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .native91-hero::after {
+    font-size: 170px;
+    bottom: -55px;
+  }
+
+  .native91-section {
+    margin-bottom: 28px;
   }
 
   .native91-section h2 {
-    font-size: 24px;
+    font-size: 21px;
   }
 
-  .native91-cta {
-    padding: 25px;
-  }
-
-  .native91-cta h2 {
-    font-size: 27px;
+  .native91-detail .accordion-button {
+    padding: 17px 8px;
+    font-size: 13px;
   }
 
   .native91-answer {
-    padding-right: 10px;
+    padding: 0 12px 18px 8px !important;
+    font-size: 12px;
+  }
+
+  .native91-cta {
+    padding: 27px 20px;
+    border-radius: 18px;
+  }
+
+  .native91-cta h2 {
+    font-size: 25px;
+  }
+
+  .native91-cta p {
+    font-size: 13px;
+  }
+
+  .native91-cta::after {
+    font-size: 120px;
+    bottom: -45px;
+  }
+}
+
+@media (max-width: 420px) {
+  .native91-hero h1 {
+    font-size: 33px;
+  }
+
+  .native91-tag {
+    font-size: 9px;
+  }
+
+  .native91-btn {
+    padding: 12px 17px;
+    font-size: 12px;
+  }
+
+  .native91-section h2 {
+    font-size: 19px;
   }
 }

@@ -1,4 +1,4 @@
-/* ================================= ARRIVAL SECTION ================================= */
+/* ARRIVAL SECTION */
 .arrival-premium {
   background-image: url("../../../public/images/email-box-1.webp");
   background-size: cover;
@@ -8,6 +8,7 @@
   overflow: hidden;
   position: relative;
 }
+
 .arrival-premium::before {
   content: "";
   position: absolute;
@@ -22,7 +23,9 @@
   );
   border-radius: 50%;
   pointer-events: none;
-} /* ================================= HEADER ================================= */
+}
+
+/* HEADER */
 .arrival-header-premium {
   display: flex;
   justify-content: space-between;
@@ -30,10 +33,12 @@
   margin-bottom: 28px;
   padding: 0 5px;
 }
+
 .header-left-premium {
   display: flex;
   flex-direction: column;
 }
+
 .badge-premium {
   font-size: 0.75rem;
   font-weight: 600;
@@ -41,16 +46,19 @@
   text-transform: uppercase;
   margin-bottom: 4px;
 }
+
 .title-premium {
   font-size: 2rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.2;
 }
+
 .title-premium .gold-premium {
   font-weight: 700;
   position: relative;
 }
+
 .title-premium .gold-premium::after {
   content: "";
   position: absolute;
@@ -62,11 +70,14 @@
   border-radius: 2px;
   opacity: 0.3;
 }
+
 .subtitle-premium {
   font-size: 0.85rem;
   font-weight: 300;
   margin: 0;
-} /* ================================= VIEW ALL BUTTON ================================= */
+}
+
+/* VIEW ALL BUTTON */
 .view-premium {
   background: transparent;
   color: #000;
@@ -80,41 +91,53 @@
   align-items: center;
   gap: 7px;
 }
+
 .view-premium:hover {
   background: rgba(212, 175, 55, 0.1);
   border-color: #c8a96b;
   color: #000;
   transform: translateY(-2px);
   box-shadow: 0 4px 25px rgba(212, 175, 55, 0.1);
-} /* ================================= BRAND SLIDER ================================= */
+}
+
+/* BRAND SLIDER */
 .brand-slider-wrapper {
   width: 100%;
   overflow: hidden;
   position: relative;
-  padding: 8px 0 15px; /* * Mouse control */
-  cursor: grab; /* * Prevent selecting text while * moving cursor. */
-  user-select: none; /* * Allows vertical page scrolling * on touch devices. */
+  padding: 8px 0 15px;
+  cursor: grab;
+  user-select: none;
   touch-action: pan-y;
 }
+
 .brand-slider-wrapper:active {
   cursor: grabbing;
-} /* ================================= MOVING TRACK ================================= */
+}
+
 .brand-slider-track {
   display: flex;
   width: max-content;
-  gap: 18px; /* * IMPORTANT: * * There is NO CSS animation here. * * JavaScript requestAnimationFrame * controls the movement. */
-  will-change: transform; /* * Hardware acceleration */
+  gap: 18px;
+  will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-} /* ================================= INDIVIDUAL SLIDE ================================= */
+}
+
+/* INDIVIDUAL SLIDE */
 .brand-slide-item {
   flex: 0 0 auto;
   width: calc((100vw - 100px) / 4);
   max-width: 340px;
-} /* ================================= PREMIUM CARD ================================= */
+}
+
+/* BRAND CARD */
 .brand-premium {
   width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -127,10 +150,8 @@
   text-align: center;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   cursor: pointer;
-  height: 100%;
-  position: relative;
-  overflow: hidden;
 }
+
 .brand-premium::before {
   content: "";
   position: absolute;
@@ -145,35 +166,41 @@
   border-radius: 16px;
   pointer-events: none;
 }
+
 .brand-premium:hover {
   transform: translateY(-6px);
   border-color: #c8a96b;
   box-shadow: 0 15px 40px rgba(212, 175, 55, 0.15);
   background: rgba(255, 255, 255, 0.08);
 }
+
 .brand-premium:hover::before {
   opacity: 1;
-} /* ================================= LOGO ================================= */
+}
+
+/* LOGO */
 .logo-premium {
   width: 100px;
   height: 100px;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  z-index: 1;
   border-radius: 8px;
   background: #f5f5f5;
+  padding: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
-  flex-shrink: 0;
   transition: all 0.4s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
 }
+
 .brand-premium:hover .logo-premium {
   transform: scale(1.05);
   box-shadow: 0 8px 30px rgba(212, 175, 55, 0.2);
 }
+
 .logo-premium img {
   width: 100%;
   height: 100%;
@@ -183,9 +210,12 @@
   object-fit: contain;
   transition: transform 0.3s ease;
 }
+
 .brand-premium:hover .logo-premium img {
   transform: scale(1.04);
-} /* ================================= BRAND INFO ================================= */
+}
+
+/* BRAND INFORMATION */
 .info-premium {
   flex: 1;
   width: 100%;
@@ -193,18 +223,21 @@
   position: relative;
   z-index: 1;
 }
+
 .name-premium {
   color: #000;
   font-size: 1rem;
   font-weight: 600;
-  margin: 0 0 4px 0;
+  margin: 0 0 4px;
   letter-spacing: 0.5px;
   min-height: 42px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-} /* ================================= FALLBACK ================================= */
+}
+
+/* FALLBACK BRAND NAME */
 .brand-name-fallback {
   width: 100%;
   height: 100%;
@@ -215,10 +248,14 @@
   text-align: center;
   font-size: 16px;
   font-weight: 600;
-} /* ================================= EXPLORE BUTTON ================================= */
+}
+
+/* EXPLORE BUTTON */
 .shop-premium {
+  width: auto;
   background: transparent;
   color: grey !important;
+  border: none;
   padding: 0;
   border-radius: 0;
   font-size: 0.7rem;
@@ -227,211 +264,196 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-  border: none;
-  width: auto;
   gap: 4px;
+  transition: all 0.3s ease;
 }
+
 .shop-premium:hover {
   color: #f4e6c4 !important;
   transform: translateX(0);
   background: transparent;
 }
+
 .shop-premium .arrow-icon {
-  transition:
-    transform 0.3s ease;
+  transition: transform 0.3s ease;
 }
+
 .shop-premium:hover .arrow-icon {
   transform: translateX(4px);
-} /* ================================= REMOVE BUTTON UNDERLINE ================================= */
-.btn,
-.btn-link,
-.btn:hover,
-.btn-link:hover {
-  text-decoration: none !important;
-} /* ================================= TABLET ================================= */
-@media (max-width: 1199px) {
+}
 
+/* TABLET */
+@media (max-width: 1199px) {
   .brand-slide-item {
-    width:
-      calc(
-        (100vw - 80px) / 3
-      );
+    width: calc((100vw - 80px) / 3);
   }
+
   .logo-premium {
     width: 85px;
     height: 85px;
   }
+
   .logo-premium img {
     min-height: 85px;
   }
-} /* ================================= 991px ================================= */
-@media (max-width: 991px) {
+}
 
+/* SMALL TABLET */
+@media (max-width: 991px) {
   .logo-premium {
     width: 75px;
     height: 75px;
   }
+
   .logo-premium img {
     min-height: 75px;
   }
+
   .name-premium {
     font-size: 0.9rem;
     min-height: 38px;
   }
+
   .title-premium {
     font-size: 1.7rem;
   }
+
   .brand-premium {
     padding: 15px;
   }
-} /* ================================= MOBILE ================================= */
-@media (max-width: 768px) {
+}
 
+/* MOBILE */
+@media (max-width: 768px) {
   .arrival-premium {
-    padding:
-      25px 0 40px;
+    padding: 25px 0 40px;
   }
+
   .arrival-header-premium {
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 18px;
   }
+
   .title-premium {
     font-size: 1.4rem;
   }
+
   .subtitle-premium {
     font-size: 0.7rem;
   }
+
   .badge-premium {
     font-size: 0.65rem;
     letter-spacing: 2px;
   }
+
   .view-premium {
     padding: 5px 16px;
     font-size: 0.7rem;
-  } /* * Two cards visible */
-  .brand-slide-item {
-    width:
-      calc(
-        (100vw - 50px) / 2
-      );
   }
+
+  .brand-slide-item {
+    width: calc((100vw - 50px) / 2);
+  }
+
   .brand-slider-track {
     gap: 12px;
   }
+
   .brand-premium {
     padding: 12px;
     border-radius: 12px;
   }
+
   .logo-premium {
     width: 60px;
     height: 60px;
     padding: 8px;
   }
+
   .logo-premium img {
     min-height: 60px;
   }
+
   .brand-name-fallback {
     min-height: 60px;
     font-size: 14px;
   }
+
   .name-premium {
     font-size: 0.8rem;
     min-height: 36px;
   }
+
   .shop-premium {
     font-size: 0.65rem;
   }
-} /* ================================= SMALL MOBILE ================================= */
-@media (max-width: 576px) {
+}
 
+/* SMALL MOBILE */
+@media (max-width: 576px) {
   .title-premium {
     font-size: 1.2rem;
   }
+
   .badge-premium {
     font-size: 0.55rem;
     letter-spacing: 1.5px;
   }
+
   .subtitle-premium {
     display: none;
   }
+
   .view-premium {
     font-size: 0.6rem;
     padding: 4px 12px;
-  } /* * Keep exactly two cards visible */
-  .brand-slide-item {
-    width:
-      calc(
-        (100vw - 38px) / 2
-      );
   }
+
+  .brand-slide-item {
+    width: calc((100vw - 38px) / 2);
+  }
+
   .brand-slider-track {
     gap: 10px;
   }
+
   .brand-premium {
     padding: 10px;
     border-radius: 10px;
   }
+
   .logo-premium {
     width: 55px;
     height: 55px;
     padding: 6px;
   }
+
   .logo-premium img {
     min-height: 55px;
   }
+
   .brand-name-fallback {
     min-height: 55px;
     font-size: 13px;
   }
+
   .name-premium {
     font-size: 0.7rem;
     min-height: 30px;
   }
+
   .shop-premium {
     font-size: 0.6rem;
   }
-} /* ================================= ACCESSIBILITY ================================= */
+}
+
+/* REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
   .brand-premium,
   .logo-premium,
   .logo-premium img {
     transition: none;
   }
-}
-/* ========================================= NGO BADGE ========================================= */
-.logo-premium {
-  position: relative; /* required for absolute-positioned badge */
-}
-
-.ngo-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 3;
-  background: linear-gradient(135deg, #c8a96b 0%, #f5d98a 100%);
-  color: #08281f;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 3px 7px;
-  border-radius: 10px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  text-transform: uppercase;
-  pointer-events: none;
-  user-select: none;
-}
-
-.ngo-badge::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  pointer-events: none;
 }

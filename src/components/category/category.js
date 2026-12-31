@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from "react";
 import { Container } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
@@ -6,12 +5,10 @@ import axios from "axios";
 import { createSlug } from "../../utils/slugUtils";
 import "./category.css";
 
-const API_URL =
-  process.env.REACT_APP_API_URL || "https://api.native91.com/api";
+const API_URL = process.env.REACT_APP_API_URL || "https://api.native91.com/api";
 
 const ADMIN_BACKEND_URL = "https://api-admin.native91.com";
 
-// Categories in the required display sequence
 const CATEGORY_ORDER = [
   "Beauty & Wellness",
   "Organic Food & Healthy Snacks",
@@ -26,22 +23,14 @@ const CATEGORY_ORDER = [
 ];
 
 const getImageUrl = (imagePath) => {
-  if (!imagePath || typeof imagePath !== "string") {
-    return null;
-  }
+  if (!imagePath || typeof imagePath !== "string") return null;
+
+  if (/^https?:\/\//i.test(imagePath)) return imagePath;
 
   if (
-    imagePath.startsWith("http://") ||
-    imagePath.startsWith("https://")
+    imagePath.startsWith("/images/") &&
+    !imagePath.startsWith("/images/categories/")
   ) {
-    return imagePath;
-  }
-
-  if (imagePath.startsWith("/images/categories/")) {
-    return `${ADMIN_BACKEND_URL}${imagePath}`;
-  }
-
-  if (imagePath.startsWith("/images/")) {
     return imagePath;
   }
 
@@ -53,14 +42,13 @@ const getImageUrl = (imagePath) => {
 };
 
 const CategoriesSection = () => {
-  // ✅ Start with an empty array instead of fallback categories
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const archTrackRef = useRef(null);
 
-  const archDragState = useRef({
+  const dragState = useRef({
     isDown: false,
     startX: 0,
     scrollLeft: 0,
@@ -81,41 +69,28 @@ const CategoriesSection = () => {
           timeout: 10000,
         });
 
-        let categoriesData = [];
+        const data = response.data;
 
-        if (
-          response.data?.success &&
-          Array.isArray(response.data.categories)
-        ) {
-          categoriesData = response.data.categories;
-        } else if (Array.isArray(response.data)) {
-          categoriesData = response.data;
-        } else if (Array.isArray(response.data?.categories)) {
-          categoriesData = response.data.categories;
-        }
+        const categoriesData =
+          data?.success && Array.isArray(data.categories)
+            ? data.categories
+            : Array.isArray(data)
+              ? data
+              : Array.isArray(data?.categories)
+                ? data.categories
+                : [];
 
-        // Keep active categories only
-        const activeCategories = categoriesData.filter((cat) => {
-          const name = String(cat.name || cat.title || "")
-            .trim()
-            .toLowerCase();
-
-          return (
-            (!cat.status || cat.status === "active") &&
-            name &&
-            name !== "all"
-          );
-        });
-
-        // Sort categories according to CATEGORY_ORDER
-        const sortedCategories = [...activeCategories]
+        const sortedCategories = categoriesData
           .filter((cat) => {
             const name = String(cat.name || cat.title || "")
               .trim()
               .toLowerCase();
 
-            return CATEGORY_ORDER.some(
-              (category) => category.toLowerCase() === name
+            return (
+              (!cat.status || cat.status === "active") &&
+              name &&
+              name !== "all" &&
+              CATEGORY_ORDER.some((item) => item.toLowerCase() === name)
             );
           })
           .sort((a, b) => {
@@ -128,11 +103,11 @@ const CategoriesSection = () => {
               .toLowerCase();
 
             const indexA = CATEGORY_ORDER.findIndex(
-              (category) => category.toLowerCase() === nameA
+              (item) => item.toLowerCase() === nameA,
             );
 
             const indexB = CATEGORY_ORDER.findIndex(
-              (category) => category.toLowerCase() === nameB
+              (item) => item.toLowerCase() === nameB,
             );
 
             return indexA - indexB;
@@ -149,13 +124,12 @@ const CategoriesSection = () => {
           setCategories([]);
         }
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     };
 
     fetchCategories();
+
     return () => {
       mounted = false;
     };
@@ -168,7 +142,7 @@ const CategoriesSection = () => {
     const track = archTrackRef.current;
     if (!track) return;
 
-    archDragState.current = {
+    dragState.current = {
       isDown: true,
       startX: e.pageX - track.getBoundingClientRect().left,
       scrollLeft: track.scrollLeft,
@@ -179,30 +153,23 @@ const CategoriesSection = () => {
   const handleArchMouseMove = (e) => {
     const track = archTrackRef.current;
 
-    if (!archDragState.current.isDown || !track) return;
+    if (!dragState.current.isDown || !track) return;
 
     const x = e.pageX - track.getBoundingClientRect().left;
-    const walk = x - archDragState.current.startX;
+    const walk = x - dragState.current.startX;
 
     if (Math.abs(walk) > 6) {
-      archDragState.current.hasMoved = true;
+      dragState.current.hasMoved = true;
     }
 
-    if (archDragState.current.hasMoved) {
+    if (dragState.current.hasMoved) {
       e.preventDefault();
-      track.scrollLeft =
-        archDragState.current.scrollLeft - walk * 1.3;
+      track.scrollLeft = dragState.current.scrollLeft - walk * 1.3;
     }
   };
 
   const handleArchMouseEnd = () => {
-    if (!archDragState.current.isDown) return;
-
-    archDragState.current.isDown = false;
-
-    setTimeout(() => {
-      archDragState.current.hasMoved = false;
-    }, 0);
+    dragState.current.isDown = false;
   };
 
   return (
@@ -210,9 +177,7 @@ const CategoriesSection = () => {
       <Container fluid className="arch-section-container">
         <div className="arch-categories-wrapper">
           {loading ? (
-            <div className="arch-categories-message">
-              Loading categories...
-            </div>
+            <div className="arch-categories-message">Loading categories...</div>
           ) : error ? (
             <div className="arch-categories-message">
               Unable to load categories. Please try again later.
@@ -224,7 +189,7 @@ const CategoriesSection = () => {
           ) : (
             <div
               ref={archTrackRef}
-              className="arch-categories-grid"
+              className="arch-categories-grid d-flex align-items-start"
               onMouseDown={handleArchMouseDown}
               onMouseMove={handleArchMouseMove}
               onMouseUp={handleArchMouseEnd}
@@ -239,11 +204,12 @@ const CategoriesSection = () => {
                   <NavLink
                     key={cat._id || slug}
                     to={`/category/${slug}`}
-                    className="arch-category-card"
+                    className="arch-category-card d-flex flex-column align-items-center text-decoration-none"
                     draggable={false}
                     onClick={(e) => {
-                      if (archDragState.current.hasMoved) {
+                      if (dragState.current.hasMoved) {
                         e.preventDefault();
+                        dragState.current.hasMoved = false;
                       }
                     }}
                   >
@@ -258,9 +224,7 @@ const CategoriesSection = () => {
                       )}
                     </div>
 
-                    <span className="arch-category-label">
-                      {title}
-                    </span>
+                    <span className="arch-category-label">{title}</span>
                   </NavLink>
                 );
               })}

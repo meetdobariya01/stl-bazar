@@ -1,3 +1,5 @@
+/* Main Section */
+
 .home-arch-categories {
   background-color: #fdf9f4;
   padding: 10px 0;
@@ -17,6 +19,8 @@
   padding-right: 24px;
 }
 
+/* Categories Wrapper */
+
 .arch-categories-wrapper {
   position: relative;
 }
@@ -28,8 +32,8 @@
   top: 0;
   bottom: 0;
   width: 48px;
-  pointer-events: none;
   z-index: 2;
+  pointer-events: none;
 }
 
 .arch-categories-wrapper::before {
@@ -46,9 +50,9 @@
   background: linear-gradient(to left, #fdf9f4 0%, rgba(253, 249, 244, 0) 100%);
 }
 
+/* Horizontal Category Scrolling */
+
 .arch-categories-grid {
-  display: flex;
-  align-items: flex-start;
   gap: 18px;
   overflow-x: auto;
   padding: 4px 40px 8px;
@@ -68,26 +72,27 @@
   cursor: grabbing;
 }
 
+/* Category Card */
+
 .arch-category-card {
   flex: 0 0 156px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
   color: #2e2b27;
 }
+
+/* Arch Image */
 
 .arch-image-frame {
   width: 100%;
   aspect-ratio: 1 / 0.86;
+  overflow: hidden;
   border-radius: 999px 999px 4px 4px;
   background-color: #ead9ce;
-  overflow: hidden;
   margin-bottom: 10px;
   box-shadow: 0 4px 12px rgba(31, 28, 24, 0.05);
 }
 
 .arch-image-frame img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -98,22 +103,45 @@
   transform: scale(1.07);
 }
 
+/* Category Label */
+
 .arch-category-label {
+  color: #2e2b27;
   font-family: "Times New Roman", Georgia, serif;
   font-size: 13.5px;
   font-weight: 500;
-  color: #2e2b27;
   text-align: center;
 }
 
+/* Loading and Error Messages */
+
+.arch-categories-message {
+  padding: 20px 10px;
+  color: #68594d;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Tablet and Mobile */
+
 @media (max-width: 991px) {
+  .arch-section-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
   .arch-category-card {
-    flex: 0 0 110px;
+    flex-basis: 110px;
   }
 
   .arch-categories-grid {
     gap: 14px;
-    padding: 4px 0px 8px;
+    padding: 4px 0 8px;
     scroll-padding-inline: 24px;
+  }
+
+  .arch-categories-wrapper::before,
+  .arch-categories-wrapper::after {
+    width: 20px;
   }
 }

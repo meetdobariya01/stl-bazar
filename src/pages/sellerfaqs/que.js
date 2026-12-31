@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState, useEffect } from "react";
 import "./que.css";
 import { NavLink, useLocation } from "react-router-dom";
@@ -6,6 +7,10 @@ import Footer from "../../components/footer/footer";
 import JsonLd from "../../components/JsonLd";
 import { faqSchema } from "../../utils/schema";
 import MetaTags from "../../components/MetaTags";
+
+// Replace with the exact WhatsApp number used in your existing Footer.
+const WHATSAPP_LINK = "https://wa.me/919998323998";
+
 const faqData = [
   {
     category: "about",
@@ -13,240 +18,216 @@ const faqData = [
     questions: [
       {
         question: "What is Native91?",
-        text: "what is native91 marketplace curated premium invite only",
         answer:
-          "Native91 is a curated, premium, invite-only online marketplace for exceptional homegrown Indian brands. We bring carefully selected brands together to create a premium destination where customers can discover and shop remarkable Indian products.",
+          "A curated, premium, invite-only online marketplace for exceptional homegrown Indian brands, built around discovery, quality and meaningful brand visibility.",
       },
       {
         question: "How is Native91 different from mass marketplaces?",
-        text: "different mass marketplaces amazon flipkart",
         answer:
-          "Mass marketplaces focus on scale and thousands of sellers. Native91 focuses on curation, discovery and quality. We intentionally limit representation within categories so strong brands have a better opportunity to stand out.",
+          "Mass marketplaces focus on scale and thousands of sellers. We focus on curation, discovery and quality, and intentionally limit representation within categories so strong brands stand out.",
       },
       {
-        question: "Who is the target customer?",
-        text: "target customer audience shoppers",
+        question: "Who can join?",
         answer:
-          "Native91 is aimed at customers who appreciate quality, craftsmanship, originality and discovering exceptional Indian brands.",
-      },
-      {
-        question: "When is Native91 launching?",
-        text: "launch september",
-        answer:
-          "Native91 is preparing for its September launch and is currently onboarding a select group of Founding Brands.",
-      },
-    ],
-  },
-
-  {
-    category: "benefits",
-    section: "Why Join Native91",
-    questions: [
-      {
-        question: "What are the benefits for brands?",
-        text: "benefits visibility discovery customers homepage social media campaigns",
-        answer:
-          "Native91 is designed to help brands reach new customers, increase online visibility and discovery, participate in curated collections and campaigns, access featured placements, and benefit from social media, content, seasonal campaigns and creator collaborations.",
-      },
-      {
-        question: "What is a Founding Brand?",
-        text: "founding brand early launch",
-        answer:
-          "Founding Brands are the select group of brands joining Native91 during the launch phase. They have the opportunity to establish their presence early and participate in initial launch and discovery initiatives.",
+          "Artisans, startups, small businesses, entrepreneurs, manufacturers, D2C brands and established Indian businesses offering quality products across our 10 categories: Organic Food & Healthy Snacks; Beauty & Wellness; Gifts & Hampers; Handmade Home Decor; Sustainable Lifestyle; Jewellery & Accessories; Pet Care; Kids Fashion & Toys; Desk Essentials & Stationery; Ethnic Fashion.",
       },
       {
         question:
           "Can I join if I already sell on my website or other marketplaces?",
-        text: "existing website marketplace",
         answer:
-          "Yes. Native91 can work alongside your existing website and other sales channels, providing an additional channel for customer discovery, visibility and sales.",
+          "Yes. Native91 works alongside your existing channels as an additional discovery and sales channel.",
       },
     ],
   },
-
   {
     category: "commercials",
     section: "Commercials",
     questions: [
       {
-        question: "What is the commission structure?",
-        text: "commission fee paid period",
+        question: "What does it cost to sell on Native91?",
         answer:
-          "The applicable commission structure after the complimentary period will be communicated clearly before the paid period begins.",
+          "Basic plan: ₹499 per month. Your first 3 successful orders are commission-free. From the 4th successful order, 12% commission applies.",
       },
       {
-        question: "Is joining Native91 a long-term commitment?",
-        text: "commitment contract long term",
+        question: "Is there a free plan?",
         answer:
-          "Commercial terms after the complimentary period will be shared clearly beforehand.",
+          "No. Sellers select a paid subscription plan to activate their account. The first 3 commission-free orders are an introductory benefit after plan activation, not a free trial.",
+      },
+      {
+        question: "Is ₹499 one-time?",
+        answer:
+          "No, it is a monthly subscription for access to the seller platform, separate from commission on sales.",
+      },
+      {
+        question: "Are there hidden charges?",
+        answer:
+          "No hidden surprises. Our subscription and commission structure is communicated transparently; any other applicable charges follow the relevant service terms.",
       },
     ],
   },
-
   {
-    category: "onboarding",
-    section: "Onboarding",
+    category: "getting-started",
+    section: "Getting Started",
     questions: [
       {
-        question: "How does the onboarding process work?",
-        text: "registration verification product upload approval live",
-        answer: (
-          <>
-            <ol>
-              <li>Brand registration</li>
-              <li>Brand verification and approval</li>
-              <li>Submit required brand and product information</li>
-              <li>Upload products and relevant details</li>
-              <li>Product review and approval</li>
-              <li>Products go live on Native91</li>
-            </ol>
-
-            <p className="mb-0">
-              Our team will guide you throughout the process.
-            </p>
-          </>
-        ),
+        question: "How do I register?",
+        answer:
+          "Visit www.native91.com/sell, fill in your brand details and submit. Our team reviews your application.",
       },
       {
-        question: "What information do I need to provide?",
-        text: "information documents images pricing",
+        question: "What happens after registration?",
         answer:
-          "We will need basic brand information, product details, images, pricing and other information required to create your brand and product listings.",
+          "Complete onboarding with business details, documents and bank information, choose your plan, upload products, and go live after review.",
       },
       {
-        question: "How long does onboarding take?",
-        text: "timeline how long",
+        question: "How long does seller approval take?",
         answer:
-          "The timeline depends mainly on how quickly the required brand and product information is provided. Our team will assist you throughout the process.",
+          "Once you complete onboarding and submit the required information, our team reviews your application. Approval time depends on verification and the completeness of your details.",
+      },
+      {
+        question: "What documents do I need?",
+        answer:
+          "PAN, identity verification, bank details and applicable licences. GST where applicable; FSSAI for food brands.",
+      },
+      {
+        question: "I don't have a website. Can I still join?",
+        answer:
+          "Yes. You do not need a separate website to register and sell through Native91.",
+      },
+      {
+        question: "Can home-based, small or women-led businesses join?",
+        answer:
+          "Absolutely. We welcome emerging, home-based and women-led businesses, independent entrepreneurs and small brands offering quality products.",
       },
     ],
   },
-
+  {
+    category: "selling",
+    section: "Selling on Native91",
+    questions: [
+      {
+        question: "Who uploads products?",
+        answer:
+          "You manage listings through your seller dashboard — images, description, price, category and stock. Our team may review listings for quality.",
+      },
+      {
+        question: "Will I get a brand page?",
+        answer:
+          "Yes, a dedicated brand presence where customers discover your business and products.",
+      },
+      {
+        question: "Can I update prices and products later?",
+        answer:
+          "Yes, anytime through your seller dashboard.",
+      },
+    ],
+  },
   {
     category: "orders",
-    section: "Orders & Fulfilment",
+    section: "Orders, Shipping & Payments",
     questions: [
       {
-        question: "How will orders work?",
-        text: "orders customer purchase notification",
+        question: "How will I receive orders?",
         answer:
-          "Once your products are live, customers can discover and purchase them through Native91. When an order is placed, the brand will receive the relevant order information and fulfilment instructions.",
+          "Order details appear in your seller dashboard when a customer orders.",
       },
       {
-        question: "Who handles fulfilment?",
-        text: "fulfilment seller dispatch",
+        question: "Who handles shipping?",
         answer:
-          "The seller is responsible for keeping the product packed and ready for dispatch. Once an order is placed, the shipping company will pick up the product directly from the seller and deliver it to the buyer. Native91 facilitates the marketplace, order flow and customer experience.",
+          "You pack and prepare the product; shipping is facilitated through Native91's integrated logistics partners, with pickup from you and delivery to the buyer.",
       },
       {
-        question: "What about shipping?",
-        text: "shipping courier tracking",
+        question: "When will I receive payment?",
         answer:
-          "Shipping is handled by the shipping company. Once an order is placed, the shipping company will pick up the product directly from the seller and deliver it to the buyer. Shipping charges will be paid by the buyer. Native91 facilitates the marketplace and order process.",
+          "Payouts are processed fortnightly after settlement, less applicable commission and adjustments.",
       },
       {
-        question: "What about returns and refunds?",
-        text: "returns refunds cancellations",
+        question: "What about returns?",
         answer:
-          "Native91 does not offer refunds. If a customer raises a complaint regarding a product, the complaint will be reviewed by the Native91 team. If the complaint is approved, the customer may be eligible for an exchange, subject to the applicable exchange policy.",
-      },
-      {
-        question: "When will I receive my payment?",
-        text: "payout payment settlement",
-        answer:
-          "Payments will be settled to the seller fortnightly (once every two weeks) after successful order delivery. The payout will be processed as per Native91’s standard settlement cycle.",
+          "Returns are generally not accepted. Exchanges may be permitted for damaged, defective or incorrect products, subject to policy.",
       },
     ],
   },
-
   {
-    category: "marketing",
-    section: "Marketing & Visibility",
+    category: "visibility",
+    section: "Visibility & Growth",
     questions: [
       {
-        question: "How will Native91 promote my brand?",
-        text: "promotion marketing homepage category social creator influencer",
+        question: "How will customers discover my brand?",
         answer:
-          "Depending on campaign and brand fit, opportunities can include homepage features, category features, curated collections, seasonal campaigns, gift guides, social media promotion, content marketing, creator/influencer collaborations, brand spotlights and performance-driven marketing initiatives.",
-      },
-      {
-        question: "Will every brand get the same visibility?",
-        text: "same visibility placements exposure",
-        answer:
-          "Native91 uses a combination of curation, campaigns, customer demand and performance to determine visibility. Specific placements depend on campaign and category fit.",
+          "Through categories, search, curated collections, featured sections, campaigns and social media initiatives.",
       },
       {
         question: "Will Native91 guarantee sales?",
-        text: "sales guarantee customers traffic",
         answer:
-          "Our objective is to actively drive brand discovery through curated collections, content, social media, campaigns and partnerships. However, as with any marketplace, sales cannot be guaranteed.",
+          "No marketplace can guarantee sales. We provide curated discovery and visibility; sales depend on product quality, pricing and customer demand.",
+      },
+      {
+        question: "Can I share my Native91 store link?",
+        answer:
+          "Yes, through social media, WhatsApp and your own marketing channels.",
+      },
+    ],
+  },
+  {
+    category: "edge-cases",
+    section: "Edge Cases",
+    questions: [
+      {
+        question: "Can individual artisans register?",
+        answer:
+          "Yes, subject to seller eligibility and the applicable subscription plan.",
+      },
+      {
+        question: "Can an NGO register?",
+        answer:
+          "NGOs can explore registration if they meet seller eligibility requirements. NGO status does not automatically exempt a seller from subscription charges.",
+      },
+      {
+        question: "Can I register multiple brands?",
+        answer:
+          "Yes, considered separately, subject to registration, verification and subscription requirements.",
+      },
+      {
+        question: "Can multiple artisans share the subscription cost?",
+        answer:
+          "Yes. If you represent multiple artisans, you can divide the ₹499 monthly cost among them.",
+      },
+      {
+        question: "Can I register without GST?",
+        answer:
+          "Yes, if legally eligible to operate without GST registration. Other applicable details and documents are still required.",
+      },
+      {
+        question: "Can I sell handmade, customised or made-to-order products?",
+        answer:
+          "Yes, where supported, with preparation and delivery timelines clearly communicated.",
+      },
+      {
+        question: "Can I sell products manufactured by someone else?",
+        answer:
+          "Yes, provided you have the necessary rights, permissions and documentation.",
+      },
+      {
+        question: "Can I sell only a few products?",
+        answer:
+          "Yes, you can start with your available products, subject to plan listing requirements.",
+      },
+      {
+        question: "What if I am not technically comfortable?",
+        answer:
+          "Our team can guide you through registration, onboarding and the basic seller dashboard process.",
+      },
+      {
+        question: "What if my registration is rejected?",
+        answer:
+          "Our team may communicate the reason and any possible next steps.",
       },
     ],
   },
 ];
 
-const filters = [
-  { label: "All", value: "all" },
-  { label: "About", value: "about" },
-  { label: "Why Join", value: "benefits" },
-  { label: "Commercials", value: "commercials" },
-  { label: "Onboarding", value: "onboarding" },
-  { label: "Orders & Shipping", value: "orders" },
-  { label: "Marketing", value: "marketing" },
-];
-
-const navigation = [
-  { label: "About Native91", target: "about" },
-  { label: "Why Join", target: "benefits" },
-  { label: "Commercials", target: "commercials" },
-  { label: "Onboarding", target: "onboarding" },
-  { label: "Orders & Fulfilment", target: "orders" },
-  { label: "Marketing & Visibility", target: "marketing" },
-];
-
-// ============================================================
-// ✅ Helper: Extract plain text from string or JSX answer
-// ============================================================
-const getAnswerText = (answer) => {
-  if (typeof answer === "string") return answer;
-
-  if (React.isValidElement(answer)) {
-    const extract = (node) => {
-      if (typeof node === "string" || typeof node === "number")
-        return String(node);
-      if (Array.isArray(node)) return node.map(extract).join(" ");
-      if (React.isValidElement(node)) {
-        return React.Children.toArray(node.props.children)
-          .map(extract)
-          .join(" ");
-      }
-      return "";
-    };
-    return extract(answer).replace(/\s+/g, " ").trim();
-  }
-
-  return "";
-};
-
-// ============================================================
-// ✅ Helper: Flatten nested FAQ sections into [{ question, answer }]
-// ============================================================
-const flattenFaqData = () => {
-  const all = [];
-  faqData.forEach((section) => {
-    section.questions.forEach((q) => {
-      all.push({
-        question: q.question,
-        answer: getAnswerText(q.answer),
-      });
-    });
-  });
-  return all;
-};
-
 const FoundingBrandFAQ = () => {
-  const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
   const [openIndex, setOpenIndex] = useState(null);
   const { pathname } = useLocation();
 
@@ -258,226 +239,203 @@ const FoundingBrandFAQ = () => {
     });
   }, [pathname]);
 
-  const filteredSections = useMemo(() => {
-    const query = search.toLowerCase().trim();
-
-    return faqData
-      .map((section) => {
-        if (activeCategory !== "all" && section.category !== activeCategory) {
-          return null;
-        }
-
-        const questions = section.questions.filter((item) => {
-          if (!query) return true;
-
-          return (
-            item.text.toLowerCase().includes(query) ||
-            item.question.toLowerCase().includes(query) ||
-            getAnswerText(item.answer).toLowerCase().includes(query)
-          );
-        });
-
-        if (questions.length === 0) return null;
-
-        return {
-          ...section,
-          questions,
-        };
-      })
-      .filter(Boolean);
-  }, [search, activeCategory]);
-
-  const totalQuestions = filteredSections.reduce(
-    (total, section) => total + section.questions.length,
-    0,
+  const allQuestions = useMemo(
+    () =>
+      faqData.flatMap((section) =>
+        section.questions.map((item) => ({
+          question: item.question,
+          answer: item.answer,
+        }))
+      ),
+    []
   );
 
-  const handleFilter = (category) => {
-    setActiveCategory(category);
-    setOpenIndex(null);
-  };
+  const handleAccordion = (sectionCategory, index) => {
+    const key = `${sectionCategory}-${index}`;
 
-  const scrollToSection = (target) => {
-    const element = document.querySelector(`[data-section="${target}"]`);
-
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
-  };
-
-  const handleAccordion = (sectionCategory, questionIndex) => {
-    const key = `${sectionCategory}-${questionIndex}`;
     setOpenIndex((current) => (current === key ? null : key));
   };
 
   return (
-    <div>
-      {/* ✅ FAQ Schema */}
-      <JsonLd id="ld-faq" data={faqSchema(flattenFaqData())} />
-<MetaTags
-  title="Seller FAQ | Native91"
-  description="Everything brands need to know about joining Native91."
-  image="https://native91.com/images/native.png"
-  url="https://native91.com/faqseller"
-/>
+    <div className="lexend">
+      <JsonLd id="ld-faq" data={faqSchema(allQuestions)} />
+
+      <MetaTags
+        title="Seller FAQ | Native91"
+        description="Find everything you need to know about selling on Native91, including seller registration, subscription plans, commissions, onboarding, shipping and payments."
+        image="https://native91.com/images/native.png"
+        url="https://native91.com/faqseller"
+      />
+
       <Header />
 
-      <div className="native91-faq-page lexend">
+      <div className="native91-faq-page">
+
         {/* Hero */}
         <header className="native91-hero">
           <div className="native91-wrap">
-            <div className="native91-tag">Founding Brand Guide</div>
 
-            <h1>Everything you need to know about Native91.</h1>
+            <div className="native91-tag">
+              Seller Help Centre
+            </div>
+
+            <h1>
+              Everything you need to know about Native91.
+            </h1>
 
             <p>
-              A curated, premium, invite-only marketplace for exceptional
-              homegrown Indian brands - built around discovery, quality and
-              meaningful brand visibility.
+              A curated, premium, invite-only marketplace for
+              exceptional homegrown Indian brands.
             </p>
 
-            <div className="native91-pills">
-              <span className="native91-pill">September Launch</span>
-              <span className="native91-pill">Founding Brands</span>
+            <div className="mt-4">
+              <NavLink to="/sell" className="native91-btn">
+                Start Your Onboarding →
+              </NavLink>
             </div>
+
           </div>
         </header>
 
-        {/* Main */}
-        <main className="native91-content">
-          <div className="native91-card">
-            {/* Toolbar */}
-            <div className="native91-toolbar">
-              <div className="native91-search-row">
-                <input
-                  type="search"
-                  className="native91-search"
-                  placeholder="Search your question..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+        {/* Trust Strip */}
+        <div className="container">
+          <div className="row justify-content-center g-3 py-4">
 
-                <div className="native91-count">
-                  {totalQuestions}{" "}
-                  {totalQuestions === 1 ? "question" : "questions"}
+            {[
+              "Curated brands only",
+              "Clear commercials",
+              "Fortnightly payouts",
+              "Shipping support",
+            ].map((item) => (
+              <div className="col-6 col-md-3" key={item}>
+                <div className="h-100 text-center bg-white border rounded-3 p-3 small fw-semibold">
+                  <span className="text-success me-2">✓</span>
+                  {item}
                 </div>
               </div>
+            ))}
 
-              <div className="native91-filters">
-                {filters.map((filter) => (
-                  <button
-                    key={filter.value}
-                    type="button"
-                    className={`native91-filter ${
-                      activeCategory === filter.value ? "active" : ""
-                    }`}
-                    onClick={() => handleFilter(filter.value)}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+          </div>
+        </div>
 
-            <div className="native91-layout">
-              {/* Sidebar */}
-              <aside className="native91-side">
-                <b>Quick Navigation</b>
+        {/* FAQ Content */}
+        <main className="container pb-5">
 
-                {navigation.map((item) => (
-                  <button
-                    key={item.target}
-                    type="button"
-                    className="native91-jump"
-                    onClick={() => scrollToSection(item.target)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </aside>
+          <div className="bg-white rounded-4 shadow-sm p-3 p-md-4">
 
-              {/* FAQ */}
-              <div className="native91-faq">
-                {filteredSections.map((section) => (
-                  <section
-                    className="native91-section"
-                    data-section={section.category}
-                    key={section.category}
-                  >
-                    <h2>{section.section}</h2>
+            {faqData.map((section) => (
 
-                    {section.questions.map((item, index) => {
-                      const accordionKey = `${section.category}-${index}`;
-                      const isOpen = openIndex === accordionKey;
+              <section
+                className="native91-section"
+                data-section={section.category}
+                key={section.category}
+              >
 
-                      return (
-                        <div
-                          className={`native91-detail ${isOpen ? "open" : ""}`}
-                          key={item.question}
-                        >
+                <h2>{section.section}</h2>
+
+                <div className="accordion accordion-flush">
+
+                  {section.questions.map((item, index) => {
+
+                    const accordionKey =
+                      `${section.category}-${index}`;
+
+                    const isOpen = openIndex === accordionKey;
+
+                    return (
+                      <div
+                        className={`accordion-item native91-detail ${
+                          isOpen ? "open" : ""
+                        }`}
+                        key={item.question}
+                      >
+
+                        <h3 className="accordion-header">
+
                           <button
                             type="button"
-                            className="native91-summary"
+                            className={`accordion-button ${
+                              isOpen ? "" : "collapsed"
+                            }`}
+                            aria-expanded={isOpen}
                             onClick={() =>
                               handleAccordion(section.category, index)
                             }
                           >
-                            <span>{item.question}</span>
 
-                            <span className="native91-plus">
-                              {isOpen ? "−" : "+"}
+                            <span className="fw-semibold">
+                              {item.question}
                             </span>
+
                           </button>
 
-                          {isOpen && (
-                            <div className="native91-answer">
+                        </h3>
+
+                        {isOpen && (
+                          <div className="accordion-collapse show">
+                            <div className="accordion-body native91-answer">
                               {item.answer}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </section>
-                ))}
+                          </div>
+                        )}
 
-                {filteredSections.length === 0 && (
-                  <div className="native91-no-results">
-                    <h3>No questions found</h3>
-                    <p>
-                      Try searching with a different keyword or select another
-                      category.
-                    </p>
-                  </div>
-                )}
+                      </div>
+                    );
 
-                {/* CTA */}
-                <section className="native91-cta">
-                  <h2>Ready to be part of Native91?</h2>
+                  })}
 
-                  <p>
-                    We are currently onboarding a select group of Founding
-                    Brands ahead of our September launch.
-                  </p>
-
-                  <NavLink to="/sell" className="native91-btn">
-                    Start Your Onboarding →
-                  </NavLink>
-                </section>
-
-                <div className="native91-footer">
-                  Native91 · Reserved for the Remarkable
                 </div>
+
+              </section>
+
+            ))}
+
+            {/* Closing CTA */}
+            <section className="native91-cta mt-4">
+
+              <h2>
+                Ready to be part of Native91?
+              </h2>
+
+              <p>
+                Register your brand and start your onboarding today.
+              </p>
+
+              <NavLink to="/sell" className="native91-btn">
+                Register Your Brand →
+              </NavLink>
+
+              <div className="mt-4 position-relative">
+                <p className="mb-2">
+                  Still have a question? Message us on WhatsApp —
+                  our team will help.
+                </p>
+
+                <a
+                  href={WHATSAPP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="native91-btn"
+                >
+                  <i className="bi bi-whatsapp me-2"></i>
+                  Chat on WhatsApp
+                </a>
               </div>
+
+            </section>
+
+            <div className="native91-footer">
+              Native91 · Reserved for the Remarkable
             </div>
+
           </div>
+
         </main>
+
       </div>
 
-      {/* Footer */}
       <Footer />
+
     </div>
   );
 };

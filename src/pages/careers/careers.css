@@ -1,12 +1,13 @@
 .careers-section {
   width: 100%;
-  background: #f8f2e8;
   overflow: hidden;
-}
-.careers-content-col {
   background: #f8f2e8;
+}
+
+.careers-content-col {
   display: flex;
   align-items: center;
+  background: #f8f2e8;
 }
 
 .careers-content {
@@ -22,7 +23,6 @@
   font-family: "Funnel Sans", sans-serif;
   font-size: 14px;
   font-weight: 600;
-
   letter-spacing: 3px;
 }
 
@@ -64,15 +64,20 @@
   margin-bottom: 0;
 }
 
-.careers-image-col {
+.careers-image-col,
+.careers-image-wrapper,
+.careers-image {
   min-height: 680px;
+}
+
+.careers-image-col {
+  overflow: hidden;
 }
 
 .careers-image-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 680px;
   overflow: hidden;
   background: #d8c7aa;
 }
@@ -81,7 +86,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 680px;
   object-fit: cover;
   object-position: center;
 }
@@ -98,56 +102,8 @@
     ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.08));
 }
-.careers-floating-card {
-  position: absolute;
-  top: 31%;
-  right: 9%;
-  padding: 18px 22px;
-  color: #403c35;
-  background: rgba(245, 237, 222, 0.91);
-  backdrop-filter: blur(4px);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
-  line-height: 1.55;
-  transform: rotate(-1deg);
-  box-shadow: 0 12px 30px rgba(49, 40, 27, 0.12);
-}
 
-.careers-book-stack {
-  position: absolute;
-  bottom: 11%;
-  left: 15%;
-  width: min(390px, 65%);
-}
-
-.careers-book-stack div {
-  position: relative;
-  padding: 9px 25px;
-  color: #342f28;
-  background: #e8d9c2;
-  border-bottom: 1px solid rgba(84, 67, 42, 0.25);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
-  box-shadow:
-    0 3px 5px rgba(48, 38, 24, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.careers-book-stack div:nth-child(1) {
-  transform: translateX(0);
-}
-
-.careers-book-stack div:nth-child(2) {
-  transform: translateX(8px);
-}
-
-.careers-book-stack div:nth-child(3) {
-  transform: translateX(3px);
-}
-
-.careers-book-stack div:nth-child(4) {
-  transform: translateX(12px);
-}
+/* OPEN POSITIONS */
 
 .open-positions-section {
   position: relative;
@@ -164,20 +120,16 @@
 
 .open-positions-header {
   position: relative;
-
   margin-bottom: 24px;
   padding-left: 15px;
 }
 
 .open-position-label {
   margin-bottom: 14px;
-
   color: #b3833d;
-
   font-family: "Funnel Sans", sans-serif;
   font-size: 15px;
   font-weight: 600;
-
   letter-spacing: 3px;
 }
 
@@ -198,7 +150,6 @@
   letter-spacing: -2px;
 }
 
-
 .open-positions-header p {
   margin: 10px 0 0;
   color: #282724;
@@ -206,6 +157,7 @@
   line-height: 1.4;
 }
 
+/* JOB CARDS */
 
 .job-card {
   display: flex;
@@ -289,7 +241,6 @@
   background: #b3833d;
 }
 
-
 .job-content h4 {
   margin: 0 0 4px;
   color: #292823;
@@ -335,7 +286,7 @@
   margin-top: auto;
   padding: 12px 20px;
   border: none;
-  color: #ffffff;
+  color: #fff;
   background: #104d3a;
   font-family: "Funnel Sans", sans-serif;
   font-size: 14px;
@@ -360,6 +311,8 @@
   transform: translateX(5px);
 }
 
+/* WHY NATIVE91 */
+
 .why-native-section {
   width: 100%;
   overflow: hidden;
@@ -373,11 +326,9 @@
   padding: 0;
 }
 
-
 .why-native-intro {
   padding: 38px 35px 38px 5.5vw;
 }
-
 
 .why-native-label {
   margin-bottom: 12px;
@@ -395,10 +346,9 @@
   background: #b48743;
 }
 
-
 .why-native-intro h2 {
   margin: 0;
-  color: #111111;
+  color: #111;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(42px, 4vw, 60px);
   font-weight: 400;
@@ -428,7 +378,6 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
-
 .why-native-icon {
   display: flex;
   align-items: center;
@@ -436,7 +385,7 @@
   width: 48px;
   height: 48px;
   margin-bottom: 8px;
-  color: #111111;
+  color: #111;
   font-size: 39px;
 }
 
@@ -457,6 +406,8 @@
   font-weight: 400;
   line-height: 1.25;
 }
+
+/* SHARE PROFILE */
 
 .share-profile-section {
   position: relative;
@@ -511,10 +462,6 @@
   letter-spacing: -2px;
 }
 
-/* ---------------------------------------------------------
-   DESCRIPTION
---------------------------------------------------------- */
-
 .share-profile-content p {
   max-width: 510px;
   margin: 0 0 20px;
@@ -523,38 +470,23 @@
   line-height: 1.4;
 }
 
-/* ---------------------------------------------------------
-   SHARE PROFILE BUTTON
---------------------------------------------------------- */
-
 .share-profile-btn {
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 25px;
-
   width: 340px;
   max-width: 100%;
   min-height: 57px;
-
   padding: 13px 24px;
-
   border: none;
-
-  color: #ffffff;
-
+  color: #fff;
   background: #10503c;
-
   font-family: "Funnel Sans", sans-serif;
   font-size: 14px;
   font-weight: 500;
-
   letter-spacing: 3px;
-
   cursor: pointer;
-
   transition:
     background 0.3s ease,
     transform 0.3s ease;
@@ -566,7 +498,6 @@
 
 .share-profile-btn svg {
   font-size: 13px;
-
   transition: transform 0.3s ease;
 }
 
@@ -574,79 +505,294 @@
   transform: translateX(6px);
 }
 
-/* ---------------------------------------------------------
-   BOOK STACK
---------------------------------------------------------- */
+/* APPLICATION MODAL */
 
-.share-profile-books {
-  position: absolute;
-
-  right: 5%;
-  bottom: 8%;
-
-  z-index: 3;
-
-  width: min(350px, 30vw);
-
-  perspective: 500px;
-}
-
-.share-profile-books div {
-  position: relative;
-
+.application-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
   display: flex;
-
   align-items: center;
+  justify-content: center;
+  padding: 25px;
+  overflow-y: auto;
+  background: rgba(20, 30, 26, 0.42);
+  backdrop-filter: blur(5px);
+}
 
-  min-height: 42px;
+.application-modal {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100vh - 40px);
+  padding: 32px 40px 40px;
+  overflow-y: auto;
+  background: #faf8f3;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.18);
+  scrollbar-width: thin;
+}
 
-  padding: 6px 20px;
+.application-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border: none;
+  color: #171717;
+  background: transparent;
+  font-size: 21px;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
 
-  color: #302c27;
+.application-modal-close:hover {
+  transform: rotate(90deg);
+  opacity: 0.65;
+}
 
-  background: linear-gradient(180deg, #e8d5b9 0%, #d5bd9e 100%);
+.application-modal-header {
+  padding-right: 35px;
+}
 
-  border-bottom: 1px solid rgba(88, 67, 42, 0.35);
+.application-modal-label {
+  margin-bottom: 12px;
+  color: #a87936;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+}
 
+.application-modal-line {
+  width: 48px;
+  height: 2px;
+  margin-bottom: 20px;
+  background: #b3833d;
+}
+
+.application-modal-header h2 {
+  margin: 0 0 10px;
+  color: #111;
   font-family: Georgia, "Times New Roman", serif;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+}
+
+.application-modal-header p {
+  max-width: 620px;
+  margin: 0 0 28px;
+  color: #4d4a44;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* APPLICATION FORM */
+
+.application-form {
+  width: 100%;
+}
+
+.application-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.application-field {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.application-field.full-width {
+  width: 100%;
+}
+
+.application-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #242421;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  line-height: 1.2;
+}
+
+.application-field label span {
+  color: #b43d32;
+}
+
+.application-field label small {
+  color: #77736d;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+}
+
+.application-field input,
+.application-field select,
+.application-field textarea {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #dedbd4;
+  outline: none;
+  color: #292824;
+  background: #fcfaf6;
+  border-radius: 5px;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 13px;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.application-field input,
+.application-field select {
+  height: 48px;
+}
+
+.application-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.application-field input::placeholder,
+.application-field textarea::placeholder {
+  color: #9a9892;
+}
+
+.application-field input:focus,
+.application-field select:focus,
+.application-field textarea:focus {
+  border-color: #18543f;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(24, 84, 63, 0.07);
+}
+
+.application-field select {
+  appearance: auto;
+  cursor: pointer;
+}
+
+/* RESUME UPLOAD */
+
+.resume-upload-box {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  min-height: 74px;
+  margin: 0 !important;
+  padding: 14px 18px;
+  border: 1px dashed #d8d3ca;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.resume-upload-box:hover {
+  border-color: #18543f;
+  background: rgba(24, 84, 63, 0.025);
+}
+
+.resume-upload-box input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.resume-upload-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #161616;
   font-size: 20px;
-
-  line-height: 1;
-
-  box-shadow:
-    0 3px 5px rgba(55, 42, 26, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-.share-profile-books div:nth-child(1) {
-  transform: translateX(0);
+.resume-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
 }
 
-.share-profile-books div:nth-child(2) {
+.resume-upload-content strong {
+  color: #3c3934;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.resume-upload-content span {
+  color: #8d8982;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* SUBMIT BUTTON */
+
+.application-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  padding: 12px 20px;
+  border: none;
+  color: #fff;
+  background: #10503c;
+  font-family: "Funnel Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.application-submit-btn:hover {
+  background: #0b3e2f;
+}
+
+.application-submit-btn svg {
+  font-size: 12px;
+  transition: transform 0.3s ease;
+}
+
+.application-submit-btn:hover svg {
   transform: translateX(5px);
 }
 
-.share-profile-books div:nth-child(3) {
-  transform: translateX(10px);
-}
-
-.share-profile-books div:nth-child(4) {
-  transform: translateX(15px);
-}
-
-/* =========================================================
-   RESPONSIVE MEDIA QUERIES
-   ALL MEDIA QUERIES ARE KEPT AT THE BOTTOM
-   ========================================================= */
-
-/* =========================================================
-   LARGE DESKTOP
-   1400px+
-   ========================================================= */
+/* LARGE DESKTOP */
 
 @media (min-width: 1400px) {
-  /* CAREERS */
-
   .careers-content {
     padding-left: 6vw;
   }
@@ -661,8 +807,6 @@
     min-height: 680px;
   }
 
-  /* OPEN POSITIONS */
-
   .open-positions-container {
     max-width: 1320px;
   }
@@ -671,10 +815,7 @@
     padding-top: 70px;
   }
 
-  .job-card {
-    min-height: 470px;
-  }
-
+  .job-card,
   .job-image-wrapper,
   .job-image {
     min-height: 470px;
@@ -683,8 +824,6 @@
   .job-content {
     padding: 22px 30px 18px;
   }
-
-  /* WHY NATIVE91 */
 
   .why-native-intro {
     padding-left: 6vw;
@@ -696,7 +835,6 @@
 
   .why-native-item {
     min-height: 175px;
-
     padding-right: 25px;
     padding-left: 25px;
   }
@@ -709,15 +847,12 @@
     font-size: 17px;
   }
 
-  /* SHARE PROFILE */
-
-  .share-profile-section {
+  .share-profile-section,
+  .share-profile-container {
     min-height: 390px;
   }
 
   .share-profile-container {
-    min-height: 390px;
-
     padding-right: 6vw;
     padding-left: 6vw;
   }
@@ -725,20 +860,11 @@
   .share-profile-content {
     width: 42%;
   }
-
-  .share-profile-books {
-    width: 350px;
-  }
 }
 
-/* =========================================================
-   LARGE TABLET / SMALL DESKTOP
-   992px - 1199px
-   ========================================================= */
+/* LARGE TABLET / SMALL DESKTOP */
 
 @media (max-width: 1199.98px) {
-  /* OPEN POSITIONS */
-
   .open-positions-section {
     padding: 55px 0 65px;
   }
@@ -751,10 +877,7 @@
     font-size: 18px;
   }
 
-  .job-card {
-    min-height: 500px;
-  }
-
+  .job-card,
   .job-image-wrapper,
   .job-image {
     min-height: 500px;
@@ -776,8 +899,6 @@
     font-size: 14px;
   }
 
-  /* WHY NATIVE91 */
-
   .why-native-intro {
     padding: 40px 40px 25px;
   }
@@ -790,17 +911,12 @@
     min-height: 180px;
   }
 
-  /* SHARE PROFILE */
-
-  .share-profile-section {
+  .share-profile-section,
+  .share-profile-container {
     min-height: 350px;
-
-    background-position: center;
   }
 
   .share-profile-container {
-    min-height: 350px;
-
     padding: 40px;
   }
 
@@ -815,28 +931,11 @@
   .share-profile-content p {
     font-size: 17px;
   }
-
-  .share-profile-books {
-    right: 4%;
-
-    width: 280px;
-  }
-
-  .share-profile-books div {
-    min-height: 36px;
-
-    font-size: 17px;
-  }
 }
 
-/* =========================================================
-   TABLET
-   768px - 991px
-   ========================================================= */
+/* TABLET */
 
 @media (max-width: 991.98px) {
-  /* CAREERS */
-
   .careers-content {
     padding: 65px 40px;
   }
@@ -849,71 +948,39 @@
     font-size: 17px;
   }
 
-  .careers-image-col {
-    min-height: 600px;
-  }
-
+  .careers-image-col,
   .careers-image-wrapper,
   .careers-image {
     min-height: 600px;
   }
-
-  .careers-floating-card {
-    right: 6%;
-
-    font-size: 16px;
-  }
-
-  .careers-book-stack {
-    left: 8%;
-
-    width: 75%;
-  }
-
-  .careers-book-stack div {
-    font-size: 16px;
-  }
 }
 
-/* =========================================================
-   MOBILE / SMALL TABLET
-   576px - 767px
-   ========================================================= */
+/* MOBILE / SMALL TABLET */
 
 @media (max-width: 767.98px) {
-  /* -------------------------------------------------------
-     CAREERS
-  ------------------------------------------------------- */
-
   .careers-content-col {
     width: 100%;
   }
 
   .careers-content {
     max-width: 100%;
-
     padding: 55px 25px 50px;
   }
 
   .careers-label {
     margin-bottom: 15px;
-
     font-size: 12px;
-
     letter-spacing: 2.5px;
   }
 
   .careers-line {
     width: 60px;
-
     margin-bottom: 22px;
   }
 
   .careers-title {
     font-size: clamp(45px, 13vw, 65px);
-
     line-height: 0.98;
-
     letter-spacing: -1.5px;
   }
 
@@ -923,18 +990,11 @@
 
   .careers-description p {
     margin-bottom: 18px;
-
     font-size: 17px;
-
     line-height: 1.5;
   }
 
-  .careers-image-col {
-    width: 100%;
-
-    min-height: 480px;
-  }
-
+  .careers-image-col,
   .careers-image-wrapper,
   .careers-image {
     height: 480px;
@@ -945,96 +1005,49 @@
     object-position: center;
   }
 
-  .careers-floating-card {
-    top: 12%;
-    right: 6%;
-
-    padding: 13px 16px;
-
-    font-size: 15px;
-
-    line-height: 1.45;
-  }
-
-  .careers-book-stack {
-    bottom: 8%;
-    left: 7%;
-
-    width: 78%;
-  }
-
-  .careers-book-stack div {
-    padding: 8px 17px;
-
-    font-size: 15px;
-  }
-
-  /* -------------------------------------------------------
-     OPEN POSITIONS
-  ------------------------------------------------------- */
-
   .open-positions-section {
     padding: 50px 0 55px;
   }
 
   .open-positions-header {
     margin-bottom: 30px;
-
     padding: 0 20px;
   }
 
   .open-position-label {
     font-size: 12px;
-
     letter-spacing: 2.5px;
   }
 
   .open-position-line {
     width: 55px;
-
     margin-bottom: 12px;
   }
 
   .open-positions-header h2 {
     max-width: 500px;
-
     font-size: 43px;
-
     line-height: 1.05;
-
     letter-spacing: -1.5px;
   }
 
   .open-positions-header p {
     max-width: 500px;
-
     margin-top: 12px;
-
     font-size: 17px;
-
     line-height: 1.45;
   }
 
   .job-card {
     display: block;
-
     min-height: auto;
-
     margin: 0;
-
     background: #f2eee6;
   }
 
-  .job-image-wrapper {
-    width: 100%;
-
-    height: 300px;
-    min-height: 300px;
-  }
-
+  .job-image-wrapper,
   .job-image {
     width: 100%;
-
     height: 300px;
     min-height: 300px;
   }
@@ -1049,17 +1062,13 @@
 
   .job-meta {
     margin-bottom: 15px;
-
     font-size: 11px;
-
     letter-spacing: 2.5px;
   }
 
   .job-description {
     max-width: 100%;
-
     font-size: 17px;
-
     line-height: 1.45;
   }
 
@@ -1070,31 +1079,23 @@
 
   .job-content h4 {
     margin-bottom: 7px;
-
     font-size: 18px;
   }
 
   .job-responsibilities {
     gap: 5px;
-
     margin-bottom: 20px;
   }
 
   .job-responsibilities li {
     gap: 10px;
-
     font-size: 15px;
   }
 
   .apply-job-btn {
     min-height: 55px;
-
     font-size: 13px;
   }
-
-  /* -------------------------------------------------------
-     WHY NATIVE91
-  ------------------------------------------------------- */
 
   .why-native-section {
     padding: 45px 0;
@@ -1106,21 +1107,17 @@
 
   .why-native-label {
     font-size: 12px;
-
     letter-spacing: 2.5px;
   }
 
   .why-native-line {
     width: 55px;
-
     margin-bottom: 15px;
   }
 
   .why-native-intro h2 {
     font-size: 44px;
-
     line-height: 1;
-
     letter-spacing: -1.5px;
   }
 
@@ -1130,11 +1127,8 @@
 
   .why-native-item {
     min-height: 175px;
-
     padding: 25px 15px;
-
     border-top: 1px solid rgba(30, 30, 30, 0.14);
-
     border-left: none;
   }
 
@@ -1144,7 +1138,6 @@
 
   .why-native-icon {
     margin-bottom: 8px;
-
     font-size: 35px;
   }
 
@@ -1156,15 +1149,9 @@
     font-size: 15px;
   }
 
-  /* -------------------------------------------------------
-     SHARE PROFILE
-  ------------------------------------------------------- */
-
   .share-profile-section {
     min-height: 600px;
-
     align-items: flex-start;
-
     background-position: center;
     background-size: cover;
   }
@@ -1181,9 +1168,7 @@
 
   .share-profile-container {
     display: block;
-
     min-height: 600px;
-
     padding: 45px 25px;
   }
 
@@ -1194,60 +1179,61 @@
 
   .share-profile-content h2 {
     margin-bottom: 15px;
-
     font-size: 42px;
-
     line-height: 1.02;
-
     letter-spacing: -1.5px;
   }
 
   .share-profile-content p {
     max-width: 500px;
-
     margin-bottom: 22px;
-
     font-size: 17px;
-
     line-height: 1.45;
   }
 
   .share-profile-btn {
     width: 100%;
     max-width: 340px;
-
     min-height: 55px;
-
     font-size: 12px;
-
     letter-spacing: 2.5px;
   }
 
-  .share-profile-books {
-    right: 5%;
-    bottom: 8%;
-
-    width: 62%;
-    max-width: 330px;
+  .application-modal-backdrop {
+    align-items: flex-start;
+    padding: 15px;
   }
 
-  .share-profile-books div {
-    min-height: 34px;
+  .application-modal {
+    max-height: calc(100vh - 30px);
+    padding: 30px 24px 28px;
+  }
 
-    padding: 5px 13px;
+  .application-modal-header {
+    padding-right: 30px;
+  }
 
+  .application-modal-header h2 {
+    font-size: 38px;
+  }
+
+  .application-modal-header p {
     font-size: 15px;
+  }
+
+  .application-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .application-field {
+    margin-bottom: 16px;
   }
 }
 
-/* =========================================================
-   SMALL MOBILE
-   481px - 575px
-   ========================================================= */
+/* SMALL MOBILE */
 
 @media (max-width: 575.98px) {
-  /* WHY NATIVE91 */
-
   .why-native-section {
     padding: 42px 0 20px;
   }
@@ -1266,7 +1252,6 @@
 
   .why-native-item {
     min-height: 155px;
-
     padding: 22px 10px;
   }
 
@@ -1277,31 +1262,23 @@
   .why-native-icon {
     width: 42px;
     height: 42px;
-
     font-size: 31px;
   }
 
   .why-native-item h3 {
     font-size: 11px;
-
     letter-spacing: 2.5px;
   }
 
   .why-native-item p {
     font-size: 14px;
-
     line-height: 1.3;
   }
 }
 
-/* =========================================================
-   EXTRA SMALL MOBILE
-   480px and below
-   ========================================================= */
+/* EXTRA SMALL MOBILE */
 
 @media (max-width: 480px) {
-  /* CAREERS */
-
   .careers-content {
     padding: 45px 20px 42px;
   }
@@ -1314,35 +1291,12 @@
     font-size: 16px;
   }
 
-  .careers-image-col {
-    min-height: 400px;
-  }
-
+  .careers-image-col,
   .careers-image-wrapper,
   .careers-image {
     height: 400px;
     min-height: 400px;
   }
-
-  .careers-floating-card {
-    padding: 10px 13px;
-
-    font-size: 14px;
-  }
-
-  .careers-book-stack {
-    bottom: 7%;
-
-    width: 82%;
-  }
-
-  .careers-book-stack div {
-    padding: 7px 12px;
-
-    font-size: 13px;
-  }
-
-  /* OPEN POSITIONS */
 
   .open-positions-section {
     padding-top: 42px;
@@ -1386,15 +1340,12 @@
     letter-spacing: 2.5px;
   }
 
-  /* SHARE PROFILE */
-
   .share-profile-section {
     min-height: auto;
   }
 
   .share-profile-container {
     min-height: 300px;
-
     padding: 40px 20px;
   }
 
@@ -1408,30 +1359,66 @@
 
   .share-profile-btn {
     max-width: 100%;
-
     min-height: 53px;
   }
 
-  .share-profile-books {
-    right: 4%;
-    bottom: 6%;
-
-    width: 68%;
+  .application-modal-backdrop {
+    padding: 0;
   }
 
-  .share-profile-books div {
-    min-height: 30px;
+  .application-modal {
+    min-height: 100vh;
+    max-height: 100vh;
+    padding: 28px 20px 25px;
+    border-radius: 0;
+  }
 
-    padding: 4px 10px;
+  .application-modal-close {
+    top: 14px;
+    right: 14px;
+  }
 
+  .application-modal-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .application-modal-header h2 {
+    font-size: 34px;
+  }
+
+  .application-modal-header p {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .application-field input,
+  .application-field select {
+    height: 46px;
     font-size: 13px;
+  }
+
+  .application-field textarea {
+    font-size: 13px;
+  }
+
+  .resume-upload-box {
+    min-height: 80px;
+    padding: 12px;
+  }
+
+  .resume-upload-content strong {
+    font-size: 11px;
+  }
+
+  .application-submit-btn {
+    min-height: 50px;
+    font-size: 11px;
+    letter-spacing: 2px;
   }
 }
 
-/* =========================================================
-   VERY SMALL MOBILE
-   380px and below
-   ========================================================= */
+/* VERY SMALL MOBILE */
 
 @media (max-width: 380px) {
   .why-native-intro h2 {
@@ -1447,10 +1434,6 @@
   }
 }
 
-/* =========================================================
-   360px AND BELOW
-   ========================================================= */
-
 @media (max-width: 360px) {
   .share-profile-content h2 {
     font-size: 34px;
@@ -1459,19 +1442,9 @@
   .share-profile-content p {
     font-size: 15px;
   }
-
-  .share-profile-books {
-    width: 72%;
-  }
-
-  .share-profile-books div {
-    font-size: 12px;
-  }
 }
 
-/* =========================================================
-   ACCESSIBILITY / REDUCED MOTION
-   ========================================================= */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1481,541 +1454,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-/* =========================================================
-   APPLICATION MODAL
-   ========================================================= */
-
-.application-modal-backdrop {
-  position: fixed;
-
-  inset: 0;
-
-  z-index: 99999;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  padding: 25px;
-
-  overflow-y: auto;
-
-  background: rgba(20, 30, 26, 0.42);
-
-  backdrop-filter: blur(5px);
-}
-
-
-/* ---------------------------------------------------------
-   MODAL
---------------------------------------------------------- */
-
-.application-modal {
-  position: relative;
-
-  width: 100%;
-  max-width: 720px;
-
-  max-height: calc(100vh - 40px);
-
-  padding: 32px 40px 40px;
-
-  overflow-y: auto;
-
-  background: #faf8f3;
-
-  box-shadow:
-    0 25px 80px rgba(0, 0, 0, 0.18);
-
-  scrollbar-width: thin;
-}
-
-
-/* ---------------------------------------------------------
-   CLOSE BUTTON
---------------------------------------------------------- */
-
-.application-modal-close {
-  position: absolute;
-
-  top: 18px;
-  right: 20px;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  width: 35px;
-  height: 35px;
-
-  padding: 0;
-
-  border: none;
-
-  color: #171717;
-
-  background: transparent;
-
-  font-size: 21px;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.25s ease,
-    opacity 0.25s ease;
-}
-
-.application-modal-close:hover {
-  transform: rotate(90deg);
-
-  opacity: 0.65;
-}
-
-
-/* ---------------------------------------------------------
-   HEADER
---------------------------------------------------------- */
-
-.application-modal-header {
-  padding-right: 35px;
-}
-
-.application-modal-label {
-  margin-bottom: 12px;
-
-  color: #a87936;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-
-  letter-spacing: 2.5px;
-}
-
-.application-modal-line {
-  width: 48px;
-  height: 2px;
-
-  margin-bottom: 20px;
-
-  background: #b3833d;
-}
-
-.application-modal-header h2 {
-  margin: 0 0 10px;
-
-  color: #111111;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 44px;
-  font-weight: 400;
-
-  line-height: 1.05;
-
-  letter-spacing: -1.5px;
-}
-
-.application-modal-header p {
-  max-width: 620px;
-
-  margin: 0 0 28px;
-
-  color: #4d4a44;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 16px;
-
-  line-height: 1.4;
-}
-
-
-/* =========================================================
-   APPLICATION FORM
-   ========================================================= */
-
-.application-form {
-  width: 100%;
-}
-
-.application-form-row {
-  display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  gap: 16px;
-}
-
-
-/* ---------------------------------------------------------
-   FIELD
---------------------------------------------------------- */
-
-.application-field {
-  width: 100%;
-
-  margin-bottom: 18px;
-}
-
-.application-field.full-width {
-  width: 100%;
-}
-
-.application-field label {
-  display: block;
-
-  margin-bottom: 7px;
-
-  color: #242421;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-
-  letter-spacing: 1.8px;
-
-  line-height: 1.2;
-}
-
-.application-field label span {
-  color: #b43d32;
-}
-
-.application-field label small {
-  color: #77736d;
-
-  font-size: 9px;
-  font-weight: 500;
-
-  letter-spacing: 1.2px;
-}
-
-
-/* ---------------------------------------------------------
-   INPUTS
---------------------------------------------------------- */
-
-.application-field input,
-.application-field select,
-.application-field textarea {
-  display: block;
-
-  width: 100%;
-
-  padding: 11px 13px;
-
-  border: 1px solid #dedbd4;
-
-  outline: none;
-
-  color: #292824;
-
-  background: #fcfaf6;
-
-  border-radius: 5px;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 13px;
-
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
-}
-
-.application-field input,
-.application-field select {
-  height: 48px;
-}
-
-.application-field textarea {
-  min-height: 92px;
-
-  resize: vertical;
-}
-
-.application-field input::placeholder,
-.application-field textarea::placeholder {
-  color: #9a9892;
-}
-
-.application-field input:focus,
-.application-field select:focus,
-.application-field textarea:focus {
-  border-color: #18543f;
-
-  background: #ffffff;
-
-  box-shadow: 0 0 0 3px rgba(24, 84, 63, 0.07);
-}
-
-
-/* ---------------------------------------------------------
-   SELECT
---------------------------------------------------------- */
-
-.application-field select {
-  appearance: auto;
-
-  cursor: pointer;
-}
-
-
-/* =========================================================
-   RESUME UPLOAD
-   ========================================================= */
-
-.resume-upload-box {
-  position: relative;
-
-  display: flex !important;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 15px;
-
-  width: 100%;
-
-  min-height: 74px;
-
-  margin: 0 !important;
-
-  padding: 14px 18px;
-
-  border: 1px dashed #d8d3ca;
-
-  border-radius: 5px;
-
-  background: rgba(255, 255, 255, 0.25);
-
-  text-align: center;
-
-  cursor: pointer;
-
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease;
-}
-
-.resume-upload-box:hover {
-  border-color: #18543f;
-
-  background: rgba(24, 84, 63, 0.025);
-}
-
-.resume-upload-box input {
-  position: absolute;
-
-  width: 1px;
-  height: 1px;
-
-  opacity: 0;
-
-  pointer-events: none;
-}
-
-.resume-upload-icon {
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  width: 30px;
-  height: 30px;
-
-  color: #161616;
-
-  font-size: 20px;
-}
-
-.resume-upload-content {
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: flex-start;
-
-  gap: 3px;
-
-  text-align: left;
-}
-
-.resume-upload-content strong {
-  color: #3c3934;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-
-  letter-spacing: 0;
-}
-
-.resume-upload-content span {
-  color: #8d8982;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 10px;
-  font-weight: 400;
-
-  letter-spacing: 0;
-}
-
-
-/* =========================================================
-   SUBMIT BUTTON
-   ========================================================= */
-
-.application-submit-btn {
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 20px;
-
-  width: 100%;
-
-  min-height: 48px;
-
-  margin-top: 5px;
-  padding: 12px 20px;
-
-  border: none;
-
-  color: #ffffff;
-
-  background: #10503c;
-
-  font-family: "Funnel Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-
-  letter-spacing: 2.5px;
-
-  cursor: pointer;
-
-  transition: background 0.3s ease;
-}
-
-.application-submit-btn:hover {
-  background: #0b3e2f;
-}
-
-.application-submit-btn svg {
-  font-size: 12px;
-
-  transition: transform 0.3s ease;
-}
-
-.application-submit-btn:hover svg {
-  transform: translateX(5px);
-}
-
-
-@media (max-width: 767.98px) {
-
-  .application-modal-backdrop {
-    align-items: flex-start;
-
-    padding: 15px;
-  }
-
-  .application-modal {
-    max-height: calc(100vh - 30px);
-
-    padding: 30px 24px 28px;
-  }
-
-  .application-modal-header {
-    padding-right: 30px;
-  }
-
-  .application-modal-header h2 {
-    font-size: 38px;
-  }
-
-  .application-modal-header p {
-    font-size: 15px;
-  }
-
-  .application-form-row {
-    grid-template-columns: 1fr;
-
-    gap: 0;
-  }
-
-  .application-field {
-    margin-bottom: 16px;
-  }
-}
-
-
-@media (max-width: 480px) {
-
-  .application-modal-backdrop {
-    padding: 0;
-  }
-
-  .application-modal {
-    min-height: 100vh;
-    max-height: 100vh;
-
-    padding: 28px 20px 25px;
-
-    border-radius: 0;
-  }
-
-  .application-modal-close {
-    top: 14px;
-    right: 14px;
-  }
-
-  .application-modal-label {
-    font-size: 10px;
-
-    letter-spacing: 2px;
-  }
-
-  .application-modal-header h2 {
-    font-size: 34px;
-  }
-
-  .application-modal-header p {
-    margin-bottom: 24px;
-
-    font-size: 14px;
-  }
-
-  .application-field input,
-  .application-field select {
-    height: 46px;
-
-    font-size: 13px;
-  }
-
-  .application-field textarea {
-    font-size: 13px;
-  }
-
-  .resume-upload-box {
-    min-height: 80px;
-
-    padding: 12px;
-  }
-
-  .resume-upload-content strong {
-    font-size: 11px;
-  }
-
-  .application-submit-btn {
-    min-height: 50px;
-
-    font-size: 11px;
-
-    letter-spacing: 2px;
-  }
-
 }

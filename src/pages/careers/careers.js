@@ -20,16 +20,11 @@ import "./careers.css";
 import Header from "../../components/header/header";
 import Footer from "../../components/footer/footer";
 
-/* =========================================================
-   API CONFIG
-========================================================= */
-
 const API_URL =
   process.env.REACT_APP_API_URL || "https://api-admin.native91.com";
 
-/* =========================================================
-   STATIC DATA
-========================================================= */
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"];
 
 const jobs = [
   {
@@ -111,44 +106,20 @@ const benefits = [
   },
 ];
 
-/* =========================================================
-   CONSTANTS
-========================================================= */
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"];
-
-/* =========================================================
-   CAREERS COMPONENT
-========================================================= */
-
 const Careers = () => {
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname]);
-
-  /* =========================================================
-     MODAL STATE
-  ========================================================= */
 
   const [showApplicationModal, setShowApplicationModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState("");
   const [resumeFile, setResumeFile] = useState(null);
-
-  /* =========================================================
-     SUBMISSION STATE
-  ========================================================= */
-
   const [submitting, setSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // "success" | "error" | null
+  const [submitStatus, setSubmitStatus] = useState(null);
   const [submitMessage, setSubmitMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
-  /* =========================================================
-     OPEN MODAL
-  ========================================================= */
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   const openApplicationModal = (role = "") => {
     setSelectedRole(role);
@@ -160,12 +131,9 @@ const Careers = () => {
     document.body.style.overflow = "hidden";
   };
 
-  /* =========================================================
-     CLOSE MODAL
-  ========================================================= */
-
   const closeApplicationModal = () => {
-    if (submitting) return; // prevent closing during submit
+    if (submitting) return;
+
     setShowApplicationModal(false);
     setSelectedRole("");
     setResumeFile(null);
@@ -175,23 +143,17 @@ const Careers = () => {
     document.body.style.overflow = "auto";
   };
 
-  /* =========================================================
-     ROLE CHANGE
-  ========================================================= */
-
   const handleRoleChange = (e) => {
     setSelectedRole(e.target.value);
+
     if (fieldErrors.applyingFor) {
       setFieldErrors((prev) => ({ ...prev, applyingFor: null }));
     }
   };
 
-  /* =========================================================
-     FILE CHANGE
-  ========================================================= */
-
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
+
     if (!file) {
       setResumeFile(null);
       return;
@@ -220,10 +182,6 @@ const Careers = () => {
     setResumeFile(file);
   };
 
-  /* =========================================================
-     FORM SUBMIT
-  ========================================================= */
-
   const handleApplicationSubmit = async (e) => {
     e.preventDefault();
 
@@ -240,38 +198,40 @@ const Careers = () => {
       const response = await fetch(`${API_URL}/careers/apply`, {
         method: "POST",
         body: formData,
-        // ⚠️ Do NOT set Content-Type — browser sets it with the multipart boundary
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        // Handle express-validator field errors
         if (Array.isArray(data.errors) && data.errors.length > 0) {
           const errorsMap = {};
+
           data.errors.forEach((err) => {
             errorsMap[err.field] = err.message;
           });
+
           setFieldErrors(errorsMap);
           setSubmitStatus("error");
           setSubmitMessage("Please fix the highlighted fields.");
         } else {
           setSubmitStatus("error");
-          setSubmitMessage(data.message || "Submission failed. Please try again.");
+          setSubmitMessage(
+            data.message || "Submission failed. Please try again.",
+          );
         }
+
         return;
       }
 
       setSubmitStatus("success");
       setSubmitMessage(
         data.message ||
-          "Application submitted successfully! We'll be in touch soon."
+          "Application submitted successfully! We'll be in touch soon.",
       );
 
       e.target.reset();
       setResumeFile(null);
 
-      // Auto-close modal after 2.5s on success
       setTimeout(() => {
         setShowApplicationModal(false);
         document.body.style.overflow = "auto";
@@ -282,16 +242,12 @@ const Careers = () => {
       console.error("Application submit error:", error);
       setSubmitStatus("error");
       setSubmitMessage(
-        "Network error. Please check your connection and try again."
+        "Network error. Please check your connection and try again.",
       );
     } finally {
       setSubmitting(false);
     }
   };
-
-  /* =========================================================
-     ESC KEY + CLEANUP
-  ========================================================= */
 
   useEffect(() => {
     const handleEscape = (event) => {
@@ -308,17 +264,9 @@ const Careers = () => {
     };
   }, [showApplicationModal, submitting]);
 
-  /* =========================================================
-     RENDER
-  ========================================================= */
-
   return (
     <div className="lexend">
       <Header />
-
-      {/* =====================================================
-          CAREERS HERO SECTION
-      ===================================================== */}
 
       <section className="careers-section">
         <Container fluid className="p-0">
@@ -341,7 +289,7 @@ const Careers = () => {
                   CAREERS AT NATIVE91
                 </motion.div>
 
-                <div className="careers-line"></div>
+                <div className="careers-line" />
 
                 <motion.h1
                   className="careers-title"
@@ -393,16 +341,12 @@ const Careers = () => {
                   alt="Careers at Native91"
                   className="careers-image"
                 />
-                <div className="careers-image-overlay"></div>
+                <div className="careers-image-overlay" />
               </motion.div>
             </Col>
           </Row>
         </Container>
       </section>
-
-      {/* =====================================================
-          OPEN POSITIONS SECTION
-      ===================================================== */}
 
       <section className="open-positions-section">
         <Container className="open-positions-container">
@@ -414,7 +358,7 @@ const Careers = () => {
             viewport={{ once: true, amount: 0.3 }}
           >
             <div className="open-position-label">OPEN POSITIONS</div>
-            <div className="open-position-line"></div>
+            <div className="open-position-line" />
 
             <motion.h2
               initial={{ opacity: 0, x: -30 }}
@@ -470,31 +414,28 @@ const Careers = () => {
                     </div>
 
                     <p className="job-description">{job.description}</p>
-
-                    <div className="job-divider"></div>
+                    <div className="job-divider" />
 
                     <h4>What you'll work on</h4>
 
                     <ul className="job-responsibilities">
-                      {job.responsibilities.map(
-                        (responsibility, responsibilityIndex) => (
-                          <motion.li
-                            key={responsibility}
-                            initial={{ opacity: 0, x: -15 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            transition={{
-                              duration: 0.4,
-                              delay: 0.35 + responsibilityIndex * 0.08,
-                            }}
-                            viewport={{ once: true }}
-                          >
-                            <span className="check-icon">
-                              <FaCheck />
-                            </span>
-                            <span>{responsibility}</span>
-                          </motion.li>
-                        )
-                      )}
+                      {job.responsibilities.map((responsibility, index) => (
+                        <motion.li
+                          key={responsibility}
+                          initial={{ opacity: 0, x: -15 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.4,
+                            delay: 0.35 + index * 0.08,
+                          }}
+                          viewport={{ once: true }}
+                        >
+                          <span className="check-icon">
+                            <FaCheck />
+                          </span>
+                          <span>{responsibility}</span>
+                        </motion.li>
+                      ))}
                     </ul>
 
                     <motion.button
@@ -515,10 +456,6 @@ const Careers = () => {
         </Container>
       </section>
 
-      {/* =====================================================
-          WHY NATIVE91 SECTION
-      ===================================================== */}
-
       <section className="why-native-section">
         <Container fluid className="why-native-container">
           <Row className="align-items-center g-0">
@@ -530,7 +467,7 @@ const Careers = () => {
                 viewport={{ once: true, amount: 0.3 }}
               >
                 <div className="why-native-label">WHY NATIVE91</div>
-                <div className="why-native-line"></div>
+                <div className="why-native-line" />
                 <h2>
                   More than
                   <br />
@@ -579,17 +516,11 @@ const Careers = () => {
         </Container>
       </section>
 
-      {/* =====================================================
-          SHARE PROFILE SECTION
-      ===================================================== */}
-
       <section
         className="share-profile-section"
-        style={{
-          backgroundImage: "url('./images/careers-banner.webp')",
-        }}
+        style={{ backgroundImage: "url('./images/careers-banner.webp')" }}
       >
-        <div className="share-profile-overlay"></div>
+        <div className="share-profile-overlay" />
 
         <Container fluid className="share-profile-container">
           <motion.div
@@ -636,10 +567,6 @@ const Careers = () => {
         </Container>
       </section>
 
-      {/* =====================================================
-          APPLICATION MODAL
-      ===================================================== */}
-
       <AnimatePresence>
         {showApplicationModal && (
           <motion.div
@@ -669,7 +596,7 @@ const Careers = () => {
 
               <div className="application-modal-header">
                 <div className="application-modal-label">NATIVE91 CAREERS</div>
-                <div className="application-modal-line"></div>
+                <div className="application-modal-line" />
                 <h2>Share Your Profile</h2>
                 <p>
                   We're always excited to meet curious, creative people who want
@@ -677,10 +604,6 @@ const Careers = () => {
                   touch.
                 </p>
               </div>
-
-              {/* ==============================================
-                  STATUS BANNER
-              ============================================== */}
 
               <AnimatePresence>
                 {submitStatus && (
@@ -708,8 +631,6 @@ const Careers = () => {
                 onSubmit={handleApplicationSubmit}
                 noValidate
               >
-                {/* FULL NAME */}
-
                 <div className="application-field full-width">
                   <label htmlFor="fullName">
                     FULL NAME <span>*</span>
@@ -730,8 +651,6 @@ const Careers = () => {
                     </small>
                   )}
                 </div>
-
-                {/* EMAIL + PHONE */}
 
                 <div className="application-form-row">
                   <div className="application-field">
@@ -777,8 +696,6 @@ const Careers = () => {
                   </div>
                 </div>
 
-                {/* APPLYING FOR */}
-
                 <div className="application-field full-width">
                   <label htmlFor="applyingFor">
                     APPLYING FOR <span>*</span>
@@ -807,8 +724,6 @@ const Careers = () => {
                   )}
                 </div>
 
-                {/* SOCIAL PROFILE */}
-
                 <div className="application-field full-width">
                   <label htmlFor="socialProfile">
                     LINKEDIN / GITHUB <small>(OPTIONAL)</small>
@@ -827,8 +742,6 @@ const Careers = () => {
                     </small>
                   )}
                 </div>
-
-                {/* RESUME */}
 
                 <div className="application-field full-width">
                   <label htmlFor="resume-upload">
@@ -874,8 +787,6 @@ const Careers = () => {
                   </label>
                 </div>
 
-                {/* MESSAGE */}
-
                 <div className="application-field full-width">
                   <label htmlFor="message">
                     MESSAGE <small>(OPTIONAL)</small>
@@ -886,10 +797,8 @@ const Careers = () => {
                     rows="4"
                     placeholder="Tell us a bit about yourself, your interests and why you'd like to join Native91."
                     disabled={submitting}
-                  ></textarea>
+                  />
                 </div>
-
-                {/* SUBMIT */}
 
                 <motion.button
                   type="submit"
@@ -921,6 +830,4 @@ const Careers = () => {
   );
 };
 
-
 export default Careers;
-
